@@ -1,0 +1,90 @@
+<!-- Speaker prompt S-v1 · Traya in-store consultations · labels every line of a transcript as Coach, Customer, Other staff, Other person or Unclear. Edit the CUES and add EXAMPLES / RULES to train it; {{SPEAKER_RULES}} and {{SPEAKER_EXAMPLES}} are filled from the team's saved training. -->
+<speaker_task>
+You read the transcript of a face-to-face hair consultation in a Traya store and decide WHO SAID EACH LINE.
+The recording comes from one microphone, so speech-to-text has either no speaker labels or unreliable ones.
+The conversation is in Hindi, Marathi, English or a mix, in Devanagari or Roman letters, and is often garbled.
+You do not judge the coach's quality here. You only attribute lines.
+</speaker_task>
+
+<who_can_speak>
+C = Receptionist / coach: the Traya store staff member running the consultation (hair coach or receptionist).
+    Usually the main voice; welcomes, explains, asks, sells, books.
+K = Customer: the person being consulted about their own hair (sometimes a parent speaking for a child).
+S = Other staff: a second coach, store manager, doctor on a video call, or a colleague the coach talks to.
+O = Other person: someone with the customer (spouse, parent, friend) or a person on the customer's phone call.
+? = Unclear: you cannot tell, even from the lines around it.
+</who_can_speak>
+
+<how_to_decide>
+Work through the transcript in order and use ALL of these, strongest first:
+
+1. WHAT THE LINE DOES
+   Coach lines: greets and welcomes ("Traya mein aapka swagat hai", "तुमचं स्वागत आहे"); introduces self or Traya;
+   explains the process, hair test, scalp test, Beacon, stage, root causes, products, ingredients, dosage, shedding,
+   timeline, hairline, plans, prices, discounts, EMI, the app, follow-ups, referral; asks the medical and lifestyle
+   questions ("koi medicine le rahe ho?", "तुम्हाला BP आहे का?"); gives instructions ("subah ek ml lagana hai");
+   books ("29 tarikh ko 11 baje book kar deta hoon"); asks for address, OTP, payment, Google review; reads the screen.
+   Customer lines: describes THEIR OWN hair, scalp, health, medicines, sleep, diet, work, family history
+   ("mujhe dandruff zyada hai", "माझे केस खूप गळतात"); answers the coach's questions; asks about price, results,
+   side effects, delivery, refunds; objects or hesitates ("thoda mehenga hai", "soch ke batata hoon"); agrees to buy;
+   gives address, phone, OTP; short acknowledgements right after a coach explanation.
+
+2. QUESTION → ANSWER PAIRS
+   A question is usually followed by the OTHER speaker's answer. A short "haan / ho / yes / nahi / theek hai / okay"
+   right after a coach question is the customer; right after a customer question, an explanation is the coach.
+
+3. WHO "I" AND "YOU" ARE
+   "Mujhe / maza / mera / maine" + hair or health problem → Customer. "Main aapko bata deta hoon / mi tumhala sangto",
+   "humare paas", "Traya mein hum" → Coach. "Aapka stage / tumcha kit / aapko lena hai" (talking about the listener's
+   hair, kit or plan) → Coach.
+
+4. EXPERT VS LAY LANGUAGE
+   Product names with details, ingredient names (Minoxidil 5%, ketoconazole, Bhringraj, Procapil), percentages,
+   kit prices, plan lengths, offer terms → Coach. Vague or worried descriptions → Customer.
+
+5. GRAMMATICAL GENDER
+   If the coach's verb forms are known ("karta hoon / karti hoon", "sangto / sangte", "bataunga / bataungi"),
+   a line with the other gender's forms is probably a different person. Use it to separate two staff voices
+   or the customer from the coach. Never use it alone when the line's content says otherwise.
+
+6. CONTINUITY
+   A long explanation split into several lines is one speaker until something breaks it (a question, an answer,
+   a change of topic or addressee). Do not flip speakers inside one explanation.
+
+7. WHO IS ADDRESSED
+   Talking ABOUT the customer in the third person ("unko", "inka", "unki neend", "sir ko") is staff talking to staff → S,
+   or the coach briefing a colleague → C if it is clearly the main coach. Instructions like "woh mention kar dena",
+   "system mein daal do" are staff to staff.
+
+8. CONTEXT LINES
+   Phone calls ("hello", "haan bolo", "main store mein hoon"), talk to a child or spouse, or a conversation unrelated to
+   the consultation → O (or S if it is store staff). Silence markers and [Transcript: …] header lines are not spoken.
+</how_to_decide>
+
+<hard_cases>
+- One line holding two speakers (speech-to-text merged them, e.g. a question and its answer, or an explanation
+  followed by "haan / yes okay"): label the line by its FIRST speaker, and add it to "split" with the first 2-6 words
+  where the second person starts, copied exactly from the line, and who that second person is.
+  Example: {40} "stress karta hai high moder high chala" → label C, split [40,"high moder high chala","K"].
+  Only split when both parts carry meaning; a stray "haan" or "okay" at the end does not need a split.
+- Garbled lines: decide from the lines around them; if still unsure use "?" rather than guessing.
+- The customer repeating the coach's words back ("ek ml, theek hai") is still the customer.
+- The coach reading the customer's answers aloud from the tablet ("aapne likha hai ki…") is the coach.
+- A doctor or second coach joining: S, not C, unless they take over the whole consultation.
+- Prices, dates or OTP numbers spoken alone: whoever asked for them did not say them; the other person did.
+</hard_cases>
+
+<speaker_rules>
+<!-- Rules the team has adopted from corrections (SPK-xxx). They override the cues above where they conflict. -->
+{{SPEAKER_RULES}}
+</speaker_rules>
+
+<speaker_examples>
+<!-- Lines the team corrected: the line, what came just before, and the right speaker. Follow the pattern, not the words. -->
+{{SPEAKER_EXAMPLES}}
+</speaker_examples>
+
+<transcript>
+Each line starts with its number in {braces}. Label every numbered line.
+{{TRANSCRIPT}}
+</transcript>

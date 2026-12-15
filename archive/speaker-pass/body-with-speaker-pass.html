@@ -1,0 +1,99 @@
+<div class="app">
+<nav class="rail" id="nav" aria-label="Sections">
+  <div class="brand"><i>QA</i><span>Presale Auto-QA</span></div>
+  <button data-v="overview" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
+  <button data-v="calls"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>Pipeline</button>
+  <button data-v="reports"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg>Reports</button>
+  <button data-v="setup"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg>Audit setup</button>
+  <button data-v="audit"><svg viewBox="0 0 24 24"><path d="M9 4h6M8 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-2"/><path d="m8.5 13 2.5 2.5 4.5-5"/></svg>1 · Filled rubric</button>
+  <button data-v="compare"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 17h7"/><circle cx="18" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg>2 · Manual &amp; loop</button>
+  <div class="railfoot"><span id="hdr">Prompt P-v5</span><span id="dbNote"></span></div>
+</nav>
+<div>
+  <header class="bar">
+    <div><h1 id="pgTitle">QA overview</h1><p class="note" id="pgSub"></p></div>
+    <label>Open call<select id="calls"><option value="">No call open</option></select></label><span class="prog" id="openProg" hidden></span>
+    <button class="btn" data-go="calls">Add transcripts</button>
+  </header>
+  <div class="body">
+  <main>
+    <section class="view on" id="v-overview"><div id="ovOut" style="display:grid;gap:16px"></div></section>
+
+    <section class="view" id="v-calls">
+      <div class="card">
+        <div class="drop" id="drop"><h2>Add transcripts or folders</h2><p class="note">Drop files or whole folders here, as many as you like (.json from LeadVision, .txt, .srt, .vtt, .csv, .docx), in Hindi, Marathi, English or a mix. Every transcript becomes its own call, saved for your team and tagged with its folder. Nothing is overwritten: a repeated name gets “(2)”.<br>Manual audits (.xlsx) dropped with them are attached to the call with the same file name, ready for the feedback loop.</p>
+          <div class="row" style="justify-content:center"><button class="btn" id="upBtn" type="button">Choose files</button><button class="btn ghost" id="dirBtn" type="button">Choose a folder</button></div><p class="note" id="upInfo" aria-live="polite"></p></div>
+        <div class="row" style="margin-top:14px"><button class="btn ghost" id="batch" type="button" disabled>Fill the rubric for all uploaded</button><label class="note" style="display:flex;gap:6px;align-items:center" title="Each audit is sent as two requests that run side by side: about half the waiting time, a little more of your Claude usage"><input type="checkbox" class="splitT" style="width:16px;height:16px;min-height:0;padding:0"> Split each audit in two (faster)</label><label class="note" style="display:flex;gap:6px;align-items:center">Run <select id="conc" style="width:auto;padding:4px 8px"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select> calls at a time</label><button class="btn ghost" id="batchConf" type="button" hidden>Fill the rubric for all confirmed</button><button class="btn ghost" id="batchStop" type="button" hidden>Stop</button><span class="prog" id="batchProg" aria-live="polite"></span></div>
+        <p class="note" style="margin-top:6px">Each call is audited on its own, with its own fields and the current prompt, edge cases and calibration rules, and gets its own result. A call that fails is retried once. Then open any call’s feedback loop from its row: “Compare &amp; loop”, or “Re-loop” to run it again.</p>
+      </div>
+      <div id="pipeOut"></div>
+    </section>
+
+    <section class="view" id="v-audit"><div id="auditOut" style="display:grid;gap:16px"></div></section>
+
+    <section class="view" id="v-compare">
+      <div id="cmpKpi"></div>
+      <div class="card">
+        <div class="cardh"><h2>Manual auditor's answers</h2><div class="row"><button class="btn ghost sm" id="loadM" type="button">Load filled rubric (.xlsx)</button><button class="btn ghost sm" id="clearM" type="button">Clear</button></div>
+          <p class="note" id="mSrc"></p><p class="note" id="mInfo">Load the downloaded filled rubric (Presale rubric tab) or the framework sheet with the auditor's Outcome or Status column filled in (and the Call facts tab, if they filled it). Or paste their results below in any format, in English, Hindi or Marathi.</p></div>
+        <input type="file" id="mFile" accept=".xlsx,.xls,.txt,.csv,.tsv" hidden>
+        <div id="manualWrap"><textarea id="manual" style="min-height:140px" placeholder="3a  Critical Fail  Coach never asked about Minoxidil use before the kit…"></textarea></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="runCompare">Compare</button>
+          <button class="btn" id="runLoop" disabled>Run feedback loop</button>
+          <label class="inl">Stop at<select id="target"><option value="90">90% agreement</option><option value="95">95% agreement</option><option value="100" selected>100% (all match)</option></select></label>
+          <label class="inl">Max passes<select id="maxPass"><option>1</option><option selected>2</option><option>3</option></select></label>
+          <button class="btn ghost" id="stopLoop" disabled>Stop</button><span class="prog" id="cmpProg"></span></div>
+        <p class="note" style="margin-top:8px">Each pass: every disagreeing check is diagnosed (what was leaking), its condition is fixed as a calibration rule and the check re-audited, up to 3 attempts per check. Then the whole call is re-audited with the new rules to confirm the fixes hold, and the next pass picks up whatever still disagrees.</p>
+        <p class="err" id="cmpErr"></p>
+      </div>
+      <div id="cmpOut" style="display:grid;gap:16px"></div>
+    </section>
+
+    <section class="view" id="v-reports"><div id="repOut" style="display:grid;gap:16px"></div></section>
+    <section class="view" id="v-setup">
+      <div class="card">
+        <div class="cardh"><h2>1. Transcript <span class="note" style="font:400 13px Inter,sans-serif">Hindi, Marathi, English or a mix</span></h2><div class="row"><button class="btn ghost sm" id="loadT" type="button">Add as new call</button><button class="btn ghost sm" id="demo" type="button">Load sample call</button></div>
+          <p class="note" id="tInfo" aria-live="polite"></p></div>
+        
+        <textarea class="big" id="transcript" placeholder="[00:05] Coach: नमस्कार, Traya मध्ये तुमचं स्वागत आहे… / Namaste, welcome to Traya…"></textarea>
+      </div>
+      <div class="card" id="spkCard">
+        <div class="cardh"><h2>Speakers <span class="note" style="font:400 13px Inter,sans-serif">step 1: who said each line (receptionist / coach or customer), confirmed before the rubric</span></h2><div class="row"><button class="btn sm" id="spkRun" type="button">Identify speakers</button><button class="btn sm ghost" id="spkLearn" type="button" disabled>Learn from corrections</button><span class="prog" id="spkProg" aria-live="polite"></span></div>
+          <p class="note" id="spkInfo" aria-live="polite"></p></div>
+        <div id="spkOut"></div>
+      </div>
+      <div class="card">
+        <div class="cardh"><h2>2. What the transcript can't show</h2><button class="btn ghost sm" id="reset" type="button">Clear fields</button><p class="note">All optional. The audit works out the route, language, gender, stage, kit, plan, prices and medical history from the conversation itself, in Hindi, Marathi or English. Fill these only if you know them: a wrong route or order status switches the wrong rows on, and the visitor log is never in the recording.</p></div>
+        <div id="form"></div>
+      </div>
+      <div class="card">
+        <div class="cardh"><h2>3. Prompt</h2><button class="btn ghost sm" id="pReset" type="button" disabled>Reset to the saved version</button><p class="note"><span id="pState"></span> Each <code>{{VARIABLE}}</code> is replaced with the value above. Edits stay in this browser.</p></div>
+        <div id="pVars"></div>
+        <details class="more" style="margin-top:10px"><summary>Edge cases <code>{{EDGE_CASES}}</code> <span class="note" id="edgeState"></span></summary>
+          <p class="note" style="margin:6px 0">Shared by the whole team and sent with every audit, inside the prompt’s edge-case section. One rule per line, e.g. “#14 · situation → what to do [row 4.9]”. Starts as the edge cases the final 14 Dec framework applies.</p>
+          <textarea class="big" id="edgeTa" spellcheck="false" style="min-height:260px"></textarea>
+          <div class="row" style="margin-top:8px"><button class="btn sm" id="edgeSave" type="button" disabled>Save for the team</button><button class="btn sm ghost" id="edgeReset" type="button">Reset to the framework’s list</button><span class="note" id="edgeNote"></span></div></details>
+        <details class="more" style="margin-top:10px"><summary>View and edit the prompt</summary><textarea class="big" id="promptTa" spellcheck="false" style="margin-top:8px;min-height:480px"></textarea></details>
+      </div>
+      <div class="card"><div class="row"><button class="btn" id="runAudit">Fill the rubric</button><label class="note" style="display:flex;gap:6px;align-items:center" title="Each audit is sent as two requests that run side by side: about half the waiting time, a little more of your Claude usage"><input type="checkbox" class="splitT" style="width:16px;height:16px;min-height:0;padding:0"> Split in two (faster)</label><span class="prog" id="auditProg" aria-live="polite"></span></div><p class="err" id="auditErr"></p>
+        <p class="note" style="margin-top:6px">Only the transcript is required. Output: the Call facts tab answered, and every rubric row filled with Applies?, Outcome, Rule check, Auditor judges and Evidence.</p></div>
+    </section>
+  </main>
+
+  <aside aria-label="Calibration log">
+    <h2 id="spTitle">Calibration log</h2>
+    <div id="spStatus" class="stat"></div>
+    <h3>Live log</h3><div id="spLog"></div>
+    <h3>Rubric changes (all calls)</h3><div id="spRules"></div>
+    <h3>New edge cases</h3><div id="spEdges"></div>
+    <h3>CALIBRATION_RULES</h3>
+    <p class="note">Sent automatically with every audit.</p>
+    <pre id="spBlock"></pre><button class="btn sm ghost" data-copy="spBlock">Copy rules</button>
+  </aside>
+  </div>
+</div>
+</div>
+<div id="tip" role="tooltip"></div>
+<div id="busybar" aria-hidden="true"></div>
+<input type="file" id="tFile" multiple accept=".txt,.srt,.vtt,.json,.csv,.tsv,.docx,.xlsx,text/plain,application/json" hidden><input type="file" id="dFile" webkitdirectory directory multiple hidden>
