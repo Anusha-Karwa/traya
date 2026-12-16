@@ -1,0 +1,129 @@
+[
+  {
+    "id": "CAL-001",
+    "fw": "PF2",
+    "row": "1.2",
+    "status": "Adopted",
+    "flags": [],
+    "flagNote": "",
+    "text": "If the recording starts after the coach has already greeted the customer (no opening is recorded), score Introduction PASS on the benefit of the doubt (Edge case #1), not NA. Fail only when the opening is recorded and the greeting, self-introduction or name confirmation is missing.",
+    "before": "Recording starts after the greeting -> NA",
+    "after": "Recording starts after the greeting -> Pass (benefit of the doubt)",
+    "leak": "Auto marked NA where the auditor gives the benefit of the doubt as Pass (13 of 32 calls).",
+    "grounding": "Edge case #1 (benefit of the doubt); ground-truth sheet: Introduction = Pass on 13 calls the auto audit marked NA.",
+    "callId": "34-call ground truth (Hasina)",
+    "date": "2026-12-16",
+    "qa": "Hasina begum",
+    "type": "RULE"
+  },
+  {
+    "id": "CAL-002",
+    "fw": "PF2",
+    "row": "7.1",
+    "status": "Adopted",
+    "flags": [],
+    "flagNote": "",
+    "text": "If the recording ends before any closing exchange is recorded (no thank-you, goodbye, wrap-up or review request anywhere near the end), the close was not recorded: score Closing PASS on the benefit of the doubt. Fail only when a close IS recorded and it misses the understanding check, the Google review request or (Route 1) store contact details, or the close is rushed.",
+    "before": "No Google review request found in the last minutes -> Fail",
+    "after": "Close not recorded -> Pass; Fail only on a recorded close that misses an item",
+    "leak": "Auto failed Closing from 'No mention found' in the last minute of recordings that stop before the close (17 calls auditor Pass).",
+    "grounding": "Framework 7.1 NA note: 'if the recording ends early, judge what is recorded'; ground truth 17 of 32 Pass.",
+    "callId": "34-call ground truth (Hasina)",
+    "date": "2026-12-16",
+    "qa": "Hasina begum",
+    "type": "RULE"
+  },
+  {
+    "id": "CAL-003",
+    "fw": "PF2",
+    "row": "2.5",
+    "status": "Adopted",
+    "flags": [],
+    "flagNote": "",
+    "text": "Route 1: whether or not a doctor consultation is booked, the coach must tell the customer (a) the doctor consultation charge (Rs 799 new / Rs 299 existing / free for a product concern) and (b) that the doctor is available virtually (online, e.g. on Google Meet). If either is not said, score Doctor Consultation FAIL (Normal).",
+    "before": "Route 1, consultation not booked -> Pass",
+    "after": "Route 1: fee AND virtual availability must be said, booked or not",
+    "leak": "Auto passed 2.5 when no consultation was booked; the auditor fails the line when the fee or virtual availability is not told (10 calls).",
+    "grounding": "Convin form P05 sub-items 'Doctor consultation charges' and 'Doctor availability online through G meet'; a ground-truth observation reads 'Doctor availability virtual-no'.",
+    "callId": "34-call ground truth (Hasina)",
+    "date": "2026-12-16",
+    "qa": "Hasina begum",
+    "type": "RULE"
+  },
+  {
+    "id": "CAL-004",
+    "fw": "PF2",
+    "row": "3.2",
+    "status": "Provisional",
+    "flags": [
+      "QA_CONFIRM"
+    ],
+    "flagNote": "Auditor practice is looser than the framework text 'stage not told'. QA to confirm.",
+    "text": "Stage Identification: PASS when the coach walks the customer through the Beacon scalp analysis result on screen (score, grade or stage, e.g. 'your score is 61 out of 100') and nothing said contradicts the CRM stage; the stage name or number does not have to be spoken separately. Critical Fail only if no scalp result is explained at all, the stage or result said is wrong, or regrowth is assured for male Stage 6 or a coin-size patch.",
+    "before": "Stage name/number not spoken -> Critical Fail",
+    "after": "Scalp result walked through on screen -> Pass",
+    "leak": "Auto gave Critical Fail when the stage word was not spoken although the scalp score was explained (6 calls auditor Pass).",
+    "grounding": "Ground truth: Stage Identification Pass on 6 calls the auto audit failed; G7 screen rule.",
+    "callId": "34-call ground truth (Hasina)",
+    "date": "2026-12-16",
+    "qa": "Hasina begum",
+    "type": "RULE"
+  },
+  {
+    "id": "CAL-005",
+    "fw": "PF2",
+    "row": "4.7",
+    "status": "Provisional",
+    "flags": [
+      "QA_CONFIRM"
+    ],
+    "flagNote": "Relaxes the framework text 'reads every precaution'. QA to confirm.",
+    "text": "Product Safety, Route 1: PASS when the coach says the products are certified/compliant (any of AYUSH, FSSAI, FDA or Ayurvedic) AND asks about or explains the precautions that apply to this customer (e.g. pregnancy, BP, liver, other conditions); reading every precaution aloud is not required. 'No side effects' said of the herbal/Ayurvedic products is approved (Training M2). Critical Fail only when compliance is not mentioned at all, an applicable precaution is ignored, or Minoxidil, Recap or a serum is explicitly said to have no side effects.",
+    "before": "Every precaution read + full compliance statement, else Critical",
+    "after": "Certification mentioned + applicable precautions asked -> Pass",
+    "leak": "Auto gave Critical Fail for a partial compliance line or generic 'no side effects' (23 calls auditor Pass).",
+    "grounding": "Ground truth 23 of 25 disagreements are auto Critical / manual Pass; Training M2 approves 'no known side-effects' for herbal actives.",
+    "callId": "34-call ground truth (Hasina)",
+    "date": "2026-12-16",
+    "qa": "Hasina begum",
+    "type": "RULE"
+  },
+  {
+    "id": "CAL-006",
+    "fw": "PF2",
+    "row": "4.6",
+    "status": "Provisional",
+    "flags": [
+      "QA_CONFIRM"
+    ],
+    "flagNote": "Relaxes the framework text 'science, actives or target missing'. QA to confirm.",
+    "text": "Plan & Product Explanation, Route 1: PASS when every product in the kit is opened and explained with what it is for (its target) and how it helps; naming the science or the active ingredients is good practice but its absence alone is NOT a Critical Fail. Critical Fail when a product is skipped, any product, dosage or treatment information is wrong, or regrowth is claimed for a non-growth product.",
+    "before": "Science or active ingredients missing for any product -> Critical",
+    "after": "Every product's purpose/target explained -> Pass",
+    "leak": "Auto gave Critical Fail when ingredient names or science were missing although each product was explained (17 calls auditor Pass).",
+    "grounding": "Ground truth: Kit Contents Pass on 17 calls the auto audit failed for missing actives.",
+    "callId": "34-call ground truth (Hasina)",
+    "date": "2026-12-16",
+    "qa": "Hasina begum",
+    "type": "RULE"
+  },
+  {
+    "id": "CAL-007",
+    "fw": "PF2",
+    "row": "1.3",
+    "status": "Provisional",
+    "flags": [
+      "QA_CONFIRM"
+    ],
+    "flagNote": "Relaxes 'every point within three minutes'. QA to confirm.",
+    "text": "Consultation Disclaimer: PASS when the coach gives the gist early in the visit: questions and tests to find the root cause, the doctor reviews the case, and the kit comes after doctor approval. One missing sub-point or a slightly late disclaimer is not a Fail. Fail when the disclaimer is absent, or doctor review / approval is not mentioned.",
+    "before": "Any disclaimer point missing or after 3 min -> Fail",
+    "after": "Gist given incl. doctor review/approval -> Pass",
+    "leak": "Auto failed for one missing sub-point or timing (12 calls auditor Pass).",
+    "grounding": "Ground truth: Consultation Disclaimer Pass on 12 calls the auto audit failed.",
+    "callId": "34-call ground truth (Hasina)",
+    "date": "2026-12-16",
+    "qa": "Hasina begum",
+    "type": "RULE"
+  }
+]

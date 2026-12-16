@@ -4,6 +4,7 @@
   <button data-v="overview" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
   <button data-v="calls"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>Pipeline</button>
   <button data-v="reports"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg>Reports</button>
+  <button data-v="manual"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/><path d="m12.5 15 1.8 1.8 3.2-3.6"/></svg>Auto vs manual sheet</button>
   <button data-v="setup"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg>Audit setup</button>
   <button data-v="audit"><svg viewBox="0 0 24 24"><path d="M9 4h6M8 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-2"/><path d="m8.5 13 2.5 2.5 4.5-5"/></svg>1 · Filled rubric</button>
   <button data-v="compare"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 17h7"/><circle cx="18" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg>2 · Manual &amp; loop</button>
@@ -29,13 +30,23 @@
       <div id="pipeOut"></div>
     </section>
 
+    <section class="view" id="v-manual">
+      <div class="card">
+        <div class="cardh"><h2>Auto audit in the manual auditor’s sheet format</h2><p class="note">Give the manual auditor’s sheet: one row per call with its <b>Case ID</b>, and Pass / Fail / Critical Fail / NA under each rubric parameter. Each Case ID is matched to its audited call in the dashboard, and the auto audit of that call is written into the same sheet, in the same layout. If the sheet has an “Auto QA Status” column next to each “Manual QA Status” column, those are filled; otherwise every parameter cell is replaced by the auto result. Nothing is written to Google Drive or Google Sheets: you download the result.</p></div>
+        <div class="row"><input id="gtLink" style="flex:1;min-width:280px" placeholder="Paste the manual auditor’s Google Sheet link" aria-label="Manual auditor’s Google Sheet link"><button class="btn" id="gtRead" type="button">Read the Google Sheet</button><button class="btn ghost" id="gtUp" type="button">Upload it as .xlsx</button></div>
+        <p class="prog" id="gtInfo" aria-live="polite"></p>
+        <div id="gtOut"></div>
+        <style>.gt th,.gt td{white-space:nowrap;font-size:12px}.gt td.gtok{background:#e8f6ee}.gt td.gtbad{background:#fdecec}</style>
+      </div>
+    </section>
+
     <section class="view" id="v-audit"><div id="auditOut" style="display:grid;gap:16px"></div></section>
 
     <section class="view" id="v-compare">
       <div id="cmpKpi"></div>
       <div class="card">
         <div class="cardh"><h2>Manual auditor's answers</h2><div class="row"><button class="btn ghost sm" id="loadM" type="button">Load filled rubric (.xlsx)</button><button class="btn ghost sm" id="clearM" type="button">Clear</button></div>
-          <p class="note" id="mSrc"></p><p class="note" id="mInfo">Load the downloaded filled rubric (Presale rubric tab) or the framework sheet with the auditor's Outcome or Status column filled in (and the Call facts tab, if they filled it). Or paste their results below in any format, in English, Hindi or Marathi.</p></div>
+          <p class="note" id="mSrc"></p><p class="note" style="margin:4px 0 8px"><b>Manual auditor’s sheet with many calls?</b> Get the auto audit in the same format: <button class="btn ghost sm" type="button" data-go="manual">Auto vs manual sheet →</button></p><p class="note" id="mInfo">Load the downloaded filled rubric (Presale rubric tab) or the framework sheet with the auditor's Outcome or Status column filled in (and the Call facts tab, if they filled it). Or paste their results below in any format, in English, Hindi or Marathi.</p></div>
         <input type="file" id="mFile" accept=".xlsx,.xls,.txt,.csv,.tsv" hidden>
         <div id="manualWrap"><textarea id="manual" style="min-height:140px" placeholder="3a  Critical Fail  Coach never asked about Minoxidil use before the kit…"></textarea></div>
         <div class="row" style="margin-top:12px">
@@ -91,4 +102,4 @@
 </div>
 <div id="tip" role="tooltip"></div>
 <div id="busybar" aria-hidden="true"></div>
-<input type="file" id="tFile" multiple accept=".txt,.srt,.vtt,.json,.csv,.tsv,.docx,.xlsx,text/plain,application/json" hidden><input type="file" id="dFile" webkitdirectory directory multiple hidden>
+<input type="file" id="tFile" multiple accept=".txt,.srt,.vtt,.json,.csv,.tsv,.docx,.xlsx,text/plain,application/json" hidden><input type="file" id="dFile" webkitdirectory directory multiple hidden><input type="file" id="gtFile" accept=".xlsx,.xls,.csv" hidden>
