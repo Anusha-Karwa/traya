@@ -195,7 +195,7 @@ table.bauT tr.lostr td{background:#fdecec}table.bauT tr.failr td{background:#fff
 
     <section class="view" id="v-calls">
       <div class="card">
-        <div class="drop" id="drop"><h2>Add transcripts or folders</h2><p class="note">Drop files or whole folders here, as many as you like (.json from LeadVision, .txt, .srt, .vtt, .csv, .docx), in Hindi, Marathi, English or a mix. Every transcript becomes its own call, saved for your team and tagged with its folder. Nothing is overwritten: a repeated name gets “(2)”.<br>Manual audits (.xlsx) dropped with them are attached to the call with the same file name, ready for the feedback loop.</p>
+        <div class="drop" id="drop"><h2>Add transcripts or folders</h2><p class="note">Drop files or whole folders here, as many as you like (.json from LeadVision, .txt, .srt, .vtt, .csv, .docx), in Hindi, Marathi, English or a mix. Every transcript becomes its own call, tagged with its folder, and its rubric is filled straight away. A transcript for a call that is already saved starts that call afresh: the old audit is cleared and the rubric filled again (earlier results stay in the reports and the Auto QA audits sheet).<br>Manual audits (.xlsx) dropped with them are attached to the call with the same file name, ready for the feedback loop.</p>
           <div class="row" style="justify-content:center"><button class="btn" id="upBtn" type="button">Choose files</button><button class="btn ghost" id="dirBtn" type="button">Choose a folder</button></div><p class="note" id="upInfo" aria-live="polite"></p></div>
         <div class="row" style="margin-top:14px"><button class="btn ghost" id="batch" type="button" disabled>Fill the rubric for all uploaded</button><label class="note" style="display:flex;gap:6px;align-items:center" title="Each audit is sent as two requests that run side by side: about half the waiting time, a little more of your Claude usage"><input type="checkbox" class="splitT" style="width:16px;height:16px;min-height:0;padding:0"> Split each audit in two (faster)</label><label class="note" style="display:flex;gap:6px;align-items:center">Run <select id="conc" style="width:auto;padding:4px 8px"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select> calls at a time</label><button class="btn ghost" id="batchStop" type="button" hidden>Stop</button><span class="prog" id="batchProg" aria-live="polite"></span></div>
         <p class="note" style="margin-top:6px">Each call is audited on its own, with its own fields and the current prompt, edge cases and calibration rules, and gets its own result. A call that fails is retried once. Then open any call’s feedback loop from its row: “Compare &amp; loop”, or “Re-loop” to run it again.</p>
@@ -1414,20 +1414,20 @@ async function filesFromDrop(dt){const items=[...(dt.items||[])].map(i=>i.webkit
   const out=[];const walk=async(e,path)=>{if(e.isFile){const f=await new Promise((ok,no)=>e.file(ok,no));f._path=path+f.name;out.push(f)}else if(e.isDirectory){const r=e.createReader();let batch;do{batch=await new Promise((ok,no)=>r.readEntries(ok,no));for(const c of batch)await walk(c,path+e.name+'/')}while(batch.length)}};
   for(const e of items)await walk(e,'');return out}
 async function savedCall(key){if(LOCAL[key])return LOCAL[key];const c=IDX.find(x=>x.key===key);if(c)return await loadCallState(key);if(!db)return null;try{const d=await db.doc('calls/'+key).get();if(d.exists){const st={...JSON.parse(JSON.stringify(d.data())),id:key};LOCAL[key]=st;return st}}catch(_){}return null}
-async function ingest(files){files=[...files].filter(f=>!/^\./.test(f.name)&&!/(^|\/)\./.test(f._path||f.webkitRelativePath||''));if(!files.length)return;const info=$('#upInfo'),made=[],bad=[],skipped=[],restored=[],already=[];for(let w=0;LOADING&&w<150;w++)await new Promise(r=>setTimeout(r,200));
+async function ingest(files){files=[...files].filter(f=>!/^\./.test(f.name)&&!/(^|\/)\./.test(f._path||f.webkitRelativePath||''));if(!files.length)return;const info=$('#upInfo'),made=[],bad=[],skipped=[],restored=[],already=[],replaced=[];for(let w=0;LOADING&&w<150;w++)await new Promise(r=>setTimeout(r,200));
   const tx=files.filter(f=>TEXT_EXT.test(f.name)),mx=files.filter(f=>MAN_EXT.test(f.name));for(const f of files)if(!TEXT_EXT.test(f.name)&&!MAN_EXT.test(f.name))skipped.push(f.name);
   const folders=new Set(files.map(folderOf).filter(Boolean));
   info.classList.add('pulse');
   for(const[n,file]of tx.entries()){info.textContent=`Reading ${file.name} (${n+1} of ${tx.length}${folders.size?` · ${folders.size} folder${folders.size>1?'s':''}`:''})…`;
     try{META=null;const t=await readTranscript(file);const v=varsFromFile(file,t);
-      /* same call whose transcript was removed after its report went to Drive: put the transcript back instead of adding a copy */
-      /* never overwrite a saved call: the same call gets its transcript back; a different transcript under a taken name gets a new name */
+      /* a transcript for a call that is already saved starts that call afresh: new transcript, no audit, filled again right away.
+         Earlier filled rubrics stay in the reports and the Auto QA audits sheet; the manual auditor's verdicts stay attached. */
+      const base=v.CALL_ID;let k=2;while(made.some(m=>m.id===did(v.CALL_ID)))v.CALL_ID=`${base} (${k++})`;/* only two files in this same upload get a "(2)" */
       const ex=await savedCall(did(v.CALL_ID));
-      if(ex){if(!String(ex.transcript||'').trim()){ex.transcript=t;ex.tlines=t.split('\n').filter(Boolean).length;ex.trimmed=null;await saveCall(ex);if(S.id===ex.id&&!running)loadState(JSON.parse(JSON.stringify(ex)));restored.push(ex.id);continue}
-        if(String(ex.transcript).trim()===t.trim()){already.push(ex.id);continue}}
-      const base=v.CALL_ID;let k=2;const taken=()=>new Set([...IDX.map(x=>x.key),...made.map(m=>m.id)]);while(taken().has(did(v.CALL_ID))||await savedCall(did(v.CALL_ID)))v.CALL_ID=`${base} (${k++})`;
+      if(ex&&(running&&S.id===ex.id||['queued','running'].includes(BSTAT[ex.id]?.state))){bad.push(`${file.name}: this call is being audited right now; add it again when it is done`);continue}
       const st={...fresh(),vars:v,transcript:t,file:file.name,folder:folderOf(file),created:Date.now(),id:did(v.CALL_ID),tmeta:META?{labels:META.labels,gaps:META.gaps}:null};
-      await saveCall(st);made.push(st)}
+      if(ex){for(const f of['manualRows','manualFacts','manualSrc','manualCase'])if(ex[f]!=null)st[f]=ex[f];replaced.push(st.id)}
+      await saveCall(st);made.push(st);if(S.id===st.id&&!running)loadState(JSON.parse(JSON.stringify(st)))}
     catch(e){bad.push(`${file.name}: ${e.message||e}`)}}
   /* manual audits (.xlsx): attach each to the call with the same name, preferring one in the same folder */
   let matched=0;const unmatched=[];
@@ -1439,10 +1439,12 @@ async function ingest(files){files=[...files].filter(f=>!/^\./.test(f.name)&&!/(
       st.manualRows=rows;st.manualFacts=facts.length?facts:null;st.manualSrc=file.name;st.manual='';await saveCall(st);if(S.id===st.id)loadState(JSON.parse(JSON.stringify(st)));matched++}
     catch(e){bad.push(`${file.name}: ${e.message||e}`)}}
   info.classList.remove('pulse');
-  info.textContent=[already.length&&`${already.length} transcript${already.length>1?'s are':' is'} already on ${already.length>1?'their calls':'its call'}: nothing changed.`,restored.length&&`Put the transcript back on ${restored.length} audited call${restored.length>1?'s':''}.`,made.length&&`Added ${made.length} call${made.length>1?'s':''}${folders.size?` from ${folders.size} folder${folders.size>1?'s':''}`:''}${db?', saved for your team':' (this view cannot save, so they last until you close it)'}.`,
+  info.textContent=[already.length&&`${already.length} transcript${already.length>1?'s are':' is'} already on ${already.length>1?'their calls':'its call'}: nothing changed.`,restored.length&&`Put the transcript back on ${restored.length} audited call${restored.length>1?'s':''}.`,made.length&&`${made.length-replaced.length?`Added ${made.length-replaced.length} new call${made.length-replaced.length>1?'s':''}`:''}${made.length-replaced.length&&replaced.length?' and ':''}${replaced.length?`started ${replaced.length} saved call${replaced.length>1?'s':''} afresh (old audit cleared)`:''}${folders.size?` from ${folders.size} folder${folders.size>1?'s':''}`:''}${db?'':' (this view cannot save, so they last until you close it)'}. Filling the rubric for ${made.length>1?`all ${made.length}`:'it'} now…`,
     matched&&`Attached ${matched} manual audit${matched>1?'s':''} to their calls.`,unmatched.length&&`No call with the same name for ${unmatched.join(', ')}.`,
     skipped.length&&`Skipped ${skipped.length} other file${skipped.length>1?'s':''}.`,bad.length&&`Could not read ${bad.join('; ')}.`].filter(Boolean).join(' ')||'Nothing to add: no transcript or manual audit files found.';
-  if(made.length===1&&!mx.length&&!folders.size){loadState(JSON.parse(JSON.stringify(made[0])));show('setup')}else renderAll()}
+  renderAll();
+  /* fill them on the spot */
+  if(made.length){if(!sample){info.textContent+=' Asking Claude is not available in this view, so the rubrics were not filled.';return}show('calls');runBatch(made.map(m=>m.id))}}
 async function loadCallState(key){let st=LOCAL[key];if(!st&&db){const s=await db.doc('calls/'+key).get();if(s.exists){st={...JSON.parse(JSON.stringify(s.data())),id:key};LOCAL[key]=st}}
   if(!st)return null;st={...fresh(),...JSON.parse(JSON.stringify(st))};st.vars=migrate(st.vars);delete st._id;delete st.updated;if(st.audit&&st.fw!==FW){st.audit=null;st.latest=null;st.cmp=null;st.log=[];st.old=true}return st}
 function tInfo(){const el=$('#tInfo');if(!el)return;const t=S.transcript||'';if(!t.trim()&&S.trimmed){el.textContent=`Transcript removed to save space after the report went to Drive (${S.tlines||0} lines). The report and its PDF are kept. New transcripts are now kept. Add this file again with “Add transcripts” to put it back on this call (no copy is made).`;return}
