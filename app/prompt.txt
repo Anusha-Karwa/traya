@@ -128,7 +128,7 @@ Q1 (15 Dec). Hairline and crown expectations follow the training deck (Male stag
 - Both Route 1 flows (full script and shortened flow) are live: flow-specific steps are NA when the visit used the other flow.
 - Green rows: added 14 Dec. Red-tinted sub-parameters: Critical somewhere.
 - Scoring: PASS / FAIL / NA per row; a Critical fail fails the visit regardless of score; Deflection is a Critical markdown overriding other CX positives. When in doubt, not a FAIL.
-- Companion references (claude.ai project): traya/qa-criteria-from-training-decks.md (sections D side-effects matrix, I Tone/CX evidence standards), traya/training-decks-knowledge-base.md (7 decks), the consultation script and shortened flow docs.
+- Companion references (internal reference materials): traya/qa-criteria-from-training-decks.md (sections D side-effects matrix, I Tone/CX evidence standards), traya/training-decks-knowledge-base.md (7 decks), the consultation script and shortened flow docs.
 - Parked gaps (rows unchanged, pending rulings): 3, 6, 9, 11, 18, 26, 28, 36, 38, 40, 47.
 - This file was built without edit access to the Google Sheet — import or copy these tabs into it (File > Import > Insert new sheet(s)).
 </how_to_read>
