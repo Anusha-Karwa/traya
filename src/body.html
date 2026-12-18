@@ -1,13 +1,14 @@
 <div class="app">
+<style>#nav button[data-v="reports"],#nav button[data-v="setup"],#nav button[data-v="audit"]{display:none}</style>
 <nav class="rail" id="nav" aria-label="Sections">
   <div class="brand"><i>QA</i><span>Presale Auto-QA</span></div>
   <button data-v="overview" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
-  <button data-v="calls"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>Pipeline</button>
+  <button data-v="calls"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>1 · Upload transcripts</button>
   <button data-v="reports"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg>Reports</button>
-  <button data-v="manual"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/><path d="m12.5 15 1.8 1.8 3.2-3.6"/></svg>Auto vs manual sheet</button>
+  <button data-v="manual"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/><path d="m12.5 15 1.8 1.8 3.2-3.6"/></svg>3 · Manual comparison</button>
   <button data-v="setup"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg>Audit setup</button>
   <button data-v="audit"><svg viewBox="0 0 24 24"><path d="M9 4h6M8 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-2"/><path d="m8.5 13 2.5 2.5 4.5-5"/></svg>1 · Filled rubric</button>
-  <button data-v="compare"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 17h7"/><circle cx="18" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg>2 · Manual &amp; loop</button>
+  <button data-v="compare"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 17h7"/><circle cx="18" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg>4 · Feedback review</button>
   <div class="railfoot"><span id="hdr">Prompt P-v5</span><span id="dbNote"></span></div>
 </nav>
 <div>
@@ -27,6 +28,7 @@
         <div class="row" style="margin-top:14px"><button class="btn ghost" id="batch" type="button" disabled>Fill the rubric for all uploaded</button><label class="note" style="display:flex;gap:6px;align-items:center" title="Each audit is sent as two requests that run side by side: about half the waiting time, a little more of your Claude usage"><input type="checkbox" class="splitT" style="width:16px;height:16px;min-height:0;padding:0"> Split each audit in two (faster)</label><label class="note" style="display:flex;gap:6px;align-items:center">Run <select id="conc" style="width:auto;padding:4px 8px"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select> calls at a time</label><button class="btn ghost" id="batchStop" type="button" hidden>Stop</button><span class="prog" id="batchProg" aria-live="polite"></span></div>
         <p class="note" style="margin-top:6px">Each call is audited on its own, with its own fields and the current prompt, edge cases and calibration rules, and gets its own result. A call that fails is retried once. Then open any call’s feedback loop from its row: “Compare &amp; loop”, or “Re-loop” to run it again.</p>
       </div>
+      <div class="card" style="margin-top:14px;border-left:4px solid var(--accent)"><div class="cardh"><h3>Next: compare all filled rubrics with one manual-audit sheet</h3><p class="note">After the transcripts are rubricified, upload one Excel/CSV containing all manual auditor rows. Case IDs are matched automatically across the whole sheet; you do not need to upload one manual file per transcript.</p></div><div class="row"><button class="btn" id="bulkBtn" type="button">Upload one manual audit sheet</button><span class="prog" id="bulkInfo" aria-live="polite"></span></div><div id="bulkOut"></div></div>
       <div id="pipeOut"></div>
     </section>
 
@@ -55,11 +57,11 @@
         <div id="manualWrap"><textarea id="manual" style="min-height:140px" placeholder="3a  Critical Fail  Coach never asked about Minoxidil use before the kit…"></textarea></div>
         <div class="row" style="margin-top:12px">
           <button class="btn" id="runCompare">Compare</button>
-          <button class="btn" id="runLoop" disabled>Run feedback loop</button>
+          <button class="btn" id="runLoop" disabled>Propose one feedback fix</button>
           <label class="inl">Stop at<select id="target"><option value="90">90% agreement</option><option value="95">95% agreement</option><option value="100" selected>100% (all match)</option></select></label>
           <label class="inl">Max passes<select id="maxPass"><option>1</option><option selected>2</option><option>3</option></select></label>
           <button class="btn ghost" id="stopLoop" disabled>Stop</button><span class="prog" id="cmpProg"></span></div>
-        <p class="note" style="margin-top:8px">Each pass: every disagreeing check is diagnosed (what was leaking), its condition is fixed as a calibration rule and the check re-audited, up to 3 attempts per check. Then the whole call is re-audited with the new rules to confirm the fixes hold, and the next pass picks up whatever still disagrees.</p>
+        <p class="note" style="margin-top:8px">The dashboard proposes one diagnosis at a time, with evidence and a confidence score. It will not change the framework or calibration rules until you verify the checkbox and approve that proposal.</p>
         <p class="err" id="cmpErr"></p>
       </div>
       <div id="cmpOut" style="display:grid;gap:16px"></div>
@@ -106,4 +108,4 @@
 </div>
 <div id="tip" role="tooltip"></div>
 <div id="busybar" aria-hidden="true"></div>
-<input type="file" id="tFile" multiple accept=".txt,.srt,.vtt,.json,.csv,.tsv,.docx,.xlsx,text/plain,application/json" hidden><input type="file" id="dFile" webkitdirectory directory multiple hidden><input type="file" id="gtFile" accept=".xlsx,.xls,.csv" hidden>
+<input type="file" id="tFile" multiple accept=".txt,.srt,.vtt,.json,.csv,.tsv,.docx,.xlsx,text/plain,application/json" hidden><input type="file" id="dFile" webkitdirectory directory multiple hidden><input type="file" id="gtFile" accept=".xlsx,.xls,.csv" hidden><input type="file" id="bulkFile" accept=".xlsx,.xls,.csv" hidden>
