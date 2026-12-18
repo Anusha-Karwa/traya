@@ -6,7 +6,7 @@ It runs as a Claude artifact (a page on claude.ai) and uses Claude, a small data
 
 ## What it does
 
-0. **Menu:** Overview (guided workflow), 1 · Upload transcripts, 2 · Fill the rubric, 3 · Manual comparison, 4 · Feedback review. The Reports and Filled rubric pages stay reachable from inside the app.
+0. **Menu:** Overview (guided workflow), 1 · Upload transcripts, 3 · Manual comparison, 4 · Feedback review, as in traya-luna. Rubrics are filled from 1 · Upload transcripts (Fill the rubric for all uploaded, or Fill rubric / Re-fill on each call); the Reports, Audit setup and Filled rubric pages stay reachable from inside the app.
 1. **Pipeline:** upload transcripts or whole folders. Uploading a transcript for a call that is already saved puts the transcript back on that call and never replaces it (LeadVision `.json`, `.txt`, `.srt`, `.vtt`, `.csv`, `.docx`). Each file becomes a call. Manual audits (`.xlsx`) with the same file name are attached to their call.
 2. **Fill the rubric:** Claude fills all 99 framework checks for the call's route (Route 1, 2 or 3). Each audit is sent as two requests that run side by side; checks Claude leaves out are asked for again.
 3. **Audit score:** each check is linked to a line of the BAU form for the route (*Presales new cx Consultation* for Route 1, *Repeat Cx visit in store* for Routes 2–3). Each form part is Pass, Fail, Critical Fail or NA; Fail and Critical Fail lose the part's marks. Checks that are not on the form are audited but not shown.
