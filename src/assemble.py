@@ -17,8 +17,8 @@ head = head[:i] + ('<meta name="claude:search" content="A QA dashboard that fill
                    'then compares the filled rubric with the manual auditor\'s answers and runs a feedback loop that shows what was leaking '
                    'and which condition was fixed, until the answers match. Also called an auto QA scorecard or calibration log.') + head[j:]
 # Devanagari font for Hindi and Marathi text
-head = head.replace('family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600',
-                    'family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600')
+head = head.replace('family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600',
+                    'family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600')
 head = (head.replace("Inter,system-ui,sans-serif", "Inter,'Noto Sans Devanagari',system-ui,sans-serif")
             .replace("font:16px/1.4 Inter,sans-serif", "font:16px/1.4 Inter,'Noto Sans Devanagari',sans-serif")
             .replace("font-family:ui-monospace,Menlo,monospace", "font-family:ui-monospace,Menlo,'Noto Sans Devanagari',monospace"))
