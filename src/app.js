@@ -1225,7 +1225,7 @@ document.addEventListener('click',async e=>{
   else if(b.id==='bulkBtn'){$('#bulkFile').click()}
   else if(b.id==='bulkTpl'){templateManual()}
   else if(b.id==='cmpAll'){compareAll()}
-  else if(b.dataset.fill){const c=IDX.find(x=>x.key===b.dataset.fill);if(c&&/Compared|Calibrated/.test(c.stage)&&!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirm: replaces its loop';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Re-fill';b.classList.remove('danger')}},4000)}else runBatch([b.dataset.fill])}
+  else if(b.dataset.fill){runBatch([b.dataset.fill])}
   else if(b.dataset.loop){loopCall(b.dataset.loop)}
   else if(b.dataset.pfold!=null){PFOLD=b.dataset.pfold;renderPipeline()}
   else if(b.dataset.pstage!=null){PSTAGE=b.dataset.pstage;renderPipeline()}
