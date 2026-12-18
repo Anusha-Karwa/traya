@@ -34,11 +34,12 @@
     <section class="view" id="v-manual">
       <div class="card">
         <div class="cardh"><h2>Sheets</h2></div>
-        <label class="note" for="gtLink" style="display:block;margin-top:6px"><b>Manual QA sheet</b></label>
+        <details id="gtSrc" open><summary class="note" style="cursor:pointer;margin:4px 0 8px">Load a sheet</summary><label class="note" for="gtLink" style="display:block;margin-top:6px"><b>Manual QA sheet</b></label>
         <div class="row"><input id="gtLink" style="flex:1;min-width:280px" placeholder="Paste the manual auditor’s Google Sheet link" aria-label="Manual auditor’s Google Sheet link"></div>
         <label class="note" for="gtAutoLink" style="display:block;margin-top:10px"><b>Auto QA audits sheet</b> · optional</label>
         <div class="row"><input id="gtAutoLink" style="flex:1;min-width:280px" value="https://docs.google.com/spreadsheets/d/1cIRaSX9bb_H_4zAjhCvqmjxRTFeolRdVS3ZsreYr8bA/edit" placeholder="Paste the auto QA audits Google Sheet link" aria-label="Auto QA audits Google Sheet link"></div>
         <div class="row" style="margin-top:10px"><button class="btn" id="gtRead" type="button">Read both sheets</button><button class="btn ghost" id="gtUp" type="button">Upload it as .xlsx</button></div>
+        </details>
         <p class="prog" id="gtInfo" aria-live="polite"></p>
         <div id="gtOut"></div>
         <style>.gt th,.gt td{white-space:nowrap;font-size:12px}.gt td.gtok{background:#e8f6ee}.gt td.gtbad{background:#fdecec}</style>
@@ -49,7 +50,7 @@
 
     <section class="view" id="v-compare">
       <div id="cmpKpi"></div>
-      <div class="card">
+      <div class="card" id="mCard" hidden>
         <div class="cardh"><h2>Manual auditor's answers</h2><div class="row"><button class="btn ghost sm" id="loadM" type="button">Load filled rubric (.xlsx)</button><button class="btn ghost sm" id="clearM" type="button">Clear</button></div>
           <p class="note" id="mSrc"></p><p class="note" id="mFromSheet" style="margin:6px 0 8px"></p><p class="note" id="mInfo"></p></div>
         <input type="file" id="mFile" accept=".xlsx,.xls,.txt,.csv,.tsv" hidden>
