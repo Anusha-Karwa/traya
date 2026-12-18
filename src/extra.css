@@ -31,3 +31,26 @@ tr.cur td{background:var(--gs)}
 #pipeOut label.note{white-space:nowrap}
 
 table.bauT tr.lostr td{background:#fdecec}table.bauT tr.failr td{background:#fff4e0}
+
+/* ---------- house style: deep green rail, white pages, Inter Tight headings ---------- */
+:root{--bg:light-dark(#ffffff,#0a1512);--card:light-dark(#ffffff,#0f1f1b);--soft:light-dark(#f4f7f5,#142621);--line:light-dark(#e1e7e4,#20352f);--ink:light-dark(#0e1a17,#e7efeb);--mut:light-dark(#5b6a65,#97aba4);
+--rail:#00463c;--g:light-dark(#00463c,#8fd9b0);--gs:light-dark(#e6f5c8,#16352b);--fin:light-dark(#00463c,#8fd9b0);--s-cf:#e0503c}
+h1,h2,h3,.brand,.kpi b{font-family:'Inter Tight',Inter,system-ui,sans-serif}
+h1,h2,h3{font-weight:700;letter-spacing:-.01em}
+h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1}h2{font-size:17px}
+.rail{background:var(--rail);color:#fff}
+.rail button{color:#cfe1da}
+.rail button:hover{background:#ffffff14;color:#fff}
+.rail button[aria-current=true]{background:#e6f5c8;color:#00463c;box-shadow:none;font-weight:600}
+.brand{font:700 17px 'Inter Tight',Inter,sans-serif;color:#fff}
+.brand i{background:#e6f5c8;color:#00463c;font-weight:700}
+.railfoot{color:#a9c4bb}
+.btn{background:var(--g);border-color:var(--g);color:light-dark(#fff,#062019);font-weight:600}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn:focus-visible,.rail button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #ff6f59;outline-offset:2px}
+.card,.kpi{border-radius:10px;border-color:var(--line);box-shadow:none}
+.kpi b{font-weight:700}
+.bar{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:6px}
+.bar .note:empty{display:none}
+.drop{border-color:var(--line);background:var(--soft)}
+@media(max-width:900px){.rail button{flex:none}}

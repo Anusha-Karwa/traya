@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Presale Auto-QA dashboard</title>
 <meta name="claude:search" content="A QA dashboard that fills Traya's final in-store Auto-QA framework (Routes 1–3, BAU weightage) from a consultation transcript in Hindi, Marathi or English, a prompt and CRM variables, then compares the filled rubric with the manual auditor's answers and runs a feedback loop that shows what was leaking and which condition was fixed, until the answers match. Also called an auto QA scorecard or calibration log.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap">
 <style>
 /* VOICE: a QA operations dashboard: calm, exact, every status traceable to a quote.
    IDEA: the auditor's scoresheet turned into a control room: a ruled status grid of rows × calls is the signature picture.
@@ -169,17 +169,41 @@ tr.cur td{background:var(--gs)}
 #pipeOut label.note{white-space:nowrap}
 
 table.bauT tr.lostr td{background:#fdecec}table.bauT tr.failr td{background:#fff4e0}
+
+/* ---------- house style: deep green rail, white pages, Inter Tight headings ---------- */
+:root{--bg:light-dark(#ffffff,#0a1512);--card:light-dark(#ffffff,#0f1f1b);--soft:light-dark(#f4f7f5,#142621);--line:light-dark(#e1e7e4,#20352f);--ink:light-dark(#0e1a17,#e7efeb);--mut:light-dark(#5b6a65,#97aba4);
+--rail:#00463c;--g:light-dark(#00463c,#8fd9b0);--gs:light-dark(#e6f5c8,#16352b);--fin:light-dark(#00463c,#8fd9b0);--s-cf:#e0503c}
+h1,h2,h3,.brand,.kpi b{font-family:'Inter Tight',Inter,system-ui,sans-serif}
+h1,h2,h3{font-weight:700;letter-spacing:-.01em}
+h1{font-size:clamp(22px,2.4vw,30px);line-height:1.1}h2{font-size:17px}
+.rail{background:var(--rail);color:#fff}
+.rail button{color:#cfe1da}
+.rail button:hover{background:#ffffff14;color:#fff}
+.rail button[aria-current=true]{background:#e6f5c8;color:#00463c;box-shadow:none;font-weight:600}
+.brand{font:700 17px 'Inter Tight',Inter,sans-serif;color:#fff}
+.brand i{background:#e6f5c8;color:#00463c;font-weight:700}
+.railfoot{color:#a9c4bb}
+.btn{background:var(--g);border-color:var(--g);color:light-dark(#fff,#062019);font-weight:600}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn:focus-visible,.rail button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #ff6f59;outline-offset:2px}
+.card,.kpi{border-radius:10px;border-color:var(--line);box-shadow:none}
+.kpi b{font-weight:700}
+.bar{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:6px}
+.bar .note:empty{display:none}
+.drop{border-color:var(--line);background:var(--soft)}
+@media(max-width:900px){.rail button{flex:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <div class="app">
+<style>#nav button[data-v="reports"],#nav button[data-v="setup"],#nav button[data-v="audit"]{display:none}</style>
 <nav class="rail" id="nav" aria-label="Sections">
-  <div class="brand"><i>QA</i><span>Presale Auto-QA</span></div>
+  <div class="brand"><i>T</i><span>Traya Auto-QA</span></div>
   <button data-v="overview" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</button>
-  <button data-v="calls"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>Pipeline</button>
+  <button data-v="calls"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>1 · Upload transcripts</button>
   <button data-v="reports"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h3"/></svg>Reports</button>
-  <button data-v="manual"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/><path d="m12.5 15 1.8 1.8 3.2-3.6"/></svg>Auto vs manual sheet</button>
+  <button data-v="manual"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/><path d="m12.5 15 1.8 1.8 3.2-3.6"/></svg>3 · Manual comparison</button>
   <button data-v="setup"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg>Audit setup</button>
   <button data-v="audit"><svg viewBox="0 0 24 24"><path d="M9 4h6M8 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-2"/><path d="m8.5 13 2.5 2.5 4.5-5"/></svg>1 · Filled rubric</button>
-  <button data-v="compare"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 17h7"/><circle cx="18" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg>2 · Manual &amp; loop</button>
+  <button data-v="compare"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 17h7"/><circle cx="18" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg>4 · Feedback review</button>
   <div class="railfoot"><span id="hdr">Prompt P-v5</span><span id="dbNote"></span></div>
 </nav>
 <div>
@@ -194,22 +218,23 @@ table.bauT tr.lostr td{background:#fdecec}table.bauT tr.failr td{background:#fff
 
     <section class="view" id="v-calls">
       <div class="card">
-        <div class="drop" id="drop"><h2>Add transcripts or folders</h2><p class="note">Drop files or whole folders here, as many as you like (.json from LeadVision, .txt, .srt, .vtt, .csv, .docx), in Hindi, Marathi, English or a mix. Every transcript becomes its own call, saved for your team and tagged with its folder. Nothing is overwritten: a repeated name gets “(2)”.<br>Manual audits (.xlsx) dropped with them are attached to the call with the same file name, ready for the feedback loop.</p>
+        <div class="drop" id="drop"><h2>Add transcripts or folders</h2><p class="note">.json, .txt, .srt, .vtt, .csv or .docx · Hindi, Marathi, English</p>
           <div class="row" style="justify-content:center"><button class="btn" id="upBtn" type="button">Choose files</button><button class="btn ghost" id="dirBtn" type="button">Choose a folder</button></div><p class="note" id="upInfo" aria-live="polite"></p></div>
         <div class="row" style="margin-top:14px"><button class="btn ghost" id="batch" type="button" disabled>Fill the rubric for all uploaded</button><label class="note" style="display:flex;gap:6px;align-items:center" title="Each audit is sent as two requests that run side by side: about half the waiting time, a little more of your Claude usage"><input type="checkbox" class="splitT" style="width:16px;height:16px;min-height:0;padding:0"> Split each audit in two (faster)</label><label class="note" style="display:flex;gap:6px;align-items:center">Run <select id="conc" style="width:auto;padding:4px 8px"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select> calls at a time</label><button class="btn ghost" id="batchStop" type="button" hidden>Stop</button><span class="prog" id="batchProg" aria-live="polite"></span></div>
-        <p class="note" style="margin-top:6px">Each call is audited on its own, with its own fields and the current prompt, edge cases and calibration rules, and gets its own result. A call that fails is retried once. Then open any call’s feedback loop from its row: “Compare &amp; loop”, or “Re-loop” to run it again.</p>
       </div>
+      <div class="card" style="margin-top:14px;border-left:4px solid var(--accent)"><div class="cardh"><h3>Manual audit sheet</h3></div><div class="row"><button class="btn" id="bulkBtn" type="button">Upload sheet</button><span class="prog" id="bulkInfo" aria-live="polite"></span></div><div id="bulkOut"></div></div>
       <div id="pipeOut"></div>
     </section>
 
     <section class="view" id="v-manual">
       <div class="card">
-        <div class="cardh"><h2>Auto audit in the manual auditor’s sheet format</h2><p class="note">Give the manual auditor’s sheet: one row per call with its <b>Case ID</b>, and Pass / Fail / Critical Fail / NA under each rubric parameter. Each Case ID is matched to its audited call in the dashboard, and the auto audit of that call is written into the same sheet, in the same layout. If the sheet has an “Auto QA Status” column next to each “Manual QA Status” column, those are filled; otherwise every parameter cell is replaced by the auto result. “Make the combined Google Sheet” then creates a new Google Sheet with the auto and the manual verdict side by side for every parameter, matches in green and differences in red, plus a match count and a list of the differences per call.</p></div>
-        <label class="note" for="gtLink" style="display:block;margin-top:6px"><b>1. Manual QA sheet</b> (the manual auditor’s verdicts)</label>
+        <div class="cardh"><h2>Sheets</h2></div>
+        <details id="gtSrc" open><summary class="note" style="cursor:pointer;margin:4px 0 8px">Load a sheet</summary><label class="note" for="gtLink" style="display:block;margin-top:6px"><b>Manual QA sheet</b></label>
         <div class="row"><input id="gtLink" style="flex:1;min-width:280px" placeholder="Paste the manual auditor’s Google Sheet link" aria-label="Manual auditor’s Google Sheet link"></div>
-        <label class="note" for="gtAutoLink" style="display:block;margin-top:10px"><b>2. Auto QA audits sheet</b> (the calls audited by the dashboard). Leave empty to take the auto audit straight from the dashboard.</label>
+        <label class="note" for="gtAutoLink" style="display:block;margin-top:10px"><b>Auto QA audits sheet</b> · optional</label>
         <div class="row"><input id="gtAutoLink" style="flex:1;min-width:280px" value="https://docs.google.com/spreadsheets/d/1cIRaSX9bb_H_4zAjhCvqmjxRTFeolRdVS3ZsreYr8bA/edit" placeholder="Paste the auto QA audits Google Sheet link" aria-label="Auto QA audits Google Sheet link"></div>
         <div class="row" style="margin-top:10px"><button class="btn" id="gtRead" type="button">Read both sheets</button><button class="btn ghost" id="gtUp" type="button">Upload it as .xlsx</button></div>
+        </details>
         <p class="prog" id="gtInfo" aria-live="polite"></p>
         <div id="gtOut"></div>
         <style>.gt th,.gt td{white-space:nowrap;font-size:12px}.gt td.gtok{background:#e8f6ee}.gt td.gtbad{background:#fdecec}</style>
@@ -220,18 +245,18 @@ table.bauT tr.lostr td{background:#fdecec}table.bauT tr.failr td{background:#fff
 
     <section class="view" id="v-compare">
       <div id="cmpKpi"></div>
-      <div class="card">
+      <div class="card" id="mCard" hidden>
         <div class="cardh"><h2>Manual auditor's answers</h2><div class="row"><button class="btn ghost sm" id="loadM" type="button">Load filled rubric (.xlsx)</button><button class="btn ghost sm" id="clearM" type="button">Clear</button></div>
-          <p class="note" id="mSrc"></p><p class="note" id="mFromSheet" style="margin:6px 0 8px"></p><p class="note" id="mInfo">Load the downloaded filled rubric (Presale rubric tab) or the framework sheet with the auditor's Outcome or Status column filled in (and the Call facts tab, if they filled it). Or paste their results below in any format, in English, Hindi or Marathi.</p></div>
+          <p class="note" id="mSrc"></p><p class="note" id="mFromSheet" style="margin:6px 0 8px"></p><p class="note" id="mInfo"></p></div>
         <input type="file" id="mFile" accept=".xlsx,.xls,.txt,.csv,.tsv" hidden>
         <div id="manualWrap"><textarea id="manual" style="min-height:140px" placeholder="3a  Critical Fail  Coach never asked about Minoxidil use before the kit…"></textarea></div>
         <div class="row" style="margin-top:12px">
           <button class="btn" id="runCompare">Compare</button>
-          <button class="btn" id="runLoop" disabled>Run feedback loop</button>
-          <label class="inl">Stop at<select id="target"><option value="90">90% agreement</option><option value="95">95% agreement</option><option value="100" selected>100% (all match)</option></select></label>
-          <label class="inl">Max passes<select id="maxPass"><option>1</option><option selected>2</option><option>3</option></select></label>
+          <button class="btn" id="runLoop" disabled>Propose one feedback fix</button>
+          <label class="inl" hidden>Stop at<select id="target"><option value="90">90% agreement</option><option value="95">95% agreement</option><option value="100" selected>100% (all match)</option></select></label>
+          <label class="inl" hidden>Max passes<select id="maxPass"><option>1</option><option selected>2</option><option>3</option></select></label>
           <button class="btn ghost" id="stopLoop" disabled>Stop</button><span class="prog" id="cmpProg"></span></div>
-        <p class="note" style="margin-top:8px">Each pass: every disagreeing check is diagnosed (what was leaking), its condition is fixed as a calibration rule and the check re-audited, up to 3 attempts per check. Then the whole call is re-audited with the new rules to confirm the fixes hold, and the next pass picks up whatever still disagrees.</p>
+        
         <p class="err" id="cmpErr"></p>
       </div>
       <div id="cmpOut" style="display:grid;gap:16px"></div>
@@ -246,20 +271,20 @@ table.bauT tr.lostr td{background:#fdecec}table.bauT tr.failr td{background:#fff
         <textarea class="big" id="transcript" placeholder="[00:05] Coach: नमस्कार, Traya मध्ये तुमचं स्वागत आहे… / Namaste, welcome to Traya…"></textarea>
       </div>
       <div class="card">
-        <div class="cardh"><h2>2. What the transcript can't show</h2><button class="btn ghost sm" id="reset" type="button">Clear fields</button><p class="note">All optional. The audit works out the route, language, gender, stage, kit, plan, prices and medical history from the conversation itself, in Hindi, Marathi or English. Fill these only if you know them: a wrong route or order status switches the wrong rows on, and the visitor log is never in the recording.</p></div>
+        <div class="cardh"><h2>2. What the transcript can't show</h2><button class="btn ghost sm" id="reset" type="button">Clear fields</button><p class="note">Optional · read from the conversation when left blank.</p></div>
         <div id="form"></div>
       </div>
       <div class="card">
-        <div class="cardh"><h2>3. Prompt</h2><button class="btn ghost sm" id="pReset" type="button" disabled>Reset to the saved version</button><p class="note"><span id="pState"></span> Each <code>{{VARIABLE}}</code> is replaced with the value above. Edits stay in this browser.</p></div>
+        <div class="cardh"><h2>3. Prompt</h2><button class="btn ghost sm" id="pReset" type="button" disabled>Reset to the saved version</button><p class="note"></p></div>
         <div id="pVars"></div>
         <details class="more" style="margin-top:10px"><summary>Edge cases <code>{{EDGE_CASES}}</code> <span class="note" id="edgeState"></span></summary>
-          <p class="note" style="margin:6px 0">Shared by the whole team and sent with every audit, inside the prompt’s edge-case section. One rule per line, e.g. “#14 · situation → what to do [row 4.9]”. Starts as the edge cases the final 14 Dec framework applies.</p>
+          <p class="note" style="margin:6px 0">One rule per line.</p>
           <textarea class="big" id="edgeTa" spellcheck="false" style="min-height:260px"></textarea>
           <div class="row" style="margin-top:8px"><button class="btn sm" id="edgeSave" type="button" disabled>Save for the team</button><button class="btn sm ghost" id="edgeReset" type="button">Reset to the framework’s list</button><span class="note" id="edgeNote"></span></div></details>
         <details class="more" style="margin-top:10px"><summary>View and edit the prompt</summary><textarea class="big" id="promptTa" spellcheck="false" style="margin-top:8px;min-height:480px"></textarea></details>
       </div>
       <div class="card"><div class="row"><button class="btn" id="runAudit">Fill the rubric</button><label class="note" style="display:flex;gap:6px;align-items:center" title="Each audit is sent as two requests that run side by side: about half the waiting time, a little more of your Claude usage"><input type="checkbox" class="splitT" style="width:16px;height:16px;min-height:0;padding:0"> Split in two (faster)</label><span class="prog" id="auditProg" aria-live="polite"></span></div><p class="err" id="auditErr"></p>
-        <p class="note" style="margin-top:6px">Only the transcript is required. Output: the Call facts tab answered, and every rubric row filled with Applies?, Outcome, Rule check, Auditor judges and Evidence.</p></div>
+        <p class="note" style="margin-top:6px"></p></div>
     </section>
   </main>
 
@@ -278,7 +303,7 @@ table.bauT tr.lostr td{background:#fdecec}table.bauT tr.failr td{background:#fff
 </div>
 <div id="tip" role="tooltip"></div>
 <div id="busybar" aria-hidden="true"></div>
-<input type="file" id="tFile" multiple accept=".txt,.srt,.vtt,.json,.csv,.tsv,.docx,.xlsx,text/plain,application/json" hidden><input type="file" id="dFile" webkitdirectory directory multiple hidden><input type="file" id="gtFile" accept=".xlsx,.xls,.csv" hidden>
+<input type="file" id="tFile" multiple accept=".txt,.srt,.vtt,.json,.csv,.tsv,.docx,.xlsx,text/plain,application/json" hidden><input type="file" id="dFile" webkitdirectory directory multiple hidden><input type="file" id="gtFile" accept=".xlsx,.xls,.csv" hidden><input type="file" id="bulkFile" accept=".xlsx,.xls,.csv" hidden>
 
 <script>
 {
@@ -331,6 +356,9 @@ You are running inside the Presale Auto-QA dashboard. The dashboard renders your
 </app_output_contract>`;
 
 let EDGES='',EDGES_SAVED='';
+/* Feedback is staged here until the human explicitly approves it. It is never
+   written into calibration rules or used by a re-audit while it is pending. */
+let PENDING=null;
 let RB=null, PROMPT_DEFAULT='', PROMPT='', db=null, sample=null, downloads=null;
 let S=fresh();
 let RULES={};
@@ -389,7 +417,8 @@ function segHint(){const h=$('#segHint');if(h){const[s,w]=deriveSeg(S.vars);h.te
 
 /* ---------- prompt ---------- */
 function rulesBlock(){
-  const live=Object.values(RULES).filter(r=>['Adopted','Provisional','Conflict'].includes(r.status)).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
+  /* only a human-approved rule enters a new audit run; the framework itself is never edited */
+  const live=Object.values(RULES).filter(r=>r.humanApproved===true&&['Adopted','Provisional','Conflict'].includes(r.status)).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));
   return live.map(r=>`${r.id} [${r.row}] ${r.text} (source: manual audit ${r.callId}, ${r.date}) ${r.status}${r.flags?.length?' ⚠ '+r.flags.join(', '):''}`).join('\n');
 }
 const edited=()=>PROMPT!==PROMPT_DEFAULT;
@@ -761,7 +790,7 @@ async function loadAutoSheet(){if(!mcpNS){ASV={err:'Google Sheets is not availab
   ASV={loading:true};renderReports();
   try{const v=await mcpNS.callTool('Google Sheets','get_values',{spreadsheetId:AUTO_SHEET,range:"'"+AUTO_TAB+"'!A1:CM3000"});const q=v?.payload||{};const vals=(q.values||q.content?.values||[]).map(r=>Array.from(r||[],c=>c==null?'':String(c)));ASV={rows:vals,at:Date.now()}}
   catch(e){ASV={err:SHEET_ERR[e?.code]?.replace('write to','read')||e?.message||String(e)}}renderReports()}
-function autoSheetCard(){const head=`<div class="cardh"><h2>Presales Auto QA audits (Google Sheet)</h2><p class="note">One row per audited transcript, in the manual QA sheet’s layout. The Auto QA Status of every audited call; Manual QA Status is left empty here.</p></div><div class="row"><a class="btn" href="${AUTO_SHEET_URL}" target="_blank" rel="noopener">Open the Google Sheet</a><button class="btn ghost" id="asvLoad" type="button">${ASV?.rows?'Refresh':'Show it here'}</button>${ASV?.rows?`<span class="note">${Math.max(0,ASV.rows.length-2)} audited calls · ${ASV.rows.slice(2).filter(r=>r.some((c,j)=>j>5&&j%2===0&&j<89&&String(c).trim())).length} with manual QA filled · read ${new Date(ASV.at).toLocaleTimeString()}</span>`:''}</div>`;
+function autoSheetCard(){const head=`<div class="cardh"><h2>Presales Auto QA audits (Google Sheet)</h2></div><div class="row"><a class="btn" href="${AUTO_SHEET_URL}" target="_blank" rel="noopener">Open the Google Sheet</a><button class="btn ghost" id="asvLoad" type="button">${ASV?.rows?'Refresh':'Show it here'}</button>${ASV?.rows?`<span class="note">${Math.max(0,ASV.rows.length-2)} audited calls · ${ASV.rows.slice(2).filter(r=>r.some((c,j)=>j>5&&j%2===0&&j<89&&String(c).trim())).length} with manual QA filled · read ${new Date(ASV.at).toLocaleTimeString()}</span>`:''}</div>`;
   if(!ASV)return `<div class="card">${head}</div>`;if(ASV.loading)return `<div class="card">${head}<p class="prog pulse">Reading the sheet…</p></div>`;if(ASV.err)return `<div class="card">${head}<p class="err">${esc(ASV.err)}</p></div>`;
   const R=ASV.rows,W=Math.max(...R.slice(0,2).map(r=>r.length)),pad=r=>Array.from({length:W},(_,i)=>r[i]||'');const sub=pad(R[1]||[]);
   return `<div class="card">${head}<div class="scroll" style="max-height:60vh;margin-top:10px"><table class="stack gt"><thead>${R.slice(0,2).map(r=>`<tr>${pad(r).map(c=>`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</thead><tbody>${R.slice(2).map(r=>`<tr>${pad(r).map((c,j)=>/status/i.test(sub[j])&&c?`<td><span class="st ${gtCls(c)}">${esc(c)}</span></td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}
@@ -779,7 +808,7 @@ function renderReports(){const el=$('#repOut');if(!el)return;
     el.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn ghost" data-repback>← All reports</button><span class="note">${esc(R.callId)} · ${esc(new Date(R.created).toLocaleString())} · ${esc(R.kind)}</span><span style="margin-inline-start:auto">${sheetBadge(R)}</span></div>
       <div class="card" style="overflow:auto"><div style="width:700px;margin:0 auto">${reportHtml({a:normAudit(JSON.parse(JSON.stringify(R.audit))),vars:R.vars||{},ver:R.ver,cmp:R.cmp,log:R.log||[],kind:R.kind,created:R.created})}</div></div>`;return}
   const pend=REPORTS.filter(r=>r.sheet?.status!=='synced').length;
-  el.innerHTML=autoSheetCard()+`<div class="card"><div class="cardh"><h2>Every report, as it was generated</h2><p class="note">Each time a rubric is filled (and after a calibration loop) the full report is kept here in the dashboard. Nothing is overwritten: re-filling a call adds a new report. No PDFs are made. Each newly audited transcript adds one row, in the manual QA sheet’s format, to the <a href="${AUTO_SHEET_URL}" target="_blank" rel="noopener">Traya Presales – Auto QA audits</a> Google Sheet.</p></div><p class="err" id="repErr"></p></div>
+  el.innerHTML=autoSheetCard()+`<div class="card"><div class="cardh"><h2>Every report, as it was generated</h2></div><p class="err" id="repErr"></p></div>
   ${!REP_LOADED?loadingCard('Loading saved reports…'):REPORTS.length?`<div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Generated</th><th>Call</th><th>Route</th><th class="num">Audit score</th><th>Fails</th><th>Type</th><th>Prompt</th><th>Auto QA sheet</th><th></th></tr></thead><tbody>${REPORTS.map(R=>`<tr><td class="ts">${esc(new Date(R.created).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</td><td><b>${esc(R.callId)}</b><div class="note">${esc([R.folder&&'📁 '+R.folder,R.coach||R.vars?.COACH,R.store||R.vars?.STORE].filter(Boolean).join(' · '))}</div></td><td>${esc(R.route||'–')}</td><td class="num">${R.earned==null?'–':`<b>${R.earned} / ${R.possible}</b>`}</td><td><span class="${R.crit?'bad':''}">${R.crit} critical</span> · ${R.normal} normal</td><td class="note">${esc(R.kind)}</td><td class="note">${esc(R.ver||'')}</td><td>${sheetBadge(R)}</td><td><button class="btn sm" data-openrep="${esc(R.rid)}">Open report</button></td></tr>`).join('')}</tbody></table></div></div>`:emptyCard('No reports yet','Fill the rubric for a call: each report is saved here and added to the Google Sheet.','calls','Open the pipeline')}
   ${CMPS.length?`<div class="card"><div class="cardh"><h2>Manual comparisons</h2></div><div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Call</th><th>Stage</th><th class="num">Agreement</th><th class="num">Recall</th><th class="num">Specificity</th><th></th></tr></thead><tbody>${CMPS.map(C=>`<tr><td class="ts">${esc(C.row[1])}</td><td>${esc(C.row[2])}</td><td class="note">${esc(C.stage)}</td><td class="num">${Math.round(C.row[6]*100)}% → ${Math.round(C.row[7]*100)}%</td><td class="num">${C.row[9]===''?'–':Math.round(C.row[9]*100)+'%'}</td><td class="num">${C.row[11]===''?'–':Math.round(C.row[11]*100)+'%'}</td><td>${''}</td></tr>`).join('')}</tbody></table></div></div>`:''}`}
 
@@ -820,7 +849,9 @@ function renderPipeline(){const el=$('#pipeOut');if(!el)return;
 function renderOverview(){
   if(!RB||LOADING){$('#ovOut').innerHTML=loadingCard(!RB?'Loading the rubric and prompt…':'Loading saved calls…');return}
   const calls=allCalls();
-  if(!calls.length){$('#ovOut').innerHTML=emptyCard(IDX.length?`${IDX.length} call${IDX.length>1?'s':''} waiting for an audit`:'No audits yet',IDX.length?'Open one in the pipeline and fill its rubric, or fill all of them in one go.':'Add a transcript in the pipeline, fill its rubric, then compare with the manual auditor and run the feedback loop until the answers match.','calls',IDX.length?'Open the pipeline':'Add the first transcript');return}
+  const workflow=`<div class="card"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px"><div><b>1 · Upload transcripts</b><p class="note">Rubrics fill automatically.</p><button class="btn sm" data-go="calls">Upload</button></div><div><b>3 · Manual comparison</b><p class="note">Load the manual QA sheet.</p><button class="btn sm ghost" data-go="manual">Compare</button></div><div><b>4 · Feedback review</b><p class="note">Approve or reject each fix.</p><button class="btn sm ghost" data-go="compare">Review</button></div></div></div>`;
+  if(!calls.length){$('#ovOut').innerHTML=workflow+emptyCard(IDX.length?`${IDX.length} call${IDX.length>1?'s':''} waiting for an audit`:'No audits yet',IDX.length?'Open one in the pipeline and fill its rubric, or fill all of them in one go.':'Add a transcript in the pipeline, fill its rubric, then compare with the manual auditor.','calls',IDX.length?'Open the pipeline':'Add the first transcript');return}
+  if(!calls.length){$('#ovOut').innerHTML=workflow+emptyCard(IDX.length?`${IDX.length} call${IDX.length>1?'s':''} waiting for an audit`:'No audits yet',IDX.length?'Open one in the pipeline and fill its rubric, or fill all of them in one go.':'Add a transcript in the pipeline, fill its rubric, then compare with the manual auditor.','calls',IDX.length?'Open the pipeline':'Add the first transcript');return}
   const n=calls.length,withS=calls.filter(c=>c.sc.call_score!=null),avgS=withS.length?Math.round(withS.reduce((s,c)=>s+c.sc.call_score,0)/withS.length*10)/10:null,cfc=calls.filter(c=>c.sc.escalate).length;
   const cal=calls.filter(c=>c.base!=null).map(c=>({...c,b:c.base,f:c.now??c.base}));
   const accNow=cal.length?Math.round(cal.reduce((s,c)=>s+c.f,0)/cal.length):null,accBase=cal.length?Math.round(cal.reduce((s,c)=>s+c.b,0)/cal.length):null;
@@ -832,7 +863,7 @@ function renderOverview(){
   const onAny=id=>['1','2'].some(k=>formOf(k)?.items.some(i=>i.rows.includes(id)));const rowIds=RB.rows.map(r=>r.id).filter(id=>onAny(id)&&(!/^(OH|SOP)/.test(id)||cols.some(c=>c.res.some(r=>r.id===id&&r.outcome&&r.outcome!=='NA'))));
   const leaks={};for(const c of calls)for(const[k,v]of Object.entries(c.codes||{}))leaks[k]=(leaks[k]||0)+v;
   const lk=Object.entries(leaks).sort((a,b)=>b[1]-a[1]),lkMax=lk.length?lk[0][1]:1;
-  $('#ovOut').innerHTML=`
+  $('#ovOut').innerHTML=workflow+`
   <div class="kpis">
     ${kpi('Calls audited',String(n),`${cal.length} compared with a manual audit · ${IDX.length-n>0?IDX.length-n+' waiting':'none waiting'}`)}
     ${kpi('Average audit score',avgS==null?'–':avgS+'%',withS.length<n?`${withS.length} of ${n} calls have a route`:'Out of 100 marks')}
@@ -899,7 +930,7 @@ async function manualFromTabs(name,tabs){const info=$('#mInfo');let entries;try{
   for(const e of entries){const c=matchCase(e.caseId);if(!c){miss.push(e.caseId);continue}const st=await loadCallState(c.key);if(!st)continue;
     st.manualRows=e.rows;st.manualFacts=null;st.manual='';st.manualSrc=`${name} · Case ID ${e.caseId}`;st.manualCase=e.caseId;st.cmp=null;await saveCall(st);n++;
     if(S.id===st.id&&!running){loadState(JSON.parse(JSON.stringify(st)));open=true}}
-  info.textContent=`${name}: manual QA read for ${n} call${n===1?'':'s'}${miss.length?` · ${miss.length} Case ID${miss.length>1?'s':''} not in the dashboard`:''}.${S.id?(open?' This call: '+S.manualRows.length+' manual verdicts loaded.':' This call has no filled row in the sheet.'):' Open a call to compare it.'}`;
+  info.textContent=`${name}: manual QA read for ${n} call${n===1?'':'s'}.${S.id?(open?' This call: '+S.manualRows.length+' manual verdicts loaded.':' This call has no filled row in the sheet.'):' Open a call to compare it.'}`;
   if(db)try{await db.doc('meta/manualsrc').set({name,at:Date.now(),n})}catch(_){}MSRC={name,at:Date.now(),n};
   renderAll();if(open&&S.audit)await runCompare();return n}
 async function manualFromSheet(){const info=$('#mInfo');const raw=String($('#mSheet').value||AUTO_SHEET_LINK).trim();const id=(raw.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1]||raw;
@@ -947,17 +978,22 @@ async function parseBulkManual(file){let tabs;if(file.tabs)tabs=file.tabs;else{i
       const seen=new Set();for(const c of cols.filter(c=>c.id)){let o=normStatus(r[c.i]);if(!o||seen.has(c.id))continue;seen.add(c.id);if(o==='Normal Fail'&&c.crit)o='Critical Fail';const cm=cols.find(x=>x.cmt===c.id);rows.push({id:c.id,outcome:o,comment:cm?String(r[cm.i]||'').trim():''})}
       if(rows.length)out.push({caseId:cid,rows,sheet:name})}}
   return out}
-function matchCase(cid){const k=caseKey(cid);if(!k)return null;const keys=c=>[c.id,c.file,c.key].map(caseKey).filter(Boolean);
-  return IDX.find(c=>keys(c).includes(k))||(k.length>=5?IDX.find(c=>keys(c).some(x=>x.includes(k)||(x.length>=5&&k.includes(x)))):null)||null}
+/* More tolerant key for manual Excel imports; keeps the original key used by
+   the auto-sheet parser but fixes hidden characters and Excel numeric suffixes
+   for dashboard call matching. */
+const caseKey2=s=>{let v=String(s??'').normalize('NFKC').replace(/[\u0000-\u001f\u007f\u00a0\u200b-\u200d\ufeff]/g,'').trim().replace(/^['"]|['"]$/g,'').replace(/^call[_\s-]*/i,'');v=v.split(/[?#]/,1)[0].split(/[\\/]/).pop()||v;v=v.replace(/\.(json|txt|srt|vtt|csv|docx|m4a|mp3|wav|xlsx?)$/i,'').replace(/\.0$/,'');return v.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')};
+function matchCase(cid){const k=caseKey2(cid);if(!k)return null;const keys=c=>[c.id,c.file,c.key].map(caseKey2).filter(Boolean);
+  const exact=IDX.filter(c=>keys(c).includes(k));if(exact.length===1)return exact[0];if(exact.length>1)return exact.find(c=>caseKey2(c.id)===k)||exact[0];
+  if(k.length<5)return null;const partial=IDX.filter(c=>keys(c).some(x=>x.includes(k)||(x.length>=5&&k.includes(x))));return partial.length===1?partial[0]:null}
 let BULK=null;
-async function importBulkManual(file){const info=$('#bulkInfo');info.textContent=`Reading ${file.name}…`;info.classList.add('pulse');
+async function importBulkManual(file){BULKFILE=file;const info=$('#bulkInfo');info.textContent=`Reading ${file.name}…`;info.classList.add('pulse');
   try{const entries=await parseBulkManual(file);if(!entries.length){info.textContent='No Case ID column with filled outcomes was found. Use the template: a "Case ID" column, then one column per check.';return}
     const res=[];for(const e of entries){const c=matchCase(e.caseId);if(!c){res.push({...e,status:'No call with this Case ID'});continue}
       const st=await loadCallState(c.key);if(!st){res.push({...e,key:c.key,call:c.id,status:'Call not saved'});continue}
       const had=!!st.cmp;st.manualRows=e.rows;st.manualFacts=null;st.manual='';st.manualSrc=`${file.name} · Case ID ${e.caseId}`;st.manualCase=e.caseId;if(had){st.cmp=null}
       await saveCall(st);if(S.id===st.id&&!running)loadState(JSON.parse(JSON.stringify(st)));
       res.push({...e,key:c.key,call:c.id,status:st.audit?(had?'Attached · earlier comparison replaced':'Attached'):'Attached · fill the rubric first',ready:!!st.audit})}
-    BULK={file:file.name,at:Date.now(),res};info.textContent=`${file.name}: ${res.filter(r=>r.key).length} of ${res.length} Case IDs matched a call.`;renderBulk()}
+    BULK={file:file.name,at:Date.now(),res};{const k=res.filter(r=>r.key).length;info.textContent=k?`${file.name}: ${k} call${k===1?'':'s'} matched.`:`${file.name}: no call in the dashboard matches this sheet.`};renderBulk()}
   catch(e){info.textContent='Could not read '+file.name+': '+(e.message||e)}finally{info.classList.remove('pulse')}}
 /* read the manual QA sheet straight from Google Sheets (no download), attach each call's manual audit by Case ID, then compare */
 async function bulkFromLink(){const info=$('#bulkInfo');const raw=String($('#bulkLink').value||'').trim();const id=(raw.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1]||raw;
@@ -977,8 +1013,19 @@ async function loopAll(){if(LOOPALL){LOOPALL.stop=true;$('#loopAll').textContent
   LOOPALL={stop:false};const b=$('#loopAll');let n=0;const t0=Date.now();
   try{for(const k of todo){if(LOOPALL.stop)break;n++;b.textContent=`Looping call ${n} of ${todo.length} · click to stop after it`;info.textContent=`Feedback loop on ${k} (${n} of ${todo.length})${noT.length?` · ${noT.length} skipped: no transcript`:''}…`;
       const st=await loadCallState(k);loadState(JSON.parse(JSON.stringify(st)));await runLoop();if($('#cmpErr').textContent&&/Rate limited/.test($('#cmpErr').textContent)){info.textContent='Rate limited: wait a minute, then click again; it carries on from the calls not yet done.';break}}
-    if(!/Rate limited/.test(info.textContent))info.textContent=`Feedback loop done on ${n} of ${todo.length} call${todo.length>1?'s':''} in ${Math.round((Date.now()-t0)/60000)} min${noT.length?` · ${noT.length} skipped: no transcript`:''}. Results are in each call's “2 · Manual & loop” page and the Comparisons tab.`}
+    if(!/Rate limited/.test(info.textContent))info.textContent=`Feedback loop done on ${n} of ${todo.length} call${todo.length>1?'s':''} in ${Math.round((Date.now()-t0)/60000)} min${noT.length?` · ${noT.length} skipped: no transcript`:''}. Results are in each call's “4 · Feedback review” page and the Comparisons tab.`}
   finally{LOOPALL=null;b.textContent='Run feedback loop on all compared calls';renderBulk();renderAll()}}
+function renderBulk(){renderBulk0();const out=$('#bulkOut');if(BULK?.res.some(r=>r.key)&&out&&!out.querySelector('#cmpGo'))out.insertAdjacentHTML('afterbegin','<div class="row" style="margin-top:10px"><button class="btn" id="cmpGo" type="button">Compare</button></div>')}
+let BULKFILE=null;
+/* Compare: every call whose Case ID is in the uploaded manual sheet is compared, then the comparison table opens */
+async function compareGo(){const info=$('#bulkInfo'),b=$('#cmpGo');if(!BULKFILE){info.textContent='Upload the manual audit sheet first.';return}
+  if(b){b.disabled=true;b.textContent='Comparing…'}info.classList.add('pulse');
+  try{if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.read(await BULKFILE.arrayBuffer(),{type:'array',cellDates:true});
+    const tabs=wb.SheetNames.map(n=>[n,XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'})]);
+    GTAUTO=null;await gtBuild(BULKFILE.name.replace(/\.(xlsx|xls|csv)$/i,''),tabs);
+    let n=0;for(const c of IDX.filter(c=>c.man&&c.stage!=='Uploaded')){const st=await loadCallState(c.key);if(!st?.audit||!st.manualRows?.length)continue;compareState(st);st.props=null;await saveCall(st);n++;if(S.id===st.id&&!running)loadState(JSON.parse(JSON.stringify(st)))}
+    const d=$('#gtSrc');if(d)d.open=false;show('manual');renderAll()}
+  catch(e){info.textContent='Could not compare: '+(e.message||e)}finally{info.classList.remove('pulse');if(b){b.disabled=false;b.textContent='Compare'}}}
 async function compareAll(){const ready=IDX.filter(c=>c.man&&['Rubric filled'].includes(c.stage));if(!ready.length)return;const b=$('#cmpAll');b.disabled=true;let n=0;
   for(const c of ready){b.textContent=`Comparing ${++n} of ${ready.length}…`;const st=await loadCallState(c.key);if(!st?.audit||!st.manualRows?.length)continue;compareState(st);await saveCall(st);recordComparison(st,'Compared');const br=BULK?.res.find(x=>x.key===c.key);if(br&&st.cmp){const C=conf(st.cmp.rows,'base');br.status='Compared';br.cmpr={agree:pc1(C.tp+C.tn,C.tp+C.fn+C.tn+C.fp),...C}};if(S.id===st.id&&!running)loadState(JSON.parse(JSON.stringify(st)))}
   b.disabled=false;renderBulk();renderAll();if(BULK&&db)try{await db.doc('meta/bulk').set(JSON.parse(JSON.stringify(BULK)))}catch(_){}}
@@ -992,9 +1039,9 @@ async function templateManual(){if(!window.XLSX)await loadScript('https://cdnjs.
   const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet([head,...rows]);ws['!cols']=head.map((h,i)=>({wch:i<4?24:14}));ws['!freeze']={xSplit:1,ySplit:1};XLSX.utils.book_append_sheet(wb,ws,'Manual audit');
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['How to fill this sheet'],['One row per call. "Case ID" must match the call in the dashboard (its Call ID, which is the transcript file name).'],['Each check column takes: Pass, Fail (or Normal Fail), Critical Fail, or NA. Leave a cell blank if the manual auditor did not score that check.'],['For a comment on one check, add a column named "<check number> comment", e.g. "4.9 comment".'],['You can also use one row per check instead: columns Case ID, Check (number or name), Outcome, Comment.'],[''],['Check','Name','Route 1 form','Routes 2-3 form'],...ids.map(id=>[id,checkName(id),lineOf(id,'1').map(i=>i.pno).join(', ')||'–',lineOf(id,'2').map(i=>i.pno).join(', ')||'–'])]),'How to fill');
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});try{await saveDownload('Manual QA audit – all calls.xlsx',buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}catch(e){$('#bulkInfo').textContent='Could not save the template: '+(e.message||e)}}
-function renderBulk(){const el=$('#bulkOut');if(!el)return;const ready=IDX.filter(c=>c.man&&c.stage==='Rubric filled').length;const b=$('#cmpAll');if(b){b.textContent=`Compare all with their manual audits (${ready})`;b.disabled=!ready}
-  if(!BULK){el.innerHTML='';return}
-  el.innerHTML=`<div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Case ID</th><th>Matched call</th><th class="num">Checks read</th><th>Status</th><th class="num">Agreement</th><th class="num">False fails</th><th class="num">False passes</th></tr></thead><tbody>${BULK.res.map(r=>`<tr><td><b>${esc(r.caseId)}</b><div class="note">${esc(r.sheet||'')}</div></td><td>${r.key?esc(r.call):'<span class="bad">–</span>'}</td><td class="num">${r.rows.length}</td><td class="${r.key?(r.ready?'ok':'note'):'bad'}">${esc(r.status)}</td><td class="num">${r.cmpr?r.cmpr.agree+'%':'–'}</td><td class="num">${r.cmpr?r.cmpr.fn:'–'}</td><td class="num">${r.cmpr?r.cmpr.fp:'–'}</td></tr>`).join('')}</tbody></table></div>${BULK.res.some(r=>r.cmpr)?(()=>{const T=BULK.res.filter(r=>r.cmpr).reduce((t,r)=>{for(const k of['tp','fn','tn','fp'])t[k]+=r.cmpr[k];return t},{tp:0,fn:0,tn:0,fp:0});return `<p class="note"><b>All compared calls:</b> ${pc1(T.tp+T.tn,T.tp+T.fn+T.tn+T.fp)}% of checks agree · ${T.fn} false fails (auto failed, auditor passed) · ${T.fp} false passes (auto passed, auditor failed). Open a call in “2 · Manual &amp; loop” to see each check and run the feedback loop on it; every comparison is also added to the Comparisons tab of the reports Google Sheet.</p>`})():''}`}
+function renderBulk0(){const el=$('#bulkOut');if(!el)return;const ready=IDX.filter(c=>c.man&&c.stage==='Rubric filled').length;const b=$('#cmpAll');if(b){b.textContent=`Compare all with their manual audits (${ready})`;b.disabled=!ready}
+  if(!BULK||!BULK.res.some(r=>r.key)){el.innerHTML='';return}
+  el.innerHTML=`<div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Case ID</th><th>Matched call</th><th class="num">Checks read</th><th>Status</th><th class="num">Agreement</th><th class="num">False fails</th><th class="num">False passes</th></tr></thead><tbody>${BULK.res.filter(r=>r.key).map(r=>`<tr><td><b>${esc(r.caseId)}</b><div class="note">${esc(r.sheet||'')}</div></td><td>${r.key?esc(r.call):'<span class="bad">–</span>'}</td><td class="num">${r.rows.length}</td><td class="${r.key?(r.ready?'ok':'note'):'bad'}">${esc(r.status)}</td><td class="num">${r.cmpr?r.cmpr.agree+'%':'–'}</td><td class="num">${r.cmpr?r.cmpr.fn:'–'}</td><td class="num">${r.cmpr?r.cmpr.fp:'–'}</td></tr>`).join('')}</tbody></table></div>${BULK.res.some(r=>r.cmpr)?(()=>{const T=BULK.res.filter(r=>r.cmpr).reduce((t,r)=>{for(const k of['tp','fn','tn','fp'])t[k]+=r.cmpr[k];return t},{tp:0,fn:0,tn:0,fp:0});return `<p class="note"><b>All compared calls:</b> ${pc1(T.tp+T.tn,T.tp+T.fn+T.tn+T.fp)}% of checks agree · ${T.fn} false fails (auto failed, auditor passed) · ${T.fp} false passes (auto passed, auditor failed). Open a call in “4 · Feedback review” to see each check and run the feedback loop on it; every comparison is also added to the Comparisons tab of the reports Google Sheet.</p>`})():''}`}
 /* ---------- check against the Prod Sheet: the auditors' tabs (Convin Form Link, Score, Observation) compared parameter by parameter on the BAU form ---------- */
 const PROD_DEFAULT='https://docs.google.com/spreadsheets/d/1R_ghseiNz3xtB-IgTWSyjV5beGLaggKXJGayFrjze0c/edit';
 const nrm=s=>String(s||'').toLowerCase().replace(/\(critical\)/g,'').replace(/[^a-z0-9]+/g,'');
@@ -1084,9 +1131,9 @@ async function gtBuild(name,tabs){const info=$('#gtInfo');let tab=null,hi=-1,ci=
       else{const m=gtNorm(t[r][col.j]);out[r][col.j]=v;if(m&&m!=='?'){n++;const same=(/Fail/.test(v)===(m!=='Pass'&&m!=='NA'))&&((v==='NA')===(m==='NA'));if(same)a++;else diff.push(col.name+': auto '+v+' / manual '+m)}}}
     if(!paired){const qi=H.findIndex(h=>/^(qa ?name|auditor)$/i.test(h));if(qi>=0)out[r][qi]='Auto QA';const ri=H.findIndex(h=>/^route/i.test(h));if(ri>=0&&st)out[r][ri]=(segOf(st.audit)||'').replace(/\D/g,'')||out[r][ri]}
     crow.agree=n?`${a} / ${n}`:'';crow.diff=diff.join('; ');comb.push(crow);agree+=a;tot+=n;res.push({cid,call:c.id,status:'Filled',score:st&&(()=>{const B=bauOf(scored(st.audit).filter(x=>onForm(x.id,rkOf(segOf(st.audit)))),rkOf(segOf(st.audit)));return B?`${B.earned} / ${B.possible}`:''})(),agree:n?`${a} / ${n}`:'',diff})}
-  GTOUT={comb,metaHead:metaCols.map(j=>H[j]),parNames:cols.map(c=>c.name),name,tab:tab[0],paired,hi,first,head:t.slice(0,first),out,res,cols:cols.map(c=>c.j),manCols:cols.map(c=>c.man),agree,tot,unknown:[...unknown],at:Date.now()};
-  info.textContent=`${name}: ${res.filter(r=>r.status==='Filled').length} of ${res.length} Case IDs filled from ${AU?`“${AU.title}”`:'their auto audit in the dashboard'}${res.some(r=>r.status!=='Filled')?` · ${res.filter(r=>r.status!=='Filled').length} not found${AU?' in that sheet':' in the dashboard'}`:''}.`;renderGt();
-  const n=await manualFromTabs(name,tabs);if(n)info.textContent+=` The manual auditor’s verdicts are now the manual audit of ${n} call${n===1?'':'s'} on “2 · Manual & loop”.`}
+  GTOUT=null;GTOUT={ci,comb,metaHead:metaCols.map(j=>H[j]),parNames:cols.map(c=>c.name),name,tab:tab[0],paired,hi,first,head:t.slice(0,first),out,res,cols:cols.map(c=>c.j),manCols:cols.map(c=>c.man),agree,tot,unknown:[...unknown],at:Date.now()};
+  {const k=res.filter(r=>r.status==='Filled').length;info.textContent=k?`${k} call${k===1?'':'s'} compared.`:'No call in the dashboard matches this sheet.'};renderGt();if(db)try{await db.doc('meta/gtout').set(JSON.parse(JSON.stringify(GTOUT)))}catch(_){}
+  await manualFromTabs(name,tabs)}
 async function readSheetTabs(raw,label){const info=$('#gtInfo');const id=(String(raw).match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1]||String(raw).trim();
   const r=await mcpNS.callTool('Google Sheets','get_spreadsheet',{spreadsheetId:id,fields:['properties.title','sheets.properties.title']});const c=r?.payload?.content||r?.payload||{};const title=c.properties?.title||label;
   const tabs=[];for(const t of (c.sheets||[]).map(x=>x.properties?.title).filter(Boolean)){info.textContent=`Reading ${label}: ${t}…`;const v=await mcpNS.callTool('Google Sheets','get_values',{spreadsheetId:id,range:`'${t}'!A1:DZ3000`});const q=v?.payload||{};tabs.push([t,q.values||q.content?.values||[]])}
@@ -1114,10 +1161,9 @@ async function gtFromFile(file){const info=$('#gtInfo');info.classList.add('puls
 const gtCls=v=>({Pass:'Pass','Fail':'NF','Critical Fail':'CF',NA:'NA','Needs CRM':'CRM'}[v]||'');
 function renderGt(){const el=$('#gtOut');if(!el)return;if(!GTOUT){el.innerHTML='';return}const G=GTOUT,auto=new Set(G.cols);
   const filled=G.res.filter(r=>r.status==='Filled');
-  el.innerHTML=`<div class="row" style="margin:12px 0"><button class="btn" id="gtComb" type="button">Make the combined Google Sheet</button>${G.sheetUrl?`<a class="btn ghost" href="${esc(G.sheetUrl)}" target="_blank" rel="noopener">Open the combined sheet</a>`:''}<button class="btn ghost" id="gtDl" type="button">Download the filled sheet (.xlsx)</button>${G.tot?`<span class="note"><b>${pc1(G.agree,G.tot)}%</b> of the parameters the manual auditor marked match the auto audit (${G.agree} of ${G.tot}). Green = same, red = different.</span>`:''}</div>
+  el.innerHTML=`<div class="row" style="margin:4px 0 12px"><button class="btn" id="gtDl" type="button">Download Excel</button><button class="btn" id="gtComb" type="button">Google Sheet</button>${G.sheetUrl?`<a class="btn ghost" href="${esc(G.sheetUrl)}" target="_blank" rel="noopener">Open Google Sheet</a>`:''}<button class="btn" data-go="compare" type="button">Feedback review</button>${G.tot?`<span class="note"><b>${pc1(G.agree,G.tot)}%</b> match · ${G.res.filter(r=>r.status==='Filled').length} calls</span>`:''}</div>
   ${G.unknown.length?`<p class="note bad">Columns not matched to a rubric parameter (left as they are): ${esc(G.unknown.join(', '))}</p>`:''}
-  ${G.res.some(r=>r.status!=='Filled')?`<p class="note">Not filled: ${esc(G.res.filter(r=>r.status!=='Filled').map(r=>r.cid+' ('+r.status+')').join(', '))}</p>`:''}
-  <div class="scroll" style="max-height:70vh"><table class="stack gt"><thead>${G.head.map(r=>`<tr>${r.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</thead><tbody>${G.out.slice(G.first).filter(r=>r.some(c=>String(c).trim())).map(r=>`<tr>${r.map((c,j)=>{if(!auto.has(j))return `<td>${esc(c)}</td>`;const k=G.cols.indexOf(j),mi=G.manCols[k];const m=gtNorm(G.paired?r[mi]:null);const orig=G.paired?m:'';const cls=G.paired&&m&&m!=='?'?((/Fail/.test(c)===(m!=='Pass'&&m!=='NA'))&&((c==='NA')===(m==='NA'))?'gtok':'gtbad'):'';return `<td class="${cls}"><span class="st ${gtCls(c)}">${esc(c)}</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="scroll" style="max-height:70vh"><table class="stack gt"><thead>${G.head.map(r=>`<tr>${r.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</thead><tbody>${G.out.slice(G.first).filter(r=>r.some(c=>String(c).trim())&&(G.ci==null||filled.some(f=>f.cid===String(r[G.ci]||'').trim()))).map(r=>`<tr>${r.map((c,j)=>{if(!auto.has(j))return `<td>${esc(c)}</td>`;const k=G.cols.indexOf(j),mi=G.manCols[k];const m=gtNorm(G.paired?r[mi]:null);const orig=G.paired?m:'';const cls=G.paired&&m&&m!=='?'?((/Fail/.test(c)===(m!=='Pass'&&m!=='NA'))&&((c==='NA')===(m==='NA'))?'gtok':'gtbad'):'';return `<td class="${cls}"><span class="st ${gtCls(c)}">${esc(c)}</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
   ${filled.length?`<details style="margin-top:12px"><summary>Per call: score and differences</summary><div class="scroll"><table class="stack"><thead><tr><th>Case ID</th><th>Call</th><th class="num">Auto audit score</th><th class="num">Match</th><th>Different</th></tr></thead><tbody>${filled.map(r=>`<tr><td><b>${esc(r.cid)}</b></td><td>${esc(r.call)}</td><td class="num">${esc(r.score)}</td><td class="num">${esc(r.agree||'–')}</td><td class="note">${esc(r.diff.join(' · ')||'none')}</td></tr>`).join('')}</tbody></table></div></details>`:''}`}
 /* a new Google Sheet with the auto and the manual verdict side by side, differences highlighted */
 const gtSame=(v,m)=>(/Fail/.test(v)===(m!=='Pass'&&m!=='NA'))&&((v==='NA')===(m==='NA'));
@@ -1146,8 +1192,13 @@ async function gtCombined(){const G=GTOUT,info=$('#gtInfo');if(!G?.comb?.length)
   catch(e){info.textContent='Could not make the combined sheet: '+(SHEET_ERR[e?.code]||e?.message||String(e))}finally{info.classList.remove('pulse')}}
 async function gtDownload(combined=false){const G=GTOUT;if(!G)return;
   if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
-  const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(G.out);ws['!cols']=(G.out[G.hi]||[]).map((h,i)=>({wch:i<5?16:Math.min(28,Math.max(10,String(h).length))}));XLSX.utils.book_append_sheet(wb,ws,String(G.tab).slice(0,31));
-  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  try{if(combined&&!XLSX.version?.includes('js-style'))await loadScript('https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js')}catch(_){/* export still works without styling */}
+  const wb=XLSX.utils.book_new();let aoa,wsName;
+  if(combined&&G.comb?.length){const P=G.parNames,M=G.metaHead.length,h1=[...G.metaHead],h2=G.metaHead.map(()=>'');for(const p of P){h1.push(p,'');h2.push('Auto QA Status','Manual QA Status')}h1.push('Parameters matching','Differences (auto / manual)');h2.push('','');aoa=[h1,h2,...G.comb.map(c=>[...c.meta.map(x=>String(x??'')),...c.pairs.flat(),c.agree,c.diff])];wsName='Auto vs Manual'}else{aoa=G.out;wsName=String(G.tab).slice(0,31)}
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=(aoa[0]||[]).map((h,i)=>({wch:i<5?16:Math.min(28,Math.max(10,String(h||'').length))}));
+  if(combined&&G.comb?.length){const M=G.metaHead.length,RED={patternType:'solid',fgColor:{rgb:'FECACA'}},GRN={patternType:'solid',fgColor:{rgb:'DCFCE7'}};G.comb.forEach((row,ri)=>row.pairs.forEach(([v,m],k)=>{if(!['Pass','Fail','Critical Fail','NA'].includes(m))return;const same=gtSame(v,m),style={fill:same?GRN:RED,font:{bold:true,color:{rgb:same?'166534':'991B1B'}}};for(const c of [M+2*k,M+2*k+1]){const cell=ws[XLSX.utils.encode_cell({r:ri+2,c})];if(cell)cell.s=style}}))}
+  XLSX.utils.book_append_sheet(wb,ws,wsName);
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx',cellStyles:true});
   try{await saveDownload(`${String(G.name).replace(/[\\/:*?"<>|]/g,'-').slice(0,80)} – ${combined?'auto vs manual':'auto filled'}.xlsx`,buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');if(combined)$('#gtInfo').textContent='Combined workbook downloaded. Upload it to Google Sheets to make it a spreadsheet.'}catch(e){$('#gtInfo').textContent='Could not save the file: '+(e.message||e)}}
 async function runCompare(){
   readForm();if(!S.audit){$('#cmpErr').textContent='Fill the rubric first (step 1).';return}
@@ -1159,7 +1210,7 @@ async function runCompare(){
       man=(j.manual||[]).map(m=>({id:normId(m.id),applies:m.applies||'',outcome:normStatus(m.outcome||m.status),comment:m.comment||''})).filter(m=>ROWDEF(m.id)&&m.outcome);mf=(j.facts||[]).filter(f=>f.answer).map(f=>({n:+f.n,answer:f.answer}));if(!mf.length)mf=null;unm=j.unmapped||[];S.manualFacts=mf}
     const auto=Object.fromEntries(rowsOf(S.audit).map(r=>[r.id,r]));
     const rows=man.map(m=>{const a=auto[m.id];const base=a?.outcome||'Not audited (auto)';return{id:m.id,sub:checkName(m.id),base,cur:base,manual:m.outcome,manApplies:m.applies,comment:m.comment||'',evidence:a?.evidence||'',ts:a?.timestamp||'',reasoning:a?.reasoning||'',code:'',err:'',leak:'',cal:'',state:base===m.outcome?'match':'open',tries:[]}});
-    S.cmp={rows,unmapped:unm,facts:factCmp(S.audit,mf),base:acc(rows,'base'),passes:0,done:false};S.latest=null;AV='base';
+    S.props=null;S.cmp={rows,unmapped:unm,facts:factCmp(S.audit,mf),base:acc(rows,'base'),passes:0,done:false};S.latest=null;AV='base';
     const fm=S.cmp.facts?S.cmp.facts.filter(f=>!f.match).length:0;
     S.log.unshift({t:'base',text:`Matched against the manual auditor: ${S.cmp.base.all}% agreement (critical checks ${S.cmp.base.crit}%). ${rows.filter(r=>r.state==='open').length} checks disagree${S.cmp.facts?`; ${fm} of ${S.cmp.facts.length} call facts disagree`:''}.`});
     renderAll();await saveCall();recordComparison(S,'Compared');
@@ -1195,14 +1246,14 @@ The CALIBRATION_RULES above already include every adopted change. Use ID ${calId
 Current outcome of every row scored by both (id: auto → manual): ${S.cmp.rows.map(r=>`${r.id}: ${r.cur} → ${r.manual}`).join('; ')}
 Do 3.1 to 3.5 for this row. "leak" says in plain words what made the auto audit disagree (the condition it applied wrongly or missed). "change" is the smallest GENERAL condition change that fixes it (no call IDs, names or store wording): "before" is the condition as the rubric or prompt reads now, "after" the fixed condition. Re-audit this row on the transcript with the amended rules, and regression-check every other row the change could touch. Never delete a critical safety rule. Add CONFLICT if the change contradicts a written source rule (quote both sides in flag_note); add DISPUTE if strong verbatim evidence says the manual outcome is a human slip.
 Return exactly:
-{"diagnosis_code":"A|B|C|D|E|F|G|H","leak":"one line: what was leaking","hypothesis":"short label for this attempt","feedback_taken":"one line","change":{"row":"${row.id}","type":"CLARIFY|EXAMPLE|EDGE|SUBPARAM|APPLICABILITY|SEVERITY|VARIABLE|TRANSCRIPT","before":"condition before","after":"condition after","rule_text":"one-line general rule for CALIBRATION_RULES","grounding":"manual comment + source"},
+{"diagnosis_code":"A|B|C|D|E|F|G|H","confidence":0-100,"leak":"one line: what was leaking","hypothesis":"short label for this attempt","feedback_taken":"one line","sources":[{"kind":"framework|prompt|knowledge base|transcript|manual audit","name":"source name","locator":"row/section/timestamp","why":"why this source supports the proposal"}],"change":{"row":"${row.id}","type":"CLARIFY|EXAMPLE|EDGE|SUBPARAM|APPLICABILITY|SEVERITY|VARIABLE|TRANSCRIPT","before":"condition before","after":"condition after","rule_text":"one-line general rule for CALIBRATION_RULES","grounding":"manual comment + source"},
  "flags":[],"flag_note":"","new_edge_case":null,
  "re_audit":{"outcome":"Pass | Normal Fail | Critical Fail | NA | Needs CRM","evidence":"quote ≤25 words","timestamp":"mm:ss","reasoning":"one line"},
  "regression":[{"id":"","outcome":"","evidence":""}],
  "question_for_user":""}
 "new_edge_case", when you create one, is {"id":"","applies_when":"","pass":"","fail":"","na":"","why":""}. "regression" lists only OTHER rows whose outcome would change under the amended rules.`};
 const TRIES_PER_PASS=3;
-async function runLoop(){
+async function runLoopAutomatic(){
   if(!S.cmp)return;busy(true);
   const target=+$('#target').value,maxP=+$('#maxPass').value;
   try{
@@ -1256,6 +1307,36 @@ async function runLoop(){
   }catch(e){if(e.name==='AbortError'||e.code==='aborted'){$('#cmpErr').textContent='Loop stopped. Run it again to carry on.'}else $('#cmpErr').textContent=(e.code==='rate_limited'?'Rate limited: wait a minute, then run the loop again. ':'')+(e.message||String(e))}
   finally{busy(false);renderAll();await saveCall()}
 }
+/* Human-in-the-loop replacement: propose exactly one fix, then wait. The
+   older automatic loop remains in the file for history but is not bound to the
+   button because this declaration is later and therefore takes precedence. */
+async function runLoop(){
+  if(!S.cmp)return;if(PENDING){$('#cmpProg').textContent='Review the pending proposal first.';return}
+  const row=S.cmp.rows.filter(r=>r.state!=='match').sort((a,b)=>(isCrit(b.id)-isCrit(a.id))||(ORDER(a.id)-ORDER(b.id)))[0];
+  if(!row){$('#cmpProg').textContent='All compared checks already match.';return}
+  busy(true);$('#cmpProg').textContent=`Preparing a proposed fix for ${row.id}…`;
+  try{const calId=nextCal(),j=await ask(build('COMPARE',LOOP_TASK(row,1,calId,[])),t=>$('#cmpProg').textContent=`Preparing proposal for ${row.id}: ${t}`);PENDING={rowId:row.id,calId,j,confidence:Math.max(0,Math.min(100,Number(j.confidence??j.re_audit?.confidence??50)||50)),created:Date.now()};$('#cmpProg').textContent='Proposal ready — your approval is required.';renderAll()}
+  catch(e){$('#cmpErr').textContent=(e.code==='rate_limited'?'Rate limited: wait a minute, then try again. ':'')+(e.message||String(e))}
+  finally{busy(false);renderAll()}
+}
+async function approvePending(){
+  if(!PENDING||!$('#approveFeedback')?.checked){$('#cmpErr').textContent='Tick “I verified this fix” before approving it.';return}
+  const p=PENDING,row=S.cmp?.rows.find(r=>r.id===p.rowId),j=p.j;if(!row)return;
+  const flags=(j.flags||[]).map(f=>String(f).toUpperCase());const rule={id:p.calId,fw:FW,row:row.id,type:j.change?.type||'',before:j.change?.before||'',after:j.change?.after||'',text:j.change?.rule_text||j.change?.after||'',leak:j.leak||j.diagnosis||'',grounding:j.change?.grounding||'',callId:S.vars.CALL_ID,date:today(),qa:S.vars.QA_NAME||'',flags,flagNote:j.flag_note||'',confidence:p.confidence,status:'Adopted',humanApproved:true};
+  RULES[p.calId]=rule;rule.sources=j.sources||[];const prev=row.cur,rowOut=normStatus(j.re_audit?.outcome||j.re_audit?.status);if(rowOut)row.cur=rowOut;row.state=row.cur===row.manual?'match':'open';row.cal=p.calId;row.code=String(j.diagnosis_code||'').trim().charAt(0).toUpperCase();row.err=ERRTYPE[row.code]||'';row.leak=rule.leak;S.log.unshift({t:'it',pass:S.cmp.passes||0,n:S.log.filter(x=>x.t==='it').length+1,row:row.id,sub:row.sub,auto:prev,manual:row.manual,code:row.code,diag:rule.leak,fb:j.feedback_taken,comment:row.comment,cal:p.calId,type:rule.type,before:rule.before,after:rule.after,grounding:rule.grounding,sources:j.sources||[],ev:j.re_audit?.evidence||row.evidence,evts:j.re_audit?.timestamp||row.ts,result:row.state==='match'?'Approved and matched the manual auditor':'Approved; still needs review',ok:row.state==='match',confidence:p.confidence,approved:true});PENDING=null;await saveRule(rule);await saveCall();renderAll();
+  $('#cmpProg').textContent='Approved. Running one verification audit with this approved calibration rule…';busy(true);try{const j2=await fullAudit(S,t=>$('#cmpProg').textContent='Verification audit: '+t);S.latest=j2;const by=Object.fromEntries(rowsOf(j2).map(r=>[r.id,r]));for(const r of S.cmp.rows){const a=by[r.id];if(a){r.cur=a.outcome;r.evidence=a.evidence||r.evidence;r.ts=a.timestamp||r.ts;r.reasoning=a.reasoning||r.reasoning;r.state=r.cur===r.manual?'match':'open'}}S.cmp.final=acc(S.cmp.rows,'cur');await saveCall();renderAll()}catch(e){$('#cmpErr').textContent='Approved, but verification failed: '+(e.message||String(e))}finally{busy(false);renderAll()}
+}
+function rejectPending(){if(!PENDING)return;const p=PENDING;PENDING=null;$('#cmpProg').textContent=`Proposal ${p.calId} rejected; no framework or calibration rule was changed.`;renderAll()}
+function feedbackAuditRows(){const rows=(S.log||[]).filter(x=>x.t==='it').map(x=>({
+  'Audit date':S.vars.AUDIT_DATE||today(),'Call ID':S.vars.CALL_ID||'','Calibration ID':x.cal||'', 'Check':x.row||'', 'Check name':x.sub||'',
+  'Auto before':x.auto||'', 'Manual verdict':x.manual||'', 'Auto after / re-audit':x.re||'', 'Confidence %':x.confidence??'', 'Human approved':x.approved?'Yes':'No',
+  'What was leaking':x.diag||'', 'Evidence from auto audit':x.ev||'', 'Evidence timestamp':x.evts||'', 'Manual auditor comment':x.comment||'',
+  'Condition before':x.before||'', 'Condition after':x.after||'', 'Feedback taken':x.fb||'', 'Grounding / source':x.grounding||'', 'Flags':x.flags||'', 'Result':x.result||''
+}));
+  if(PENDING){const j=PENDING.j,r=S.cmp?.rows.find(x=>x.id===PENDING.rowId);rows.push({'Audit date':S.vars.AUDIT_DATE||today(),'Call ID':S.vars.CALL_ID||'','Calibration ID':PENDING.calId,'Check':PENDING.rowId,'Check name':r?.sub||'','Auto before':r?.cur||'','Manual verdict':r?.manual||'','Auto after / re-audit':j.re_audit?.outcome||'','Confidence %':PENDING.confidence,'Human approved':'Pending','What was leaking':j.leak||'','Evidence from auto audit':j.re_audit?.evidence||r?.evidence||'','Evidence timestamp':j.re_audit?.timestamp||r?.ts||'','Manual auditor comment':r?.comment||'','Condition before':j.change?.before||'','Condition after':j.change?.after||'','Feedback taken':j.feedback_taken||'','Grounding / source':(j.sources||[]).map(s=>[s.kind,s.name,s.locator,s.why].filter(Boolean).join(' · ')).join(' | '),'Flags':(j.flags||[]).join(', '),'Result':'Awaiting human approval'});}
+  return rows}
+async function downloadFeedbackLog(){const rows=feedbackAuditRows(),info=$('#cmpProg');if(!rows.length){info.textContent='No feedback proposals or approved fixes to export yet.';return}try{if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=Object.keys(rows[0]).map(k=>({wch:Math.min(55,Math.max(14,k.length+4))}));XLSX.utils.book_append_sheet(wb,ws,'Feedback evidence');const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});await saveDownload(`Feedback evidence – ${String(S.vars.CALL_ID||'call').replace(/[\\/:*?"<>|]/g,'-')}.xlsx`,buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');info.textContent=`Feedback evidence downloaded: ${rows.length} row${rows.length===1?'':'s'}.`}catch(e){info.textContent='Could not export feedback evidence: '+(e.message||e)}}
+async function createFeedbackLogSheet(){const rows=feedbackAuditRows(),info=$('#cmpProg');if(!rows.length){info.textContent='No feedback proposals or approved fixes to send yet.';return}if(!mcpNS){info.textContent='Google Sheets is not connected here; download the feedback evidence Excel instead.';return}try{info.textContent='Creating the feedback evidence Google Sheet…';const f=await mcpNS.callTool('Google Drive','create_file',{title:`Traya feedback evidence – ${S.vars.CALL_ID||'call'}`,contentMimeType:'application/vnd.google-apps.spreadsheet'}),fp=f?.payload||{},id=fp.id||fp.file?.id;if(!id)throw new Error('Drive did not return the new sheet');const values=[Object.keys(rows[0]),...rows.map(r=>Object.keys(rows[0]).map(k=>r[k]??''))];await mcpNS.callTool('Google Sheets','update_values',{spreadsheetId:id,range:'A1',values:values.map(r=>r.map(safeCell))});const url=`https://docs.google.com/spreadsheets/d/${id}/edit`;info.innerHTML=`Feedback evidence sheet created: <a href="${url}" target="_blank" rel="noopener">Open Google Sheet</a>`}catch(e){info.textContent='Could not create feedback evidence sheet: '+(SHEET_ERR[e?.code]||e?.message||String(e))}}
 async function finish(){
   if(!S.cmp)return;S.cmp.done=true;S.cmp.final=acc(S.cmp.rows,'cur');setTimeout(()=>{if(S.latest)recordReport(S,S.latest,'After calibration');recordComparison(S,'After the feedback loop')},0);
   const n=parseInt((VERSION.match(/(\d+)$/)||[0,1])[1],10)+1;S.cmp.nextVer='P-v'+n;
@@ -1269,18 +1350,59 @@ function tsvRows(){const v=S.vars,c=S.cmp;const h=['Audit date','QA name','Call 
 function fwRows(){const rs=Object.values(RULES).filter(r=>r.callId===S.vars.CALL_ID&&!['Rejected','Superseded'].includes(r.status));
   return['Sr.No\tDate\tUpdate description\tQA\tStatus',...rs.map((r,i)=>[i+1,r.date,`${r.id} [${r.row}] ${r.type}: ${r.text}${r.flags?.includes('CONFLICT')?' (Conflict: needs QA lead sign-off)':''}${r.flags?.includes('DISPUTE')?' (Dispute)':''}`.replace(/[\t\n]+/g,' '),r.qa,r.flags?.length?'To confirm':r.status==='Adopted'?'Done':'Draft'].join('\t'))].join('\n')}
 function renderMsrc(){const el=$('#mFromSheet');if(!el)return;const src=MSRC?`“${esc(MSRC.name)}” (${MSRC.n} calls)`:'not loaded yet';
-  el.innerHTML=`<b>Manual audit source:</b> the manual auditor’s sheet loaded on “Auto vs manual sheet”: ${src}. ${S.id?(S.manualRows&&/Case ID/.test(S.manualSrc||'')?`This call: Case ID ${esc(S.manualCase||'')}, ${S.manualRows.length} manual verdicts.`:'This call has no filled row in that sheet.'):''} <button class="btn ghost sm" type="button" data-go="manual">${MSRC?'Load a newer sheet':'Load the sheet'} →</button>`}
+  el.innerHTML=`<b>Manual audit:</b> ${S.manualRows?.length?`${esc(String(S.manualSrc||'loaded').replace(/ · Case ID.*/,''))}${S.manualCase?` · Case ID ${esc(S.manualCase)}`:''} · ${S.manualRows.length} verdicts`:(S.id?'none for this call':(MSRC?esc(MSRC.name):'none loaded'))} <button class="btn ghost sm" type="button" data-go="manual">${S.manualRows?.length||MSRC?'Change':'Load'}</button>`}
+/* every parameter where auto and manual disagree gets a proposed fix: confidence %, the conversation, why, Accept / Reject / Not sure */
+let PROPOSING=null;
+const PROPOSE_TASK=rows=>`APP TASK (COMPARE MODE, REVIEW OF ALL MISMATCHES): for EACH row below the auto audit and the manual auditor disagree. Read the transcript and the framework and, for every row, say whether the manual auditor's answer is the right one for this call.
+Rows (id · check · auto outcome with its evidence · manual outcome · manual auditor's comment):
+${rows.map(r=>`- ${r.id} · ${r.sub} · auto: ${r.base}${r.evidence?` ("${r.evidence}" ${r.ts||''})`:''} · manual: ${r.manual}${r.comment?` · comment: "${r.comment}"`:''}`).join('\n')}
+For each row return:
+- "confidence": 0-100, how likely the manual auditor's answer is the correct one for this call (100 = certain the manual answer is right; 0 = certain the auto answer is right).
+- "conversation": the exact exchange in the transcript that decides it, quoted verbatim (add an English gloss in [brackets] where it is not English), or "Not said in the recording" if it is absent.
+- "timestamp": where it is, mm:ss, or "".
+- "why": 1-2 plain sentences on why the parameter should (or should not) be marked as the manual auditor's answer, citing the framework condition.
+- "rule": the smallest general calibration rule that would make the auto audit give the manual answer on calls like this (no names, call IDs or store wording); "" if the manual answer looks wrong.
+- "code": diagnosis code A-H.
+Return exactly: {"proposals":[{"id":"","confidence":0,"conversation":"","timestamp":"","why":"","rule":"","code":""}]}`;
+async function proposeAll(){const st=S;if(!st.cmp||PROPOSING===st.id)return;const rows=st.cmp.rows.filter(r=>r.state!=='match'&&!/^Not audited/.test(r.base));
+  if(!rows.length){st.props={at:Date.now(),items:[]};await saveCall(st);renderAll();return}
+  if(!String(st.transcript||'').trim()){PROPOSING=null;st.propErr='This call has no transcript, so fixes cannot be proposed. Add its transcript on 1 · Upload transcripts.';renderAll();return}
+  PROPOSING=st.id;st.propErr='';renderAll();const t0=performance.now();const tick=setInterval(()=>{const el=$('#propProg');if(el)el.textContent=`Reading the transcript for ${rows.length} parameters · ${elapsed(performance.now()-t0)}`},1000);
+  try{const j=await ask(build('COMPARE',PROPOSE_TASK(rows),st),null);const by=Object.fromEntries((j.proposals||[]).map(p=>[normId(p.id),p]));
+    st.props={at:Date.now(),items:rows.map(r=>{const p=by[r.id]||{};return{id:r.id,name:r.sub,auto:r.base,manual:r.manual,comment:r.comment||'',confidence:Math.max(0,Math.min(100,Math.round(Number(p.confidence)||0))),conversation:p.conversation||'',timestamp:p.timestamp||r.ts||'',why:p.why||'',rule:p.rule||'',code:String(p.code||'').charAt(0).toUpperCase(),decision:''}}).sort((a,b)=>b.confidence-a.confidence)};
+    await saveCall(st)}
+  catch(e){st.propErr=(e.code==='rate_limited'?'Rate limited: wait a minute, then open the call again. ':'')+(e.message||String(e))}
+  finally{clearInterval(tick);PROPOSING=null;if(S.id===st.id)renderAll()}}
+async function decide(id,d){const st=S,p=st.props?.items.find(x=>x.id===id);if(!p)return;const prev=p.decision;p.decision=prev===d?'':d;
+  if(p.decision==='Accepted'&&!p.cal&&p.rule){const calId=nextCal();RULES[calId]={id:calId,fw:FW,row:id,type:'RULE',before:`${p.auto}`,after:`${p.manual}`,text:p.rule,leak:p.why,grounding:p.conversation,callId:st.vars.CALL_ID,date:today(),qa:st.vars.QA_NAME||'',flags:[],confidence:p.confidence,status:'Adopted',humanApproved:true};ALLCAL.add(calId);p.cal=calId;await saveRule(RULES[calId])}
+  else if(p.decision==='Accepted'&&p.cal&&RULES[p.cal]){RULES[p.cal].status='Adopted';RULES[p.cal].humanApproved=true;await saveRule(RULES[p.cal])}
+  else if(p.decision!=='Accepted'&&p.cal&&RULES[p.cal]){RULES[p.cal].status='Rejected';await saveRule(RULES[p.cal])}
+  st.log.unshift({t:'it',n:st.log.filter(x=>x.t==='it').length+1,row:id,sub:p.name,auto:p.auto,manual:p.manual,diag:p.why,cal:p.cal||'',after:p.rule,ev:p.conversation,evts:p.timestamp,confidence:p.confidence,approved:p.decision==='Accepted',result:p.decision||'Undecided'});
+  await saveCall(st);renderAll()}
+function renderReview(){const c=S.cmp;if(!c)return;const P=S.props,items=P?.items||[];const cnt=d=>items.filter(x=>x.decision===d).length;
+  let h='';
+  if(PROPOSING===S.id)h=`<div class="card"><p class="prog pulse" id="propProg">Reading the transcript…</p></div>`;
+  else if(S.propErr)h=`<div class="card"><p class="err">${esc(S.propErr)}</p><button class="btn sm ghost" id="propRetry" type="button">Try again</button></div>`;
+  else if(P&&!items.length)h=`<div class="card"><p>Every parameter matches the manual auditor.</p></div>`;
+  else h=items.map(p=>{const col=p.confidence>=75?'var(--s-pass)':p.confidence>=40?'var(--s-nf)':'var(--s-cf)';const btn=(d,l)=>`<button class="btn sm ${p.decision===d?'':'ghost'}" data-decide="${esc(p.id)}" data-d="${d}" aria-pressed="${p.decision===d}">${l}</button>`;
+    return `<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><h2>${esc(p.id)} · ${esc(p.name)}</h2><b style="color:${col};font-size:22px">${p.confidence}%</b></div>
+    <p style="margin:6px 0">${stamp(p.auto)} → ${stamp(p.manual)} <span class="note">auto → manual auditor</span></p>
+    <p style="margin:10px 0 4px"><b>Conversation</b>${p.timestamp?` <span class="ts">${esc(p.timestamp)}</span>`:''}</p><blockquote style="margin:0;padding:8px 12px;border-inline-start:3px solid var(--line);background:var(--soft);border-radius:6px">${esc(p.conversation||'—')}</blockquote>
+    <p style="margin:10px 0 4px"><b>Why</b></p><p style="margin:0">${esc(p.why||'—')}</p>${p.comment?`<p class="note" style="margin-top:6px">Manual auditor: “${esc(p.comment)}”</p>`:''}
+    <div class="row" style="margin-top:12px">${btn('Accepted','Accept')}${btn('Rejected','Reject')}${btn('Not sure','Not sure')}</div></div>`}).join('');
+  $('#cmpOut').innerHTML=h;
+  if(VIEW==='compare'&&!P&&PROPOSING!==S.id&&!S.propErr)setTimeout(proposeAll,0)}
 function renderCompare(){renderMsrc();
-  $('#mSrc').textContent=S.manualRows?`Using ${S.manualSrc||'the loaded workbook'}: ${S.manualRows.length} scored checks${S.manualFacts?`, ${S.manualFacts.length} call facts`:''}.`:'';
+  $('#mSrc').textContent='';
   $('#manualWrap').hidden=!!S.manualRows;
-  const c=S.cmp;if(!c){$('#cmpOut').innerHTML='';$('#cmpKpi').innerHTML=S.audit?'':!S.id?emptyCard('No call open',`${IDX.filter(c=>c.stage!=='Uploaded').length} audited calls are in the dashboard. Pick one under “Open call” at the top to compare it on its own, or get the auto audit of many calls in the manual auditor’s sheet format.`,'manual','Auto vs manual sheet'):emptyCard('Fill the rubric first','Step 2 compares the auto audit with the manual auditor, so this call needs step 1 first.','setup','Start a new audit');syncBtns();return}
+  const c=S.cmp;if(!c){$('#cmpOut').innerHTML='';$('#cmpKpi').innerHTML=S.audit?((S.manualRows?.length||String(S.manual||'').trim())?'':emptyCard('No manual audit for this call','Load the manual QA sheet to compare it.','manual','Load manual QA sheet')):!S.id?emptyCard('No call open',`Choose a call under “Open call”.`,'',''):emptyCard('Rubric not filled yet','Fill this call’s rubric first.','calls','Upload transcripts');syncBtns();return}
   const now=acc(c.rows,'cur');const cb=conf(c.rows,'base'),cn=conf(c.rows,'cur');const fm=c.facts?c.facts.filter(f=>f.match).length:null;
   const its=S.log.filter(l=>l.t==='it'||l.t==='verify'||l.t==='pass').slice().reverse();
-  $('#cmpKpi').innerHTML=`<div class="kpis">${kpi('Agreement now',now.all+'%',`Baseline ${c.base.all}% · ${now.n} checks scored by both`,now.all>=90?'hero':'')}${kpi('Critical checks',now.crit+'%',`Baseline ${c.base.crit}%`)}${kpi('Call facts agree',fm==null?'–':`${fm} of ${c.facts.length}`,fm==null?'Manual audit had no call facts':'Latest audit')}${kpi('Recall',fmtP(cn.recall),`Baseline ${fmtP(cb.recall)} · ${cn.fn} false fail${cn.fn===1?'':'s'}`,cn.recall!=null&&cn.recall<90?'alarm':'')}${kpi('Specificity',fmtP(cn.spec),`Baseline ${fmtP(cb.spec)} · ${cn.fp} false pass${cn.fp===1?'':'es'}`,cn.spec!=null&&cn.spec<90?'alarm':'')}${kpi('Still disagree',String(c.rows.filter(r=>r.state!=='match').length),c.done?`Loop finished · ${c.passes} pass${c.passes>1?'es':''}`:'Run the feedback loop')}</div>`;
+  $('#cmpKpi').innerHTML=`<div class="kpis">${kpi('Agreement now',now.all+'%',`Baseline ${c.base.all}% · ${now.n} checks scored by both`,now.all>=90?'hero':'')}${kpi('Critical checks',now.crit+'%',`Baseline ${c.base.crit}%`)}${kpi('Call facts agree',fm==null?'–':`${fm} of ${c.facts.length}`,fm==null?'Manual audit had no call facts':'Latest audit')}${kpi('Recall',fmtP(cn.recall),`Baseline ${fmtP(cb.recall)} · ${cn.fn} false fail${cn.fn===1?'':'s'}`,cn.recall!=null&&cn.recall<90?'alarm':'')}${kpi('Specificity',fmtP(cn.spec),`Baseline ${fmtP(cb.spec)} · ${cn.fp} false pass${cn.fp===1?'':'es'}`,cn.spec!=null&&cn.spec<90?'alarm':'')}${kpi('Still disagree',String(c.rows.filter(r=>r.state!=='match').length),'parameters that differ from the manual auditor')}</div>`;
   const cell=(lab,b,n,bad)=>`<td><b class="${bad&&n?'bad':''}" style="font:600 20px 'Space Grotesk',sans-serif">${n}</b> <span class="note">${esc(lab)}${b!==n?` · baseline ${b}`:''}</span></td>`;
   const ids=v=>c.rows.filter(r=>vclass(r.cur,r.manual)===v).map(r=>r.id).join(', ')||'none';
   $('#cmpOut').innerHTML=`
-  <div class="card"><div class="cardh"><h2>Recall and specificity</h2><p class="note">Pass is the positive class. <b>Recall</b> = true pass ÷ (true pass + false fail): low recall means Auto QA is failing coaches who did the job. <b>Specificity</b> = true fail ÷ (true fail + false pass): low specificity means Auto QA is passing real mistakes. Normal and Critical Fail both count as Fail.</p></div>
+  <div class="card"><div class="cardh"><h2>Recall and specificity</h2></div>
     <div class="scroll"><table class="stack"><thead><tr><th></th><th>Auto: Pass</th><th>Auto: Fail</th><th class="num">Rate now</th></tr></thead><tbody>
       <tr><th scope="row">Manual: Pass</th>${cell('true pass',cb.tp,cn.tp)}${cell('false fail',cb.fn,cn.fn,1)}<td class="num"><b>${fmtP(cn.recall)}</b><div class="note">recall · was ${fmtP(cb.recall)}</div></td></tr>
       <tr><th scope="row">Manual: Fail</th>${cell('false pass',cb.fp,cn.fp,1)}${cell('true fail',cb.tn,cn.tn)}<td class="num"><b>${fmtP(cn.spec)}</b><div class="note">specificity · was ${fmtP(cb.spec)}</div></td></tr>
@@ -1297,7 +1419,9 @@ function renderCompare(){renderMsrc();
   <details open><summary>Audit-comparison rows (tab-separated)</summary><p class="note">Parameter and Match are left empty for the sheet's header formula. Auto QA status is the baseline, so the sheet measures the prompt as it was.</p><pre id="tsv">${esc(tsvRows())}</pre><button class="btn sm ghost" data-copy="tsv">Copy rows</button></details>
   <details><summary>Framework-updates rows</summary><pre id="fw">${esc(fwRows())}</pre><button class="btn sm ghost" data-copy="fw">Copy rows</button></details>
   <p class="note">Next prompt version: <b>${esc(c.nextVer)}</b>. The calibration rules are in the side panel and go into every new audit automatically. The filled-rubric download now includes the comparison and the leaks &amp; fixes.</p></div>`:''}`;
-  syncBtns();
+  if((S.log||[]).some(x=>x.t==='it')||PENDING){const el=document.createElement('div');el.className='card';el.innerHTML=`<div class="cardh"><h2>Feedback evidence log</h2></div><div class="row"><button class="btn ghost" data-feedback-download>Download feedback evidence (.xlsx)</button><button class="btn ghost" data-feedback-sheet>Create feedback evidence Google Sheet</button></div>`;$('#cmpOut').prepend(el)}
+  if(PENDING){const p=PENDING,j=p.j,row=c.rows.find(r=>r.id===p.rowId),el=document.createElement('div');el.className='card';el.id='pendingFix';el.style.borderColor='var(--s-warn)';el.innerHTML=`<div class="cardh"><h2>Proposed fix · needs your approval</h2></div><div class="cols"><div><p><b>${esc(row?.id||p.rowId)} · ${esc(row?.sub||'')}</b></p><p><b>What is breaking:</b> ${esc(j.leak||j.diagnosis||'Not stated')}</p><p><b>Proposed condition:</b> ${esc(j.change?.before||'')} → <b>${esc(j.change?.after||j.change?.rule_text||'')}</b></p><p><b>Evidence:</b> ${esc(j.re_audit?.evidence||row?.evidence||'')} <span class="ts">${esc(j.re_audit?.timestamp||row?.ts||'')}</span></p><p class="note"><b>Confidence: ${p.confidence}%</b> — how confident the audit is that this proposed condition explains the mismatch.</p></div><div><p><b>Manual auditor comment:</b> ${esc(row?.comment||'None')}</p><p class="note">Flags: ${esc((j.flags||[]).join(', ')||'None')}</p><label class="inl"><input type="checkbox" id="approveFeedback"> I verified this proposed fix is correct</label><div class="row" style="margin-top:10px"><button class="btn" data-approvefix>Approve and take this feedback</button><button class="btn ghost" data-rejectfix>Reject; change nothing</button></div></div></div>`;$('#cmpOut').prepend(el)}
+  renderReview();syncBtns();
 }
 
 /* ---------- side panel ---------- */
@@ -1313,13 +1437,13 @@ function renderPanel(){
    <li><b>Condition fixed:</b> ${esc(l.cal)} ${esc(l.type)}: “${esc(l.after)}”${l.before?` (was “${esc(l.before)}”)`:''}</li>${l.edge?`<li>New edge case: ${esc(l.edge)}</li>`:''}
    <li>Re-audit: ${esc(l.re)}${l.ev?` · <q>${esc(l.ev)}</q> ${esc(l.evts)}`:''}</li><li>Regression: ${esc(l.reg)}</li><li>Result: ${esc(l.result)}</li>${l.flags?`<li>⚠ ${esc(l.flags)}</li>`:''}${l.q?`<li><b>Question for you:</b> ${esc(l.q)}</li>`:''}</ul></div>`).join(''):'<p class="empty">Run an audit to open the log.</p>';
   const all=Object.values(RULES).sort((a,b)=>b.id.localeCompare(a.id,undefined,{numeric:true}));
-  $('#spRules').innerHTML=all.length?all.map(r=>`<div class="rule"><b>${esc(r.id)}</b> · row ${esc(r.row)} · ${esc(r.type)} <select data-rule="${esc(r.id)}" aria-label="Status of ${esc(r.id)}">${['Adopted','Provisional','Conflict','Rejected','Superseded'].map(s=>`<option${s===r.status?' selected':''}>${s}</option>`).join('')}</select><div>${esc(r.text)}</div>${r.leak?`<div class="note">Leak: ${esc(r.leak)}</div>`:''}<div class="note">From ${esc(r.callId)}, ${esc(r.date)}${r.flags?.length?' · ⚠ '+esc(r.flags.join(', ')):''}${r.flagNote?': '+esc(r.flagNote):''}</div></div>`).join(''):'<p class="empty">No rules yet.</p>';
+  $('#spRules').innerHTML=all.length?all.map(r=>`<div class="rule"><b>${esc(r.id)}</b> · row ${esc(r.row)} · ${esc(r.type)} <select data-rule="${esc(r.id)}" aria-label="Status of ${esc(r.id)}">${['Adopted','Provisional','Conflict','Rejected','Superseded'].map(s=>`<option${s===r.status?' selected':''}>${s}</option>`).join('')}</select>${r.humanApproved?' <span class="ok">✓ approved · used in audits</span>':` <span class="note">not approved · not used in audits</span> <button class="btn sm ghost" data-approverule="${esc(r.id)}">Approve</button>`}<div>${esc(r.text)}</div>${r.leak?`<div class="note">Leak: ${esc(r.leak)}</div>`:''}<div class="note">From ${esc(r.callId)}, ${esc(r.date)}${r.flags?.length?' · ⚠ '+esc(r.flags.join(', ')):''}${r.flagNote?': '+esc(r.flagNote):''}</div></div>`).join(''):'<p class="empty">No rules yet.</p>';
   $('#spEdges').innerHTML=S.edges.length?`<table><thead><tr><th>ID</th><th>Applies when · Pass · Fail · NA</th></tr></thead><tbody>${S.edges.map(e=>`<tr><td class="id">${esc(e.id)}</td><td>${esc(e.applies_when)} · Pass: ${esc(e.pass)} · Fail: ${esc(e.fail)} · NA: ${esc(e.na)}<div class="note">${esc(e.why||'')} (${esc(e.cal)})</div></td></tr>`).join('')}</tbody></table>`:'<p class="empty">None this call.</p>';
   $('#spBlock').textContent=rulesBlock()||'(none yet)';
 }
 let VIEW='overview';
 function titles(){const id=S.vars.CALL_ID,m=[S.vars.COACH,S.vars.STORE,segOf(S.audit)].filter(Boolean).join(' · ');
-  const t={reports:['Reports','Every report generated, newest first, as it was when it was made. Each one is also in the team Google Sheet.'],overview:['QA overview',`${allCalls().length} calls audited · ${IDX.length} in the pipeline · prompt ${verLabel()}`],calls:['Pipeline','Every transcript you add is saved here. Each call moves through: uploaded → rubric filled → compared with the manual auditor → calibrated.'],audit:[id?'Filled rubric: '+id:'Filled rubric',(m?m+' · ':'')+'step 1 of 2 · prompt '+(S.ver||verLabel())],compare:[id?'Manual auditor & feedback loop: '+id:'Manual auditor & feedback loop','Step 2 of 2: compare with the manual auditor and fix what leaks until the answers match'],setup:[id?'Audit setup: '+id:'Audit setup','Transcript + variables + prompt → the filled rubric'],manual:['Auto vs manual sheet','Give the manual auditor’s sheet: the auto audit of the same Case IDs comes back in exactly that format']}[VIEW];
+  const t={reports:['Reports',''],overview:['Overview',`${allCalls().length} calls audited · ${IDX.length} in the pipeline · prompt ${verLabel()}`],calls:['Upload transcripts',''],audit:['Filled rubric',(id?id+' · ':'')+(m?m+' · ':'')+'prompt '+(S.ver||verLabel())],compare:['Feedback review',id||''],setup:['Audit setup',id||''],manual:['Manual comparison','']}[VIEW];
   $('#pgTitle').textContent=t[0];$('#pgSub').textContent=t[1]}
 function renderAll(){renderBulk();renderReports();RK=rkOf(segOf(viewAudit())||S.vars.CONSULTATION_ROUTE);renderAudit();renderCompare();renderPanel();renderOverview();renderPipeline();titles();tInfo();$('#hdr').textContent=`Prompt ${verLabel()}`}
 
@@ -1363,20 +1487,20 @@ async function filesFromDrop(dt){const items=[...(dt.items||[])].map(i=>i.webkit
   const out=[];const walk=async(e,path)=>{if(e.isFile){const f=await new Promise((ok,no)=>e.file(ok,no));f._path=path+f.name;out.push(f)}else if(e.isDirectory){const r=e.createReader();let batch;do{batch=await new Promise((ok,no)=>r.readEntries(ok,no));for(const c of batch)await walk(c,path+e.name+'/')}while(batch.length)}};
   for(const e of items)await walk(e,'');return out}
 async function savedCall(key){if(LOCAL[key])return LOCAL[key];const c=IDX.find(x=>x.key===key);if(c)return await loadCallState(key);if(!db)return null;try{const d=await db.doc('calls/'+key).get();if(d.exists){const st={...JSON.parse(JSON.stringify(d.data())),id:key};LOCAL[key]=st;return st}}catch(_){}return null}
-async function ingest(files){files=[...files].filter(f=>!/^\./.test(f.name)&&!/(^|\/)\./.test(f._path||f.webkitRelativePath||''));if(!files.length)return;const info=$('#upInfo'),made=[],bad=[],skipped=[],restored=[],already=[];for(let w=0;LOADING&&w<150;w++)await new Promise(r=>setTimeout(r,200));
+async function ingest(files){files=[...files].filter(f=>!/^\./.test(f.name)&&!/(^|\/)\./.test(f._path||f.webkitRelativePath||''));if(!files.length)return;const info=$('#upInfo'),made=[],bad=[],skipped=[],restored=[],already=[],replaced=[];for(let w=0;LOADING&&w<150;w++)await new Promise(r=>setTimeout(r,200));
   const tx=files.filter(f=>TEXT_EXT.test(f.name)),mx=files.filter(f=>MAN_EXT.test(f.name));for(const f of files)if(!TEXT_EXT.test(f.name)&&!MAN_EXT.test(f.name))skipped.push(f.name);
   const folders=new Set(files.map(folderOf).filter(Boolean));
   info.classList.add('pulse');
   for(const[n,file]of tx.entries()){info.textContent=`Reading ${file.name} (${n+1} of ${tx.length}${folders.size?` · ${folders.size} folder${folders.size>1?'s':''}`:''})…`;
     try{META=null;const t=await readTranscript(file);const v=varsFromFile(file,t);
-      /* same call whose transcript was removed after its report went to Drive: put the transcript back instead of adding a copy */
-      /* never overwrite a saved call: the same call gets its transcript back; a different transcript under a taken name gets a new name */
+      /* a transcript for a call that is already saved starts that call afresh: new transcript, no audit, filled again right away.
+         Earlier filled rubrics stay in the reports and the Auto QA audits sheet; the manual auditor's verdicts stay attached. */
+      const base=v.CALL_ID;let k=2;while(made.some(m=>m.id===did(v.CALL_ID)))v.CALL_ID=`${base} (${k++})`;/* only two files in this same upload get a "(2)" */
       const ex=await savedCall(did(v.CALL_ID));
-      if(ex){if(!String(ex.transcript||'').trim()){ex.transcript=t;ex.tlines=t.split('\n').filter(Boolean).length;ex.trimmed=null;await saveCall(ex);if(S.id===ex.id&&!running)loadState(JSON.parse(JSON.stringify(ex)));restored.push(ex.id);continue}
-        if(String(ex.transcript).trim()===t.trim()){already.push(ex.id);continue}}
-      const base=v.CALL_ID;let k=2;const taken=()=>new Set([...IDX.map(x=>x.key),...made.map(m=>m.id)]);while(taken().has(did(v.CALL_ID))||await savedCall(did(v.CALL_ID)))v.CALL_ID=`${base} (${k++})`;
+      if(ex&&(running&&S.id===ex.id||['queued','running'].includes(BSTAT[ex.id]?.state))){bad.push(`${file.name}: this call is being audited right now; add it again when it is done`);continue}
       const st={...fresh(),vars:v,transcript:t,file:file.name,folder:folderOf(file),created:Date.now(),id:did(v.CALL_ID),tmeta:META?{labels:META.labels,gaps:META.gaps}:null};
-      await saveCall(st);made.push(st)}
+      if(ex){for(const f of['manualRows','manualFacts','manualSrc','manualCase'])if(ex[f]!=null)st[f]=ex[f];replaced.push(st.id)}
+      await saveCall(st);made.push(st);if(S.id===st.id&&!running)loadState(JSON.parse(JSON.stringify(st)))}
     catch(e){bad.push(`${file.name}: ${e.message||e}`)}}
   /* manual audits (.xlsx): attach each to the call with the same name, preferring one in the same folder */
   let matched=0;const unmatched=[];
@@ -1388,10 +1512,12 @@ async function ingest(files){files=[...files].filter(f=>!/^\./.test(f.name)&&!/(
       st.manualRows=rows;st.manualFacts=facts.length?facts:null;st.manualSrc=file.name;st.manual='';await saveCall(st);if(S.id===st.id)loadState(JSON.parse(JSON.stringify(st)));matched++}
     catch(e){bad.push(`${file.name}: ${e.message||e}`)}}
   info.classList.remove('pulse');
-  info.textContent=[already.length&&`${already.length} transcript${already.length>1?'s are':' is'} already on ${already.length>1?'their calls':'its call'}: nothing changed.`,restored.length&&`Put the transcript back on ${restored.length} audited call${restored.length>1?'s':''}.`,made.length&&`Added ${made.length} call${made.length>1?'s':''}${folders.size?` from ${folders.size} folder${folders.size>1?'s':''}`:''}${db?', saved for your team':' (this view cannot save, so they last until you close it)'}.`,
+  info.textContent=[already.length&&`${already.length} transcript${already.length>1?'s are':' is'} already on ${already.length>1?'their calls':'its call'}: nothing changed.`,restored.length&&`Put the transcript back on ${restored.length} audited call${restored.length>1?'s':''}.`,made.length&&`${made.length-replaced.length?`Added ${made.length-replaced.length} new call${made.length-replaced.length>1?'s':''}`:''}${made.length-replaced.length&&replaced.length?' and ':''}${replaced.length?`started ${replaced.length} saved call${replaced.length>1?'s':''} afresh (old audit cleared)`:''}${folders.size?` from ${folders.size} folder${folders.size>1?'s':''}`:''}${db?'':' (this view cannot save, so they last until you close it)'}. ${made.length>1?`All ${made.length} are ticked below: fill them, or untick the ones to leave for later.`:'It is ticked below, ready to fill.'}`,
     matched&&`Attached ${matched} manual audit${matched>1?'s':''} to their calls.`,unmatched.length&&`No call with the same name for ${unmatched.join(', ')}.`,
     skipped.length&&`Skipped ${skipped.length} other file${skipped.length>1?'s':''}.`,bad.length&&`Could not read ${bad.join('; ')}.`].filter(Boolean).join(' ')||'Nothing to add: no transcript or manual audit files found.';
-  if(made.length===1&&!mx.length&&!folders.size){loadState(JSON.parse(JSON.stringify(made[0])));show('setup')}else renderAll()}
+  /* nothing is filled until you choose: the new calls are ticked, ready for “Fill the rubric for selected” */
+  if(made.length){SEL.clear();for(const m of made)SEL.add(m.id);show('calls')}
+  renderAll()}
 async function loadCallState(key){let st=LOCAL[key];if(!st&&db){const s=await db.doc('calls/'+key).get();if(s.exists){st={...JSON.parse(JSON.stringify(s.data())),id:key};LOCAL[key]=st}}
   if(!st)return null;st={...fresh(),...JSON.parse(JSON.stringify(st))};st.vars=migrate(st.vars);delete st._id;delete st.updated;if(st.audit&&st.fw!==FW){st.audit=null;st.latest=null;st.cmp=null;st.log=[];st.old=true}return st}
 function tInfo(){const el=$('#tInfo');if(!el)return;const t=S.transcript||'';if(!t.trim()&&S.trimmed){el.textContent=`Transcript removed to save space after the report went to Drive (${S.tlines||0} lines). The report and its PDF are kept. New transcripts are now kept. Add this file again with “Add transcripts” to put it back on this call (no copy is made).`;return}
@@ -1426,7 +1552,7 @@ let BQ=[];
 async function loopCall(key){await openCall(key,true);if(S.id!==key)return;show('compare');if(S.audit&&!S.cmp&&(S.manualRows||S.manual.trim()))await runCompare()}
 
 /* ---------- ui ---------- */
-function show(v){VIEW=v;if(v==='reports'&&!ASV&&mcpNS)setTimeout(loadAutoSheet,0);for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',b.dataset.v===v);document.body.classList.toggle('withlog',v==='compare');readForm(true);if(v==='overview')renderOverview();if(v==='setup')varChips();titles();scrollTo({top:0})}
+function show(v){VIEW=v;if(v==='reports'&&!ASV&&mcpNS)setTimeout(loadAutoSheet,0);for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',b.dataset.v===v);document.body.classList.toggle('withlog',false);readForm(true);if(v==='overview')renderOverview();if(v==='setup')varChips();titles();scrollTo({top:0})}
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.v)show(b.dataset.v);else if(b.dataset.go)show(b.dataset.go);
@@ -1443,16 +1569,24 @@ document.addEventListener('click',async e=>{
   else if(b.dataset.addauto){const R=REPORTS.find(x=>x.rid===b.dataset.addauto);if(R)addAutoRow(R,true)}
   else if(b.id==='mSheetBtn'){manualFromSheet()}
   else if(b.id==='asvLoad'){loadAutoSheet()}
+  else if(b.id==='cmpGo'){compareGo()}
+  else if(b.id==='propRetry'){S.propErr='';proposeAll()}
+  else if(b.dataset.decide){decide(b.dataset.decide,b.dataset.d)}
   else if(b.id==='gtRead'){gtFromLink()}
   else if(b.id==='gtUp'){$('#gtFile').click()}
-  else if(b.id==='gtDl'){gtDownload()}
+  else if(b.id==='gtDl'){gtDownload(true)}
   else if(b.id==='gtComb'){gtCombined()}
+  else if(b.dataset.approverule){const r=RULES[b.dataset.approverule];if(r){r.humanApproved=true;r.approvedAt=Date.now();await saveRule(r);renderAll()}}
+  else if(b.dataset.approvefix!=null){approvePending()}
+  else if(b.dataset.rejectfix!=null){rejectPending()}
+  else if(b.dataset.feedbackDownload!=null){downloadFeedbackLog()}
+  else if(b.dataset.feedbackSheet!=null){createFeedbackLogSheet()}
   else if(b.id==='bulkRead'){bulkFromLink()}
   else if(b.id==='loopAll'){loopAll()}
   else if(b.id==='bulkBtn'){$('#bulkFile').click()}
   else if(b.id==='bulkTpl'){templateManual()}
   else if(b.id==='cmpAll'){compareAll()}
-  else if(b.dataset.fill){const c=IDX.find(x=>x.key===b.dataset.fill);if(c&&/Compared|Calibrated/.test(c.stage)&&!b.dataset.armed){b.dataset.armed='1';b.textContent='Confirm: replaces its loop';b.classList.add('danger');setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Re-fill';b.classList.remove('danger')}},4000)}else runBatch([b.dataset.fill])}
+  else if(b.dataset.fill){runBatch([b.dataset.fill])}
   else if(b.dataset.loop){loopCall(b.dataset.loop)}
   else if(b.dataset.pfold!=null){PFOLD=b.dataset.pfold;renderPipeline()}
   else if(b.dataset.pstage!=null){PSTAGE=b.dataset.pstage;renderPipeline()}
@@ -1549,7 +1683,7 @@ function detectLang(t){t=String(t||'').replace(/^\[[^\]]*\]\s*/gm,'').replace(/^
   return out.join(' + ')}
 
 $('#loadT').onclick=()=>$('#tFile').click();$('#upBtn').onclick=()=>$('#tFile').click();
-$('#gtFile').onchange=e=>{const f=e.target.files[0];if(f)gtFromFile(f).finally(()=>e.target.value='')};
+$('#gtFile').onchange=e=>{const f=e.target.files[0];if(f)gtFromFile(f).finally(()=>e.target.value='')};$('#bulkFile').onchange=e=>{const f=e.target.files[0];if(f)importBulkManual(f).finally(()=>e.target.value='')};
 $('#tFile').onchange=e=>{const f=e.target.files;ingest(f).finally(()=>e.target.value='')};$('#dFile').onchange=e=>{const f=e.target.files;ingest(f).finally(()=>e.target.value='')};
 for(const z of[$('#drop'),$('#transcript')]){z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('drag')});z.addEventListener('dragleave',()=>z.classList.remove('drag'));
   z.addEventListener('drop',async e=>{e.preventDefault();z.classList.remove('drag');if(z.id==='drop'){const fs=await filesFromDrop(e.dataTransfer);if(fs.length)ingest(fs)}else if(e.dataTransfer.files.length)ingest(e.dataTransfer.files)})}
@@ -1571,7 +1705,7 @@ claude.use('db').then(async d=>{db=d;if(!d){$('#dbNote').textContent='Saving is 
     for(const x of rs.docs){ALLCAL.add(x.id);const r={...x.data()};if(r.fw===FW)RULES[x.id]=r}if(m.exists&&m.data().fw===FW&&m.data().version)VERSION=m.data().version;
     if(ed.exists&&typeof ed.data().text==='string'){EDGES=EDGES_SAVED=ed.data().text;$('#edgeTa').value=EDGES;edgeState()}}
   catch(e){$('#dbNote').textContent='Could not load saved rules: '+e.message}
-  await filesReady;await loadIndex();loadReports();try{const ms=await db.doc('meta/manualsrc').get();if(ms.exists){MSRC=JSON.parse(JSON.stringify(ms.data()));renderMsrc()}}catch(_){}try{const pc=await db.doc('meta/prodcheck').get();if(pc.exists){PROD=JSON.parse(JSON.stringify(pc.data()));renderProd()}}catch(_){}clearInterval(bootClock);$('#dbNote').textContent=`Ready in ${elapsed(performance.now()-bootStarted)} · calls and rules are saved for your team · ${IDX.length} call${IDX.length===1?'':'s'} · ${Object.keys(RULES).length} CAL rules`});
+  await filesReady;await loadIndex();loadReports();try{const g=await db.doc('meta/gtout').get();if(g.exists){GTOUT=JSON.parse(JSON.stringify(g.data()));const d=$('#gtSrc');if(d)d.open=false;renderGt()}}catch(_){}try{const ms=await db.doc('meta/manualsrc').get();if(ms.exists){MSRC=JSON.parse(JSON.stringify(ms.data()));renderMsrc()}}catch(_){}try{const pc=await db.doc('meta/prodcheck').get();if(pc.exists){PROD=JSON.parse(JSON.stringify(pc.data()));renderProd()}}catch(_){}clearInterval(bootClock);$('#dbNote').textContent=`Ready in ${elapsed(performance.now()-bootStarted)} · calls and rules are saved for your team · ${IDX.length} call${IDX.length===1?'':'s'} · ${Object.keys(RULES).length} CAL rules`});
 }}
 
 </script>
