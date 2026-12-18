@@ -55,3 +55,7 @@ The framework and BAU form spreadsheets are Traya's internal documents and are n
 ## Not in this repository
 
 No transcripts, manual audits or other customer data are stored here: they contain customers' health details. Keep test transcripts outside the repository.
+
+## Prompt guide
+
+A detailed explanation of the audit prompt, for reviewers: [`docs/PROMPT_GUIDE.md`](docs/PROMPT_GUIDE.md).
