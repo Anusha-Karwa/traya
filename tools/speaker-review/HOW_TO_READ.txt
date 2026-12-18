@@ -1,0 +1,18 @@
+Fix list: every change to make, in time order. Break conf % = how sure the pipeline is that the break is real.
+  Split: two speakers inside one line. The time range is where the second voice is heard.
+  Overlap: both people talk at once in that range. Split out the interjection or mark it as overlapped speech.
+  Listen: text and voice disagree. Decide the speaker by ear.
+  Relabel: the transcript's speaker label looks wrong (only when the transcript has labels).
+  Re-transcribe: the words look garbled. Add missing line: speech in the audio with no transcript line.
+Lines: one row per transcript line.
+  Suggested speaker = text judgement + voice combined.
+    "(voice overrides text)": the voice clearly disagreed with the text judgement and was trusted.
+    "(voice only)": the text has no cue (e.g. "haan", "okay"), so only the voice was used.
+    "Coach 2" / "Other person": a second staff voice / a third person found by voice.
+  Speaker conf %: green >=70, yellow 50-69, red <50. Lines under 1.5 s are capped lower (the voice check needs 1.5 s).
+  Text conf %: 50 = garbled or partly wrong words, 70 = very short, 85 = reads fine.
+How overlaps are found (all local, nothing leaves the machine): speaker fingerprints every 0.5 s find voice changes;
+  every voice change and blended-sounding moment is run through a speech-separation model; an overlap = both separated
+  voices strong (within 10 dB) for 0.3 s or more. Calibration on call 1: equal-loudness overlaps caught about 70%; a 2nd
+  voice 6-12 dB quieter only 15-25%; single-speaker false alarms 2 of 10 clips (0.3-0.6 s).
+  => Listed overlaps are fairly reliable; quiet "haan/hmm" interjections under the coach are often missed.
