@@ -4,7 +4,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const YN='sel:UNKNOWN|Yes|No';
 const SEGS=['Route 1','Route 2','Route 3'];
 const LANGS=['Hindi','English','Marathi','Hindi + English','Marathi + English','Marathi + Hindi','Marathi + Hindi + English'];
-const FW='PF2';
+const FW='PF3';const RULE_FWS=new Set(['PF2',FW]);/* PF3 = framework of 14 Dec with the 17 and 18 Dec rulings; rules drafted on PF2 stay listed */
 const FIELDS_BASE=[
 ['Quick','CALL_ID','Call ID','','Filled from the file name'],['Quick','TRANSCRIPT_LANGUAGE','Transcript language','sel:UNKNOWN|'+LANGS.join('|')],
 ['Visit','AUDIT_DATE','Audit date','','YYYY-MM-DD, today if blank'],['Visit','QA_NAME','QA name',''],['Visit','COACH','Coach',''],['Visit','STORE','Store',''],['Visit','CUSTOMER_NAME','Customer name',''],['Visit','VISIT_DURATION','Visit duration (min)','']];
@@ -54,7 +54,7 @@ let PENDING=null;
 let RB=null, PROMPT_DEFAULT='', PROMPT='', db=null, sample=null, downloads=null;
 let S=fresh();
 let RULES={};
-let VERSION='P-v5';let ALLCAL=new Set();
+let VERSION='P-v6';let ALLCAL=new Set();
 let abortCtl=null;
 function fresh(){return{tlines:0,trimmed:null,id:'',file:'',created:0,fw:'',old:false,vars:{},transcript:'',audit:null,latest:null,manual:'',manualRows:null,manualFacts:null,manualSrc:'',cmp:null,log:[],edges:[],ver:null}}
 const ROWDEF=id=>RB?.rows.find(r=>r.id===id);
@@ -640,7 +640,7 @@ async function takeManual(file){const info=$('#mInfo');info.textContent='Reading
     renderCompare()}catch(e){info.textContent='Could not read '+file.name+': '+(e.message||e)}}
 const factKey=s=>{const l=String(s||'').trim().toLowerCase();if(/^y(es)?\b/.test(l))return'yes';if(/^no\b/.test(l))return'no';if(/^n\/?a\b|not applicable/.test(l))return'na';return l.replace(/[^a-z0-9]+/g,' ').trim()};
 function factCmp(a,mf){if(!mf)return null;return mf.map(m=>{const f=RB.facts.find(x=>x.n===m.n);const au=(a?.call_facts||[]).find(x=>x.n===m.n)?.answer||'';return{n:m.n,fact:f?.fact||'',auto:au,manual:m.answer,match:factKey(au)===factKey(m.answer)||factKey(au).startsWith(factKey(m.answer))}})}
-function compareState(st){const man=st.manualRows||[];const auto=Object.fromEntries(rowsOf(st.audit).map(r=>[r.id,r]));
+function compareState(st){const man=(st.manualRows||[]).filter(m=>!ROWDEF(m.id)?.noCompare);const auto=Object.fromEntries(rowsOf(st.audit).map(r=>[r.id,r]));
   const rows=man.map(m=>{const a=auto[m.id];const base=a?.outcome||'Not audited (auto)';return{id:m.id,sub:checkName(m.id),base,cur:base,manual:m.outcome,manApplies:m.applies||'',comment:m.comment||'',evidence:a?.evidence||'',ts:a?.timestamp||'',reasoning:a?.reasoning||'',code:'',err:'',leak:'',cal:'',state:base===m.outcome?'match':'open',tries:[]}});
   st.cmp={rows,unmapped:[],facts:factCmp(st.audit,st.manualFacts),base:acc(rows,'base'),passes:0,done:false};st.latest=null;st.log=st.log||[];
   st.log.unshift({t:'base',text:`Matched against the manual auditor (${st.manualSrc||'sheet'}): ${st.cmp.base.all}% agreement (critical checks ${st.cmp.base.crit}%). ${rows.filter(r=>r.state==='open').length} checks disagree.`});return st.cmp}
@@ -800,6 +800,7 @@ const GT_META=/^(date|call ?date|audit ?date|call ?id|case ?id|case ?no\.?|call 
 function gtAuto(name,st){const a=st.audit;const rk=rkOf(segOf(a));const B=bauOf(scored(a).filter(r=>onForm(r.id,rk)),rk);const n=nrm(String(name).replace(/^cx:\s*/i,''));if(!n)return null;
   const items=B?.items||[];const subN=s=>nrm(String(s).split(':')[0]);
   let it=items.find(i=>i.subs.some(x=>{const l=subN(x);return l&&(l===n||(l.length>=6&&n.length>=6&&(l.includes(n)||n.includes(l))))}))||items.find(i=>{const p=nrm(i.par);return p===n||(n.length>=6&&(p.includes(n)||n.includes(p)))});
+  if(it&&it.rows.length&&it.rows.every(id=>ROWDEF(id)?.noCompare))return 'Excluded';
   if(it)return stTxt(it);
   const id=gtCheck(name);if(!id)return null;const r=rowsOf(a).find(x=>x.id===id);if(!r||!r.outcome)return null;return r.outcome==='Normal Fail'?'Fail':r.outcome==='Needs CRM'?'NA':r.outcome}
 const gtNorm=v=>{const t=String(v||'').trim().toLowerCase();return !t?'':/^crit/.test(t)?'Critical Fail':/^(fail|no|n|normal fail)$/.test(t)?'Fail':/^(pass|yes|y)$/.test(t)?'Pass':/^n\.?a\.?$/.test(t)?'NA':'?'};
@@ -818,7 +819,7 @@ async function gtBuild(name,tabs){const info=$('#gtInfo');let tab=null,hi=-1,ci=
     if(AU){av=AU.rows.get(caseKey(cid))||[...AU.rows.entries()].find(([k])=>k.length>=5&&caseKey(cid).length>=5&&(k.includes(caseKey(cid))||caseKey(cid).includes(k)))?.[1];if(!av){res.push({cid,status:'Not in the auto QA audits sheet'});continue}c={id:cid}}
     else{c=matchCase(cid);if(!c){res.push({cid,status:'No audited call with this Case ID'});continue}st=await loadCallState(c.key);if(!st?.audit){res.push({cid,call:c.id,status:'Rubric not filled yet'});continue}}
     let a=0,n=0;const diff=[];const crow={meta:metaCols.map(j=>t[r][j]),pairs:[]};
-    for(const col of cols){const v=AU?(av[nrm(String(col.name).replace(/^cx:\s*/i,''))]??null):gtAuto(col.name,st);const mv=gtNorm(paired?t[r][col.man]:t[r][col.j]);crow.pairs.push([v??'',mv==='?'?String(paired?t[r][col.man]:t[r][col.j]):mv]);if(v==null){unknown.add(col.name);continue}
+    for(const col of cols){const v=AU?(av[nrm(String(col.name).replace(/^cx:\s*/i,''))]??null):gtAuto(col.name,st);const mv=gtNorm(paired?t[r][col.man]:t[r][col.j]);crow.pairs.push([v??'',mv==='?'?String(paired?t[r][col.man]:t[r][col.j]):mv]);if(v==null){unknown.add(col.name);continue}if(v==='Excluded'){out[r][col.j]=v;continue}
       if(paired){out[r][col.j]=v;const m=gtNorm(t[r][col.man]);if(m&&m!=='?'){n++;const same=(/Fail/.test(v)===(m!=='Pass'&&m!=='NA'))&&((v==='NA')===(m==='NA'));if(same)a++;else diff.push(col.name+': auto '+v+' / manual '+m)}}
       else{const m=gtNorm(t[r][col.j]);out[r][col.j]=v;if(m&&m!=='?'){n++;const same=(/Fail/.test(v)===(m!=='Pass'&&m!=='NA'))&&((v==='NA')===(m==='NA'));if(same)a++;else diff.push(col.name+': auto '+v+' / manual '+m)}}}
     if(!paired){const qi=H.findIndex(h=>/^(qa ?name|auditor)$/i.test(h));if(qi>=0)out[r][qi]='Auto QA';const ri=H.findIndex(h=>/^route/i.test(h));if(ri>=0&&st)out[r][ri]=(segOf(st.audit)||'').replace(/\D/g,'')||out[r][ri]}
@@ -855,7 +856,7 @@ function renderGt(){const el=$('#gtOut');if(!el)return;if(!GTOUT){el.innerHTML='
   const filled=G.res.filter(r=>r.status==='Filled');
   el.innerHTML=`<div class="row" style="margin:4px 0 12px"><button class="btn" id="gtDl" type="button">Download Excel</button><button class="btn" id="gtComb" type="button">Google Sheet</button>${G.sheetUrl?`<a class="btn ghost" href="${esc(G.sheetUrl)}" target="_blank" rel="noopener">Open Google Sheet</a>`:''}<button class="btn" data-go="compare" type="button">Feedback review</button>${G.tot?`<span class="note"><b>${pc1(G.agree,G.tot)}%</b> match · ${G.res.filter(r=>r.status==='Filled').length} calls</span>`:''}</div>
   ${G.unknown.length?`<p class="note bad">Columns not matched to a rubric parameter (left as they are): ${esc(G.unknown.join(', '))}</p>`:''}
-  <div class="scroll" style="max-height:70vh"><table class="stack gt"><thead>${G.head.map(r=>`<tr>${r.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</thead><tbody>${G.out.slice(G.first).filter(r=>r.some(c=>String(c).trim())&&(G.ci==null||filled.some(f=>f.cid===String(r[G.ci]||'').trim()))).map(r=>`<tr>${r.map((c,j)=>{if(!auto.has(j))return `<td>${esc(c)}</td>`;const k=G.cols.indexOf(j),mi=G.manCols[k];const m=gtNorm(G.paired?r[mi]:null);const orig=G.paired?m:'';const cls=G.paired&&m&&m!=='?'?((/Fail/.test(c)===(m!=='Pass'&&m!=='NA'))&&((c==='NA')===(m==='NA'))?'gtok':'gtbad'):'';return `<td class="${cls}"><span class="st ${gtCls(c)}">${esc(c)}</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="scroll" style="max-height:70vh"><table class="stack gt"><thead>${G.head.map(r=>`<tr>${r.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</thead><tbody>${G.out.slice(G.first).filter(r=>r.some(c=>String(c).trim())&&(G.ci==null||filled.some(f=>f.cid===String(r[G.ci]||'').trim()))).map(r=>`<tr>${r.map((c,j)=>{if(!auto.has(j))return `<td>${esc(c)}</td>`;const k=G.cols.indexOf(j),mi=G.manCols[k];const m=gtNorm(G.paired?r[mi]:null);const orig=G.paired?m:'';const cls=c!=='Excluded'&&G.paired&&m&&m!=='?'?((/Fail/.test(c)===(m!=='Pass'&&m!=='NA'))&&((c==='NA')===(m==='NA'))?'gtok':'gtbad'):'';return `<td class="${cls}"><span class="st ${gtCls(c)}">${esc(c)}</span></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
   ${filled.length?`<details style="margin-top:12px"><summary>Per call: score and differences</summary><div class="scroll"><table class="stack"><thead><tr><th>Case ID</th><th>Call</th><th class="num">Auto audit score</th><th class="num">Match</th><th>Different</th></tr></thead><tbody>${filled.map(r=>`<tr><td><b>${esc(r.cid)}</b></td><td>${esc(r.call)}</td><td class="num">${esc(r.score)}</td><td class="num">${esc(r.agree||'–')}</td><td class="note">${esc(r.diff.join(' · ')||'none')}</td></tr>`).join('')}</tbody></table></div></details>`:''}`}
 /* a new Google Sheet with the auto and the manual verdict side by side, differences highlighted */
 const gtSame=(v,m)=>(/Fail/.test(v)===(m!=='Pass'&&m!=='NA'))&&((v==='NA')===(m==='NA'));
@@ -876,7 +877,7 @@ async function gtCombined(){const G=GTOUT,info=$('#gtInfo');if(!G?.comb?.length)
     P.forEach((_,k)=>req.push({mergeCells:{range:{sheetId:0,startRowIndex:0,endRowIndex:1,startColumnIndex:M+2*k,endColumnIndex:M+2*k+2},mergeType:'MERGE_ALL'}}));
     for(const j of [W-2,W-1])req.push({mergeCells:{range:{sheetId:0,startRowIndex:0,endRowIndex:2,startColumnIndex:j,endColumnIndex:j+1},mergeType:'MERGE_ALL'}});
     req.push({repeatCell:{range:{sheetId:0,startRowIndex:0,endRowIndex:2,startColumnIndex:0,endColumnIndex:W},cell:{userEnteredFormat:{textFormat:{bold:true,foregroundColorStyle:{rgbColor:{red:1,green:1,blue:1}}},backgroundColorStyle:{rgbColor:HEAD},horizontalAlignment:'CENTER',verticalAlignment:'MIDDLE',wrapStrategy:'WRAP'}},fields:'userEnteredFormat.textFormat,userEnteredFormat.backgroundColorStyle,userEnteredFormat.horizontalAlignment,userEnteredFormat.verticalAlignment,userEnteredFormat.wrapStrategy'}});
-    req.push({updateCells:{start:{sheetId:0,rowIndex:2,columnIndex:M},fields:'userEnteredFormat.backgroundColorStyle',rows:G.comb.map(c=>({values:c.pairs.flatMap(([v,m])=>{const known=v&&['Pass','Fail','Critical Fail','NA'].includes(m);const bg=known?(gtSame(v,m)?GRN:RED):null;return[fmt(bg),fmt(bg)]})}))}});
+    req.push({updateCells:{start:{sheetId:0,rowIndex:2,columnIndex:M},fields:'userEnteredFormat.backgroundColorStyle',rows:G.comb.map(c=>({values:c.pairs.flatMap(([v,m])=>{const known=v&&v!=='Excluded'&&['Pass','Fail','Critical Fail','NA'].includes(m);const bg=known?(gtSame(v,m)?GRN:RED):null;return[fmt(bg),fmt(bg)]})}))}});
     req.push({updateDimensionProperties:{range:{sheetId:0,dimension:'COLUMNS',startIndex:M,endIndex:W-2},properties:{pixelSize:105},fields:'pixelSize'}});
     req.push({updateDimensionProperties:{range:{sheetId:0,dimension:'COLUMNS',startIndex:W-1,endIndex:W},properties:{pixelSize:420},fields:'pixelSize'}});
     await mcpNS.callTool('Google Sheets','update_spreadsheet',{spreadsheetId:id,requests:req});
@@ -888,7 +889,7 @@ async function gtDownload(combined=false){const G=GTOUT;if(!G)return;
   const wb=XLSX.utils.book_new();let aoa,wsName;
   if(combined&&G.comb?.length){const P=G.parNames,M=G.metaHead.length,h1=[...G.metaHead],h2=G.metaHead.map(()=>'');for(const p of P){h1.push(p,'');h2.push('Auto QA Status','Manual QA Status')}h1.push('Parameters matching','Differences (auto / manual)');h2.push('','');aoa=[h1,h2,...G.comb.map(c=>[...c.meta.map(x=>String(x??'')),...c.pairs.flat(),c.agree,c.diff])];wsName='Auto vs Manual'}else{aoa=G.out;wsName=String(G.tab).slice(0,31)}
   const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=(aoa[0]||[]).map((h,i)=>({wch:i<5?16:Math.min(28,Math.max(10,String(h||'').length))}));
-  if(combined&&G.comb?.length){const M=G.metaHead.length,RED={patternType:'solid',fgColor:{rgb:'FECACA'}},GRN={patternType:'solid',fgColor:{rgb:'DCFCE7'}};G.comb.forEach((row,ri)=>row.pairs.forEach(([v,m],k)=>{if(!['Pass','Fail','Critical Fail','NA'].includes(m))return;const same=gtSame(v,m),style={fill:same?GRN:RED,font:{bold:true,color:{rgb:same?'166534':'991B1B'}}};for(const c of [M+2*k,M+2*k+1]){const cell=ws[XLSX.utils.encode_cell({r:ri+2,c})];if(cell)cell.s=style}}))}
+  if(combined&&G.comb?.length){const M=G.metaHead.length,RED={patternType:'solid',fgColor:{rgb:'FECACA'}},GRN={patternType:'solid',fgColor:{rgb:'DCFCE7'}};G.comb.forEach((row,ri)=>row.pairs.forEach(([v,m],k)=>{if(v==='Excluded'||!['Pass','Fail','Critical Fail','NA'].includes(m))return;const same=gtSame(v,m),style={fill:same?GRN:RED,font:{bold:true,color:{rgb:same?'166534':'991B1B'}}};for(const c of [M+2*k,M+2*k+1]){const cell=ws[XLSX.utils.encode_cell({r:ri+2,c})];if(cell)cell.s=style}}))}
   XLSX.utils.book_append_sheet(wb,ws,wsName);
   const buf=XLSX.write(wb,{type:'array',bookType:'xlsx',cellStyles:true});
   try{await saveDownload(`${String(G.name).replace(/[\\/:*?"<>|]/g,'-').slice(0,80)} – ${combined?'auto vs manual':'auto filled'}.xlsx`,buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');if(combined)$('#gtInfo').textContent='Combined workbook downloaded. Upload it to Google Sheets to make it a spreadsheet.'}catch(e){$('#gtInfo').textContent='Could not save the file: '+(e.message||e)}}
@@ -1334,7 +1335,7 @@ claude.use('mcp').then(m=>{mcpNS=m;renderReports()}).catch(()=>{});
 claude.use('db').then(async d=>{db=d;if(!d){$('#dbNote').textContent='Saving is off in this view: calls and rules last until you close the tab.';await filesReady;LOADING=false;renderAll();return}
   $('#dbNote').textContent='Loading saved calls and rules…';
   try{const [rs,m,ed]=await Promise.all([db.collection('cal').get(),db.doc('meta/state').get(),db.doc('meta/edges_'+FW).get()]);
-    for(const x of rs.docs){ALLCAL.add(x.id);const r={...x.data()};if(r.fw===FW)RULES[x.id]=r}if(m.exists&&m.data().fw===FW&&m.data().version)VERSION=m.data().version;
+    for(const x of rs.docs){ALLCAL.add(x.id);const r={...x.data()};if(RULE_FWS.has(r.fw))RULES[x.id]=r}if(m.exists&&m.data().fw===FW&&m.data().version)VERSION=m.data().version;
     if(ed.exists&&typeof ed.data().text==='string'){EDGES=EDGES_SAVED=ed.data().text;$('#edgeTa').value=EDGES;edgeState()}}
   catch(e){$('#dbNote').textContent='Could not load saved rules: '+e.message}
   await filesReady;await loadIndex();loadReports();try{const g=await db.doc('meta/gtout').get();if(g.exists){GTOUT=JSON.parse(JSON.stringify(g.data()));const d=$('#gtSrc');if(d)d.open=false;renderGt()}}catch(_){}try{const ms=await db.doc('meta/manualsrc').get();if(ms.exists){MSRC=JSON.parse(JSON.stringify(ms.data()));renderMsrc()}}catch(_){}try{const pc=await db.doc('meta/prodcheck').get();if(pc.exists){PROD=JSON.parse(JSON.stringify(pc.data()));renderProd()}}catch(_){}clearInterval(bootClock);$('#dbNote').textContent=`Ready in ${elapsed(performance.now()-bootStarted)} · calls and rules are saved for your team · ${IDX.length} call${IDX.length===1?'':'s'} · ${Object.keys(RULES).length} CAL rules`});

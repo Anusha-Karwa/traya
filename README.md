@@ -26,7 +26,8 @@ It runs as a Claude artifact (a page on claude.ai) and uses Claude, a small data
 | Path | What it is |
 |---|---|
 | `app/index.html` | The page that is published (built from `src/`) |
-| `app/prompt.txt` | The audit prompt, P-v5 (built by `build/build_prompt.py`) |
+| `app/prompt.txt` | The audit prompt, P-v6 (built by `build/build_prompt.py`) |
+| `framework/Traya_FINAL_In-Store_Auto-QA_Framework_14_Dec.xlsx` | The framework the prompt and rubric are built from: the 14 Dec framework with the 17 Dec (QA call) and 18 Dec (gap register) rulings, the general scoring principles and the change log |
 | `app/rubric.json` | The framework rows, CRM fields, rulings, edge cases and the two BAU forms with each line's linked checks (built by `build/build_prompt.py`) |
 | `src/head.html` | Page head and base styles |
 | `src/extra.css` | Additional styles |
@@ -47,11 +48,19 @@ python3 src/assemble.py
 ```
 
 ```bash
-python3 -I build/build_prompt.py "<FINAL framework .xlsx>" app build/base_prompt_v4.txt "<revised BAU forms .xlsx>"
+python3 -I build/build_prompt.py framework/Traya_FINAL_In-Store_Auto-QA_Framework_14_Dec.xlsx app build/base_prompt_v4.txt "<revised BAU forms .xlsx>"
 ```
 
-The framework and BAU form spreadsheets are Traya's internal documents and are not in this repository. Both scripts reproduce the published files exactly.
+The framework spreadsheet is in `framework/`; the revised BAU forms spreadsheet is not in this repository. Both scripts reproduce the published files exactly.
 
 ## Not in this repository
 
 No transcripts, manual audits or other customer data are stored here: they contain customers' health details. Keep test transcripts outside the repository.
+
+## Framework update (19 Dec): P-v6
+
+The rubric and prompt were rebuilt from the updated framework file. What changed:
+- **Dated rulings in the rows:** 11 rows carry QA rulings from the 17 Dec call, and 9 rows carry gap-register rulings approved on 18 Dec. They appear in the prompt as `RULING` lines and override the 14 Dec rulings where they conflict. For example, the 20 lakh / 93% trust line is no longer a Critical fail. Other changes: shedding and the AYUSH statement can now be a standard fail, an order placed without a referral pitch is Critical, and Closing is scored on two points only.
+- **General scoring principles (17 Dec)** are added to *How to read* and as rule G15. A point that may have been off-recording defaults to NA. A row with several required elements fails if any one element is missing.
+- **Rows 8.9 Repetition, 8.10 POIs / Customer Engagement and 8.11 Overcomplication** are excluded from the tool-vs-manual comparison (18 Dec). They show as *Excluded* in the comparison sheet and are left out of the feedback review.
+- **Framework id PF3:** rubrics filled on the old framework are marked "Filled with the old rubric: fill it again". Calibration rules drafted on the old framework stay listed.

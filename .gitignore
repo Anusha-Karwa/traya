@@ -13,3 +13,5 @@ __pycache__/
 *.pyc
 .DS_Store
 node_modules/
+# the audit framework is kept on purpose (asked for on 19 Dec)
+!framework/*.xlsx
