@@ -1,9 +1,9 @@
-"""Builds app/rubric.json and app/prompt.txt from the FINAL In-Store Auto-QA Framework (14 Dec) and the revised BAU forms.
+"""Builds app/rubric.json and app/prompt.txt from the FINAL In-Store Auto-QA Framework (14 Dec, with the 17 and 18 Dec rulings) and the revised BAU forms.
 
 usage (from the repository root):
   python3 -I build/build_prompt.py <FINAL framework .xlsx> app build/base_prompt_v4.txt <revised BAU forms .xlsx>
 
-The two spreadsheets are Traya's internal documents and are not kept in this repository.
+The framework workbook is kept in framework/; the revised BAU forms workbook is not kept in this repository.
 build/base_prompt_v4.txt supplies the language-handling and product-reference blocks reused in the prompt.
 """
 import json, re, sys
@@ -106,8 +106,12 @@ for x in raw:
     allowed = ['Pass']
     if any(re.search(r'>>>\s*Fail', s) for s in bads): allowed.append('Normal Fail')
     if any('Critical Fail' in s or 'Critical under' in s for s in bads): allowed.append('Critical Fail')
+    dated = [s for s in oks + bads if s.startswith('— [')]
+    if 'Normal Fail' not in allowed and any(re.search(r'standard fail', s, re.I) for s in dated): allowed.insert(1, 'Normal Fail')
     na_txt = ' / '.join(lines(x['na']))
     if na_txt and na_txt != '-' and not na_txt.startswith('- '):
+        allowed.append('NA')
+    elif any(re.search(r'\bNA\b', s) for s in dated):
         allowed.append('NA')
     elif any(route_na.values()) or rid.startswith(('OH', 'SOP')):
         allowed.append('NA')
@@ -117,7 +121,8 @@ for x in raw:
                      inputs=[one(s) for s in x['inputs'].split('\n') if one(s)],
                      bauR1=x['c'], bauR23=x['d'],
                      critR={str(k): v['crit'] for k, v in b.items()}, wR={str(k): v['w'] for k, v in b.items()},
-                     groupR={str(k): v['group'] for k, v in b.items()}))
+                     groupR={str(k): v['group'] for k, v in b.items()},
+                     noCompare=any('Excluded from the tool-vs-manual comparison' in s for s in oks + bads + [na_txt])))
 
 # group resolution: "scores under X" → the group of the row named X, or the group whose name starts with X
 def norm(s): return re.sub(r'[^a-z0-9]', '', s.lower())
@@ -238,7 +243,15 @@ rulings = []
 for r in list(wb['Rulings 14 Dec'].iter_rows(min_row=2, values_only=True)):
     if r[0]:
         rulings.append(dict(n=str(r[0]), text=one(r[1]), where=one(r[2])))
-notes = [one(r[0]) for r in wb['How to read'].iter_rows(values_only=True) if r[0]]
+notes = [one(r[0]).replace('Companion references (claude.ai project)', 'Companion references (internal reference materials)') for r in wb['How to read'].iter_rows(values_only=True) if r[0]]
+changelog = []
+if 'Change log' in wb.sheetnames:
+    head = None
+    for r in wb['Change log'].iter_rows(values_only=True):
+        if head is None:
+            if r and one(r[0]) == 'Date': head = [one(c).lower().split(' /')[0] for c in r]
+            continue
+        if any(r): changelog.append({h: (v.strftime('%Y-%m-%d') if hasattr(v, 'strftime') else one(v)) for h, v in zip(head, r) if h})
 edges = []
 for r in rows:
     for col, txts in (('Pass', r['passWhen']), ('Fail', r['failWhen']), ('NA', [r['na']]), ('Applies', [r['applies']])):
@@ -369,8 +382,8 @@ for k, f in FORMS.items():
     f['unmapped'] = unm
     print('FORM', f['name'], 'items', len(f['items']), 'not on the form:', unm, '| items with no check:', [i['id'] for i in f['items'] if not i['rows']])
 
-rub = dict(forms=FORMS, framework='FINAL In-Store Auto-QA Framework · 14 Dec 2026 · Routes 1–3', fw='PF2', rows=rows, facts=facts, crm=crm,
-           rulings=rulings, decisions=QA_DECISIONS, notes=notes, edgeText=edgeText, hasina=[], open=[])
+rub = dict(forms=FORMS, framework='FINAL In-Store Auto-QA Framework · 14 Dec 2026 · Routes 1–3', fw='PF3', rows=rows, facts=facts, crm=crm,
+           rulings=rulings, changelog=changelog, decisions=QA_DECISIONS, notes=notes, edgeText=edgeText, hasina=[], open=[])
 json.dump(rub, open(OUT + '/rubric.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
 # ---------------- prompt ----------------
@@ -395,8 +408,10 @@ def row_block(r):
             prev_hinglish = False
             continue  # the Hinglish script line above carries the same words
         prev_hinglish = s.startswith('Hinglish')
+        if s.startswith('— ['):
+            L.append(f"  RULING {s[2:]}"); continue
         L.append(f"  PASS  {s}" if not s.startswith(('Hinglish', 'English', 'If ', '(')) else f"        {s}")
-    L += [f"  FAIL  {s}" for s in r['failWhen']]
+    L += [f"  RULING {s[2:]}" if s.startswith('— [') else f"  FAIL  {s}" for s in r['failWhen']]
     if r['na'] and r['na'] != '-':
         L.append(f"  NA    {r['na']}")
     return '\n'.join(L)
@@ -406,7 +421,7 @@ lang = re.search(r'<language_handling>.*?</language_handling>', prev, re.S).grou
 lang = lang.replace('Tone (16.7)', f"Tone ({ID('Tone')})")
 science = re.search(r'^<product_science>\n.*?^</product_science>', prev, re.S | re.M).group(0)
 old_claim = re.search(r'Approved claims \[TR\]:.*?50–100 strands', science, re.S).group(0)
-science = science.replace(old_claim, 'NO CLAIMS (ruling 4, 14 Dec): no customer counts, success rates or money-back are approved any more; any claim\nfigure spoken (20 lakh, 12 lakh, 93%, 90%…) is Critical under No False Commitment. Herbal actives only may be called\n"no known side-effects", never serums. Hairline: regrowth seen in about 30% of cases (not "30% regrowth"), never guaranteed;\nwith regular use it won\'t get worse. 50–100 strands')
+science = science.replace(old_claim, 'NO CLAIMS (ruling 4, 14 Dec): no customer counts, success rates or money-back are approved any more; unapproved claim\nfigures (12 lakh, 90%, money-back…) are Critical under No False Commitment; the 20 lakh+ / 93% trust line is not (18 Dec). Herbal actives only may be called\n"no known side-effects", never serums. Hairline: regrowth seen in about 30% of cases (not "30% regrowth"), never guaranteed;\nwith regular use it won\'t get worse. 50–100 strands')
 science = science.replace('Low BP, heart, recent heart surgery, pregnant/BF, folliculi', 'Low BP, heart, recent heart surgery, migraine (added 14 Dec), pregnant/BF, folliculi')
 science += '\nStage → serum (14 Dec): male Stage 1 → Hair Actives; Stages 2–5 → Minoxidil 5%; Stage 6 / coin-size patch → Minoxidil 5% with NO\nregrowth assurance; heavy hair fall → Hair Actives. Once-daily Minoxidil is acceptable (ruling).'
 science = science.replace('<product_science>', '<product_science>\nTraining reference (Product Master, training tab). The framework rows quote the training where it matters; use this table for the rest.', 1)
@@ -422,7 +437,7 @@ ids_all = ', '.join(r['id'] for r in rows)
 safety = ', '.join([ID('Past Hair Treatment'), ID('Product Eligibility'), ID('Product Safety'), ID('Shedding'), ID('How to Use'), ID('No False Commitment')] + [r['id'] for r in rows if r['id'].startswith('SOP')][:1]) + ' and every SOP row'
 secs = ', '.join(f"{n} {s}" for s, n in sec_ids.items())
 
-prompt = f"""<!-- Prompt P-v5 · 14 Dec 2026 · built from "Traya FINAL In-Store Auto-QA Framework 14 Dec": {len(core)} framework checks in {len(sec_ids)} sections, {oh} objection scenarios, {sop} doctor-consultation SOPs, Routes 1–3 with BAU criticality and weightage, 17 rulings of 14 Dec. Transcripts in Hindi, Marathi, English or a mix. -->
+prompt = f"""<!-- Prompt P-v6 · 19 Dec 2026 · built from "Traya FINAL In-Store Auto-QA Framework 14 Dec" with the 17 and 18 Dec rulings: {len(core)} framework checks in {len(sec_ids)} sections, {oh} objection scenarios, {sop} doctor-consultation SOPs, Routes 1–3 with BAU criticality and weightage, 17 rulings of 14 Dec, the 17 Dec general scoring principles and the dated row rulings of 17 and 18 Dec. Transcripts in Hindi, Marathi, English or a mix. -->
 <system_prompt>
 
 <role>
@@ -475,12 +490,16 @@ VISIT_DURATION (min): {{{{VISIT_DURATION}}}}
 
 <precedence>
 1. <calibration_rules> (CAL-xxx): learned from the manual auditor.
-2. <rulings_14_dec>: the QA team's final rulings.
-3. <edge_cases>: Hasina's edge cases as the framework applies them.
-4. <in_store_framework>: per row, its route applicability and PASS / FAIL / NA conditions. For CRITICALITY and WEIGHT,
+2. The dated rulings written into the rows ("RULING [Hasina 17 Dec] …", "RULING [Register ruling, approved 18 Dec] …")
+   and the general scoring principles of 17 Dec in <how_to_read>. They are newer than <rulings_14_dec> and win where
+   they conflict (e.g. the 20 lakh / 93% trust line is no longer a Critical fail). A RULING line marked PENDING or
+   INTERIM applies as written until it is replaced.
+3. <rulings_14_dec>: the QA team's rulings of 14 Dec.
+4. <edge_cases>: Hasina's edge cases as the framework applies them.
+5. <in_store_framework>: per row, its route applicability and PASS / FAIL / NA conditions. For CRITICALITY and WEIGHT,
    the BAU form wins over the script tags in the sub-parameter names (ruling 1): each row's "Scored as" line gives it
    per route (column C for Route 1, column D for Routes 2–3). The dashboard scores the visit on the BAU form itself. Which CRM variables a row uses is in <call_variables>.
-5. Product facts (purpose, dosage, usage, course length, who can't use): {{{{PRODUCT_MASTER}}}} if supplied, otherwise the
+6. Product facts (purpose, dosage, usage, course length, who can't use): {{{{PRODUCT_MASTER}}}} if supplied, otherwise the
    [Training] lines in the rows, then <product_science>.
 If you apply a lower-precedence source because a higher one is silent, say so in the reasoning.
 </precedence>
@@ -532,7 +551,12 @@ G12. Route first. Settle the route and Continuing / Starting New before scoring 
      and how critical they are. A customer who visited before but never bought is Route 3 (ruling 6). Lapsed (stopped
      3+ months) → Starting New → full hair test → Route 1 close from §6 (ruling 7).
 G13. CRM Documentation ({ID('CRM Documentation')}) needs the CRM visit summary: if {{{{VISITOR_LOG}}}} is UNKNOWN, return Needs CRM.
-G14. No claims (ruling 4): any spoken claim figure (20 lakh, 12 lakh, 93%, 90%, money-back…) is unapproved.
+G14. No claims (ruling 4, as changed on 18 Dec): unapproved claim figures (12 lakh, 90%, money-back…) are Critical under
+     No False Commitment, but the "20 lakh+ / 93% saw results" trust line is NOT a critical markdown (register ruling,
+     18 Dec). A banned claim scores once, under its own row.
+G15. Missing evidence (principle 1, 17 Dec): when a point is not heard and the miss may be off-recording or off-mic, the
+     default is NA, not PASS or FAIL. A row with several required elements fails if any one is missing, unless that
+     element has its own severity rule; a partial or wrong explanation of contents, usage or dosage counts as not explained.
 </global_audit_rules>
 
 <step_0_call_facts>
