@@ -23,7 +23,10 @@ APP = ROOT / "app"
 SHIM = ROOT / "local" / "claude-shim.js"
 DATA = Path(os.environ.get("TRAYA_DATA_DIR", ROOT / "data"))
 MODEL = os.environ.get("OPENROUTER_MODEL", "openai/gpt-5.6-luna")
-MAX_TOKENS = int(os.environ.get("OPENROUTER_MAX_TOKENS", "16000"))
+MAX_TOKENS = int(os.environ.get("OPENROUTER_MAX_TOKENS", "40000"))
+# How much the model thinks before answering: none, minimal, low, medium, high or xhigh.
+# Without it the model answers straight away, which is much weaker on a 99-check rubric.
+REASONING = os.environ.get("OPENROUTER_REASONING", "medium").strip().lower()
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 SEGMENT = re.compile(r"^[A-Za-z0-9_.\-]{1,200}$")
 LOCK = threading.Lock()
@@ -74,7 +77,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path in ("/", "/index.html"):
             html = (APP / "index.html").read_text(encoding="utf-8")
             html = html.replace("<head>", '<head><script src="/claude-shim.js"></script>', 1)
-            html = html.replace("calls and rules are saved on this computer", f"saved on this computer · {MODEL}")
+            html = html.replace("calls and rules are saved on this computer", f"saved on this computer · {MODEL} · reasoning {REASONING or 'none'}")
             return self.send(200, html.encode(), "text/html; charset=utf-8")
         if path == "/claude-shim.js":
             return self.send(200, SHIM.read_bytes(), "text/javascript; charset=utf-8")
@@ -99,7 +102,10 @@ class Handler(SimpleHTTPRequestHandler):
             messages = payload["messages"]
         except Exception:
             return self.json(400, {"error": "Bad request"})
-        body = json.dumps({"model": MODEL, "messages": messages, "max_tokens": MAX_TOKENS, "stream": True}).encode()
+        request = {"model": MODEL, "messages": messages, "max_tokens": MAX_TOKENS, "stream": True}
+        if REASONING and REASONING != "none":
+            request["reasoning"] = {"effort": REASONING, "exclude": True}
+        body = json.dumps(request).encode()
         req = urllib.request.Request(OPENROUTER_URL, data=body, method="POST", headers={
             "Authorization": f"Bearer {key}",
             "Content-Type": "application/json",
@@ -189,6 +195,6 @@ if __name__ == "__main__":
     added = seed_calibration_rules()
     if added:
         print(f"Added {added} calibration rules from calibration/calibration_rules.json")
-    print(f"Model: {MODEL} via OpenRouter · saving to {DATA}")
+    print(f"Model: {MODEL} via OpenRouter · reasoning {REASONING or 'none'} · saving to {DATA}")
     print(f"Dashboard: http://127.0.0.1:{port}/")
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
