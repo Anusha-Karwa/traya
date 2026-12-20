@@ -363,7 +363,7 @@ for k, f in FORMS.items():
 
 rub = dict(forms=FORMS, framework='FINAL In-Store Auto-QA Framework · 14 Dec 2026 · Routes 1–3', fw='PF2', rows=rows, facts=facts, crm=crm,
            rulings=rulings, decisions=QA_DECISIONS, notes=notes, edgeText=edgeText, hasina=[], open=[])
-json.dump(rub, open(OUT + '/rubric.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(rub, open(OUT + '/rubric.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 # ---------------- prompt ----------------
 def bau_line(r):
@@ -393,7 +393,7 @@ def row_block(r):
         L.append(f"  NA    {r['na']}")
     return '\n'.join(L)
 
-prev = open(PREV).read()
+prev = open(PREV, encoding='utf-8').read()
 lang = re.search(r'<language_handling>.*?</language_handling>', prev, re.S).group(0)
 lang = lang.replace('Tone (16.7)', f"Tone ({ID('Tone')})")
 science = re.search(r'^<product_science>\n.*?^</product_science>', prev, re.S | re.M).group(0)
@@ -594,7 +594,7 @@ STEP 3 FEEDBACK LOOP, one mismatch at a time, critical rows first:
 
 </system_prompt>
 """
-open(OUT + '/prompt.txt', 'w').write(prompt)
+open(OUT + '/prompt.txt', 'w', encoding='utf-8', newline='\n').write(prompt)
 print('rows', len(rows), 'core', len(core), 'OH', oh, 'SOP', sop, 'facts', len(facts), 'crm', len(crm), 'rulings', len(rulings), 'edges', len(edge_lines), 'prompt', len(prompt))
 print('sections', sec_ids)
 print('vars', sorted(set(re.findall(r'\{\{([A-Z0-9_]+)\}\}', prompt))))
