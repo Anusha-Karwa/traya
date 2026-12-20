@@ -21,6 +21,24 @@ It runs as a Claude artifact (a page on claude.ai) and uses Claude, a small data
 
 `calibration/calibration_rules.json` is an export of the rules in the dashboard database at the time of the commit. CAL-004 to CAL-007 are marked *Provisional* with the flag QA_CONFIRM: they follow the manual auditors' practice where it is looser than the framework text and need QA sign-off.
 
+## Running it on your computer with GPT (OpenRouter)
+
+The same page can run outside claude.ai, with audits filled by `openai/gpt-5.6-luna` through OpenRouter. Start the server from the repository root with your OpenRouter key:
+
+```bash
+OPENROUTER_API_KEY=your_key python3 server.py
+```
+
+On Windows PowerShell, run `$env:OPENROUTER_API_KEY="your_key"` and then `python server.py`. Open `http://127.0.0.1:8000/`.
+
+- `server.py` serves `app/index.html` and loads `local/claude-shim.js` in front of it, which stands in for the claude.ai runtime. The key stays on the server.
+- Audits go to `OPENROUTER_MODEL` (default `openai/gpt-5.6-luna`). `OPENROUTER_MAX_TOKENS` defaults to 16000.
+- Calls, rules and reports are saved as JSON files in `data/` (set `TRAYA_DATA_DIR` to move it). They are not shared with the claude.ai version or your team, and `data/` is gitignored because it holds customer data.
+- The Google Sheets parts (Auto QA audits sheet, reading a sheet live) need claude.ai connectors and are hidden locally. Upload the manual audit as `.xlsx` instead.
+- Progress messages in the page still say "Claude"; the footer shows the model actually used.
+
+The claude.ai artifact itself still uses Claude: artifacts can only call Claude.
+
 ## Repository layout
 
 | Path | What it is |
@@ -34,6 +52,8 @@ It runs as a Claude artifact (a page on claude.ai) and uses Claude, a small data
 | `src/app.js` | The application: pipeline, audit, scoring, comparison and loop, reports, Auto QA sheet rows, Auto vs manual sheet |
 | `src/transcript-loader.js` | Reads transcript files (LeadVision JSON, subtitles, CSV, Word), detects the language, marks long silences |
 | `src/assemble.py` | Builds `app/index.html` from `src/` |
+| `server.py` | Runs the dashboard on your computer with GPT through OpenRouter |
+| `local/claude-shim.js` | Stands in for the claude.ai runtime when run through `server.py` |
 | `calibration/calibration_rules.json` | The calibration rules (CAL-xxx) from the dashboard database, with the leak each one fixes and its evidence |
 | `calibration/calibration_rules_block.txt` | The same rules exactly as they are inserted into `{{CALIBRATION_RULES}}` |
 | `build/build_prompt.py` | Builds `app/prompt.txt` and `app/rubric.json` from the framework and the BAU forms |
