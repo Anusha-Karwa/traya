@@ -26,7 +26,7 @@ MODEL = os.environ.get("OPENROUTER_MODEL", "openai/gpt-5.6-luna")
 MAX_TOKENS = int(os.environ.get("OPENROUTER_MAX_TOKENS", "40000"))
 # How much the model thinks before answering: none, minimal, low, medium, high or xhigh.
 # Without it the model answers straight away, which is much weaker on a 99-check rubric.
-REASONING = os.environ.get("OPENROUTER_REASONING", "high").strip().lower()
+REASONING = os.environ.get("OPENROUTER_REASONING", "medium").strip().lower()
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 SEGMENT = re.compile(r"^[A-Za-z0-9_.\-]{1,200}$")
 LOCK = threading.Lock()
