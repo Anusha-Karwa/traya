@@ -31,10 +31,22 @@ OPENROUTER_API_KEY=your_key python3 server.py
 
 On Windows PowerShell, run `$env:OPENROUTER_API_KEY="your_key"` and then `python server.py`. Open `http://127.0.0.1:8000/`.
 
-- Audits go to `OPENROUTER_MODEL` (default `openai/gpt-5.6-luna`). `OPENROUTER_MAX_TOKENS` defaults to 16000. The key stays on the server and is never sent to the page.
+- Audits go to `openai/gpt-5.6-luna` with reasoning `medium` (`OPENROUTER_MODEL` and `OPENROUTER_REASONING` change them). The key stays on the server and is never sent to the page.
 - `local/claude-shim.js` is loaded in front of `app/index.html` and provides the page's model calls, saving and downloads. (The page was first written as a claude.ai artifact; the shim lets that code run as it is.)
 - Calls, rules and reports are saved as JSON files in `data/` (set `TRAYA_DATA_DIR` to move it). `data/` is gitignored because it holds customer data.
 - The Google Sheets features (the Auto QA audits sheet, reading a sheet live, the combined Google Sheet) are hidden. Upload the manual audit as `.xlsx` and use **Download Excel** instead.
+
+## The framework comes from a Google Sheet
+
+The framework is read from Traya's Google Sheet, so a change made in the sheet is used by the next audit without touching the code.
+
+1. Share the sheet as **Anyone with the link → Viewer**.
+2. Put its link in a file called `framework_sheet.txt` next to `server.py` (or in the `TRAYA_FRAMEWORK_SHEET` environment variable). The file is gitignored, so the link is not published with this repository.
+3. Install the spreadsheet reader once: `python -m pip install openpyxl`.
+
+When the server starts, and whenever the dashboard is reloaded (at most every 30 seconds), it downloads the sheet, builds `prompt.txt` and `rubric.json` from it with `build/build_prompt.py`, and serves those. The dashboard footer shows "framework: Google Sheet, fetched …". If the sheet cannot be read, the server keeps using the last copy it built (in `data/framework/`), or else the copy in `app/`, and the footer says why.
+
+The sheet needs the tabs **FINAL In-Store Framework** (99 checks, same columns), **Rulings 14 Dec** and **How to read**. The BAU forms that give the score out of 100 are kept in `build/bau_forms.json` and do not come from the sheet.
 
 ## Repository layout
 
@@ -54,6 +66,7 @@ On Windows PowerShell, run `$env:OPENROUTER_API_KEY="your_key"` and then `python
 | `calibration/calibration_rules.json` | The calibration rules (CAL-xxx) from the dashboard database, with the leak each one fixes and its evidence |
 | `calibration/calibration_rules_block.txt` | The same rules exactly as they are inserted into `{{CALIBRATION_RULES}}` |
 | `build/build_prompt.py` | Builds `app/prompt.txt` and `app/rubric.json` from the framework and the BAU forms |
+| `build/bau_forms.json` | The two revised BAU forms (items, criticality, weights), used for the score |
 | `build/base_prompt_v4.txt` | Earlier prompt whose language-handling and product-reference blocks are reused |
 | `archive/speaker-pass/` | The speaker-labelling step (receptionist / customer per line, with training), removed from the pipeline for now |
 
