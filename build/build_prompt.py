@@ -594,6 +594,18 @@ STEP 3 FEEDBACK LOOP, one mismatch at a time, critical rows first:
 
 </system_prompt>
 """
+# ---------------- scoring guide for the model, placed above the framework ----------------
+# From a sheet tab called "Luna prompt" if the framework file has one (column A, one line per row),
+# otherwise from build/luna_prompt.txt.
+import os
+luna_tab = next((n for n in wb.sheetnames if n.strip().lower() == 'luna prompt'), None)
+if luna_tab:
+    luna = '\n'.join(str(r[0]) if r and r[0] is not None else '' for r in wb[luna_tab].iter_rows(values_only=True)).strip()
+else:
+    luna = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'luna_prompt.txt'), encoding='utf-8').read().strip()
+if luna:
+    assert prompt.count('</role>\n') == 1
+    prompt = prompt.replace('</role>\n', '</role>\n\n<scoring_guide>\n' + luna + '\n</scoring_guide>\n', 1)
 open(OUT + '/prompt.txt', 'w', encoding='utf-8', newline='\n').write(prompt)
 print('rows', len(rows), 'core', len(core), 'OH', oh, 'SOP', sop, 'facts', len(facts), 'crm', len(crm), 'rulings', len(rulings), 'edges', len(edge_lines), 'prompt', len(prompt))
 print('sections', sec_ids)

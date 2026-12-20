@@ -46,7 +46,9 @@ The framework is read from Traya's Google Sheet, so a change made in the sheet i
 
 When the server starts, and whenever the dashboard is reloaded (at most every 30 seconds), it downloads the sheet, builds `prompt.txt` and `rubric.json` from it with `build/build_prompt.py`, and serves those. The dashboard footer shows "framework: Google Sheet, fetched …". If the sheet cannot be read, the server keeps using the last copy it built (in `data/framework/`), or else the copy in `app/`, and the footer says why.
 
-The sheet needs the tabs **FINAL In-Store Framework** (99 checks, same columns), **Rulings 14 Dec** and **How to read**. The BAU forms that give the score out of 100 are kept in `build/bau_forms.json` and do not come from the sheet.
+The sheet needs the tabs **FINAL In-Store Framework** (99 checks, same columns), **Rulings 14 Dec** and **How to read**.
+
+The **scoring guide** for the model (how strict to be, NA first, when Critical is allowed) is placed at the top of every prompt, above the framework. It comes from a sheet tab called **Luna prompt** if the sheet has one (column A, one line per row), otherwise from `build/luna_prompt.txt`. The BAU forms that give the score out of 100 are kept in `build/bau_forms.json` and do not come from the sheet.
 
 ## Repository layout
 
@@ -66,6 +68,7 @@ The sheet needs the tabs **FINAL In-Store Framework** (99 checks, same columns),
 | `calibration/calibration_rules.json` | The calibration rules (CAL-xxx) from the dashboard database, with the leak each one fixes and its evidence |
 | `calibration/calibration_rules_block.txt` | The same rules exactly as they are inserted into `{{CALIBRATION_RULES}}` |
 | `build/build_prompt.py` | Builds `app/prompt.txt` and `app/rubric.json` from the framework and the BAU forms |
+| `build/luna_prompt.txt` | The scoring guide placed above the framework (used when the sheet has no *Luna prompt* tab) |
 | `build/bau_forms.json` | The two revised BAU forms (items, criticality, weights), used for the score |
 | `build/base_prompt_v4.txt` | Earlier prompt whose language-handling and product-reference blocks are reused |
 | `archive/speaker-pass/` | The speaker-labelling step (receptionist / customer per line, with training), removed from the pipeline for now |
