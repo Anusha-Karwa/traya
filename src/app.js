@@ -78,7 +78,7 @@ function bauOf(rows,rk){const F=formOf(rk);if(!rk||!F)return null;const out=Obje
    else any Pass → Pass; none scored → NA (a part waiting on CRM data is NA too, with a note) */
 const stTxt=i=>i.bad.some(id=>i.outs?.[id]==='Critical Fail')?'Critical Fail':i.state==='Lost'?'Fail':i.state==='Earned'?'Pass':'NA';
 const ST_C={'Pass':'#0a8f4e','Fail':'#c77700','Critical Fail':'#d63333','NA':'#8a8f98'};
-const stCell=i=>{const t=stTxt(i);return `<span class="st" style="background:${ST_C[t]};color:#fff;border-radius:4px;padding:1px 7px;font-size:12px;font-weight:600;white-space:nowrap">${t}</span>${i.bad.length?` <span class="note mut">${esc(i.bad.join(', '))}</span>`:''}${i.state==='Needs CRM'?' <span class="note mut">needs CRM data</span>':''}${i.state==='Not filled'?' <span class="note mut" style="color:#b32121">not filled by Claude: fill the rubric again</span>':''}`};
+const stCell=i=>{const t=stTxt(i);return `<span class="st" style="background:${ST_C[t]};color:#fff;border-radius:4px;padding:1px 7px;font-size:12px;font-weight:600;white-space:nowrap">${t}</span>${i.bad.length?` <span class="note mut">${esc(i.bad.join(', '))}</span>`:''}${i.state==='Needs CRM'?' <span class="note mut">needs CRM data</span>':''}${i.state==='Not filled'?' <span class="note mut" style="color:#b32121">not filled by GPT: fill the rubric again</span>':''}`};
 const lineName=i=>`${i.par}${i.subs.length&&/:/.test(i.subs[0])?' – '+i.subs[0].split(':')[0]:''}`;
 const checkName=id=>ROWDEF(id)?.check||'';
 const normId=id=>{let s=String(id||'').trim().toUpperCase().replace(/^#/,'');const m=s.match(/^(OH|SOP)[-\s]?0?(\d{1,2})$/);if(m)return m[1]+'-'+m[2].padStart(2,'0');return s.toLowerCase()};
@@ -127,13 +127,13 @@ function varChips(){const el=$('#pVars');if(!el)return;const v=varsFor('AUDIT');
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 const elapsed=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?`${s}s`:`${Math.floor(s/60)}m ${String(s%60).padStart(2,'0')}s`};
 async function ask(input,prog,ctl){
-  if(!sample)throw new Error('Asking Claude is not available in this view. Open the page on claude.ai while signed in.');
+  if(!sample)throw new Error('GPT is not available: start the dashboard with server.py and set OPENROUTER_API_KEY.');
   if(!ctl)ctl=abortCtl=new AbortController();
-  const started=performance.now();let phase='Claude is reading the transcript and the rubric.';const show=t=>{phase=String(t);prog&&prog(`${phase} · ${elapsed(performance.now()-started)}`)};show(phase);const clock=setInterval(()=>show(phase),1000);
-  let r;try{r=await sample(input,{modelTier:'complex',cache:false,signal:ctl.signal,onText:({text})=>{show(text.length>20?`Claude is writing the answer: ${text.length.toLocaleString()} characters so far.`:'Claude is reading the transcript and the rubric.')}})}finally{clearInterval(clock)}
+  const started=performance.now();let phase='GPT is reading the transcript and the rubric.';const show=t=>{phase=String(t);prog&&prog(`${phase} · ${elapsed(performance.now()-started)}`)};show(phase);const clock=setInterval(()=>show(phase),1000);
+  let r;try{r=await sample(input,{modelTier:'complex',cache:false,signal:ctl.signal,onText:({text})=>{show(text.length>20?`GPT is writing the answer: ${text.length.toLocaleString()} characters so far.`:'GPT is reading the transcript and the rubric.')}})}finally{clearInterval(clock)}
   let t=r.text.trim().replace(/^```(?:json)?\s*/,'').replace(/```\s*$/,'');
   const a=t.indexOf('{'),b=t.lastIndexOf('}');
-  if(a<0||b<a)throw new Error('Claude did not return JSON. Try again.');
+  if(a<0||b<a)throw new Error('GPT did not return JSON. Try again.');
   return JSON.parse(t.slice(a,b+1));
 }
 
@@ -160,15 +160,15 @@ let SPLIT=(()=>{try{return localStorage.getItem('aqa-split')!=='0'}catch(_){retu
 /* one audit = one request, or two run side by side (sections 1–4 with the call facts, then 5–8 with the objection and SOP rows) */
 async function fullAudit(st,prog,ctl){const j=await fullAudit0(st,prog,ctl);
   const miss=(j.rows||[]).filter(r=>r.missing).map(r=>r.id);
-  if(miss.length){prog&&prog(`Claude left out ${miss.length} check${miss.length>1?'s':''} (${miss.slice(0,6).join(', ')}${miss.length>6?'…':''}); asking for ${miss.length>1?'them':'it'} again…`);
+  if(miss.length){prog&&prog(`GPT left out ${miss.length} check${miss.length>1?'s':''} (${miss.slice(0,6).join(', ')}${miss.length>6?'…':''}); asking for ${miss.length>1?'them':'it'} again…`);
     try{const k=expandAudit(await ask(build('AUDIT',AUDIT_TASK(miss,false),st),null,ctl));const by={};for(const r of(k.rows||[])){const id=normId(r.id);by[id]={...r,id,outcome:normStatus(r.outcome||r.status)}}
       j.rows=j.rows.map(r=>r.missing&&by[r.id]&&by[r.id].outcome?{...by[r.id],refilled:true}:r)}catch(e){if(e?.name==='AbortError'||e?.code==='aborted')throw e}
-    const still=j.rows.filter(r=>r.missing).map(r=>r.id);if(still.length)(j.transcript_issues=j.transcript_issues||[]).push(`Not filled by Claude even after asking again: ${still.join(', ')}. Fill the rubric again before using this score.`)}
+    const still=j.rows.filter(r=>r.missing).map(r=>r.id);if(still.length)(j.transcript_issues=j.transcript_issues||[]).push(`Not filled by GPT even after asking again: ${still.join(', ')}. Fill the rubric again before using this score.`)}
   return j}
 async function fullAudit0(st,prog,ctl){
   if(!SPLIT)return normAudit(expandAudit(await ask(build('AUDIT',AUDIT_TASK(),st),prog,ctl)));
   const ids=RB.rows.map(r=>r.id),cut=ids.findIndex(id=>/^5\./.test(id)),A=ids.slice(0,cut),Bi=ids.slice(cut);
-  const own=ctl||new AbortController();if(!ctl)abortCtl=own;const len=[0,0];const say=k=>t=>{const m=String(t).match(/([\d,]+) characters/);const tm=String(t).match(/ · ([0-9]+m? ?[0-9]*s)$/);len[k]=m?+m[1].replace(/,/g,''):len[k];prog&&prog((len[0]+len[1]?`Claude is writing two halves side by side: ${(len[0]+len[1]).toLocaleString()} characters so far.`:'Claude is reading the transcript and the rubric (two requests side by side).')+(tm?' · '+tm[1]:''))};
+  const own=ctl||new AbortController();if(!ctl)abortCtl=own;const len=[0,0];const say=k=>t=>{const m=String(t).match(/([\d,]+) characters/);const tm=String(t).match(/ · ([0-9]+m? ?[0-9]*s)$/);len[k]=m?+m[1].replace(/,/g,''):len[k];prog&&prog((len[0]+len[1]?`GPT is writing two halves side by side: ${(len[0]+len[1]).toLocaleString()} characters so far.`:'GPT is reading the transcript and the rubric (two requests side by side).')+(tm?' · '+tm[1]:''))};
   let a,b;try{[a,b]=await Promise.all([ask(build('AUDIT',AUDIT_TASK(A,true),st),say(0),own),ask(build('AUDIT',AUDIT_TASK(Bi,false),st),say(1),own)].map(p=>p.catch(e=>{own.abort();throw e})))}
   finally{}
   a=expandAudit(a);b=expandAudit(b);
@@ -183,16 +183,16 @@ async function runAudit(o={}){
   readForm();const auditStarted=performance.now(),progEl=$('#auditProg');const say=o.prog||(t=>progEl.textContent=t);let completed=false;
   if(!S.transcript.trim()){$('#auditErr').textContent=S.trimmed?'This call\'s transcript was removed after its report went to Drive. Add the transcript again to fill the rubric again.':'Add or paste a transcript first.';return false}
   if(!RB||!PROMPT){$('#auditErr').textContent='The rubric and prompt are still loading. Try again in a moment.';return false}
-  if(!sample){$('#auditErr').textContent='Asking Claude is not available in this view. Open the page on claude.ai while signed in.';return false}
+  if(!sample){$('#auditErr').textContent='GPT is not available: start the dashboard with server.py and set OPENROUTER_API_KEY.';return false}
   if(!S.vars.CALL_ID){S.vars.CALL_ID='CALL-'+Date.now().toString(36).toUpperCase();fillForm()}
   $('#auditErr').textContent='';$('#runAudit').disabled=true;progEl.classList.add('pulse');
   try{
-    say(`Sending the prompt (${Math.round(PROMPT.length/1000)}k characters) and the transcript to Claude${SPLIT?' as two requests side by side':''}. A long call usually takes 1–2 minutes.`);
+    say(`Sending the prompt (${Math.round(PROMPT.length/1000)}k characters) and the transcript to GPT${SPLIT?' as two requests side by side':''}. A long call usually takes 1–2 minutes.`);
     const j=await fullAudit(S,t=>say(t));
     say('Saving the filled rubric…');
     S.audit=j;S.latest=null;S.fw=FW;S.old=false;S.ver=verLabel();S.cmp=null;S.edges=[];S.log=[{t:'base',text:`Baseline audit with ${verLabel()}: rubric filled, no manual audit yet.`}];
     FILT='all';AV='base';await saveCall();renderAll();if(!o.quiet)show('audit');recordReport(S,S.audit,REPORTS.some(r=>r.callKey===S.id)?'Re-filled':'Filled');completed=true;return true
-  }catch(e){const m=e.code==='not_granted'?'Permission to ask Claude was declined.':e.name==='AbortError'||e.code==='aborted'?'Stopped.':(e.message||String(e));$('#auditErr').textContent=m;if(o.prog)o.prog('Failed: '+m);return false}
+  }catch(e){const m=e.code==='not_granted'?'Permission to ask GPT was declined.':e.name==='AbortError'||e.code==='aborted'?'Stopped.':(e.message||String(e));$('#auditErr').textContent=m;if(o.prog)o.prog('Failed: '+m);return false}
   finally{$('#runAudit').disabled=false;progEl.classList.remove('pulse');progEl.textContent=completed?`Completed in ${elapsed(performance.now()-auditStarted)}.`:'';if(completed)setTimeout(()=>{if(progEl&&!progEl.classList.contains('pulse'))progEl.textContent=''},8000)}
 }
 const stCls=s=>({'Pass':'Pass','Normal Fail':'NF','Critical Fail':'CF','NA':'NA','Needs CRM':'CRM'}[s]||'X');
@@ -230,7 +230,7 @@ function renderAudit(){
   const facts=RB.facts.map(f=>({...f,...(a.call_facts||[]).find(x=>x.n===f.n)}));
   $('#auditOut').innerHTML=`
   <div class="row" style="margin-bottom:4px"><button class="btn ghost" data-v="reports" type="button">See this call's reports</button><span class="note">Every filled rubric is saved under Reports and added to the Google Sheet.</span></div>
-  ${B?.unfilled?.length?`<div class="card" style="border-color:var(--s-cf)"><b>${B.unfilled.length} part${B.unfilled.length>1?'s':''} of the form could not be scored:</b> <span class="note">Claude did not fill ${esc(B.unfilled.flatMap(i=>i.rows.filter(id=>!rowsOf(a).find(r=>r.id===id)?.outcome)).join(', '))}. Fill the rubric again before using this score.</span></div>`:''}
+  ${B?.unfilled?.length?`<div class="card" style="border-color:var(--s-cf)"><b>${B.unfilled.length} part${B.unfilled.length>1?'s':''} of the form could not be scored:</b> <span class="note">GPT did not fill ${esc(B.unfilled.flatMap(i=>i.rows.filter(id=>!rowsOf(a).find(r=>r.id===id)?.outcome)).join(', '))}. Fill the rubric again before using this score.</span></div>`:''}
   ${S.latest?`<div class="chips" id="av">${[['base','Baseline audit'],['latest','After calibration']].map(([k,l])=>`<button data-av="${k}" aria-pressed="${AV===k}">${l}</button>`).join('')}</div>`:''}
   <div class="kpis">
     ${kpi('Consultation route',segOf(a)||'Not set',[a.segment?.source&&'Source: '+a.segment.source,a.language].filter(Boolean).join(' · '),'txt')}
@@ -441,7 +441,7 @@ const SHEET_ERR={server_not_connected:'Google Sheets is not connected for you: a
 async function appendTabs(spec,tabs){/* writes each tab once; a tab already written is never written again */const parts=spec.parts||(spec.parts={});
   for(const[tab,vals]of tabs){if(parts[tab]||!vals.length)continue;await mcpNS.callTool('Google Sheets','append_values',{spreadsheetId:SHEET_ID,range:"'"+tab+"'!A1",values:vals.map(r=>r.map(safeCell))});parts[tab]=true}}
 async function sendToSheet(R,manual){if(R.sheet?.status==='synced')return;R.sheet=R.sheet||{parts:{}};
-  if(!mcpNS){R.sheet={...R.sheet,status:'pending',error:'Google Drive and Sheets are not available in this view: open the dashboard on claude.ai'};renderReports();return}
+  if(!mcpNS){R.sheet={...R.sheet,status:'pending',error:'Google Drive and Sheets are not connected in this version'};renderReports();return}
   R.sheet.status='sending';R.sheet.error='';renderReports();
   try{if(!R.pdf?.url){R.sheet.step='Saving the report to Drive…';renderReports();
       try{R.pdf=await uploadPdf(R)}catch(e){const msg=e?.code==='too_large'?e.message:SHEET_ERR[e?.code]?.replace('Google Sheets','Google Drive')||e?.message||String(e);R.pdf={error:msg,code:e?.code||''};
@@ -478,7 +478,7 @@ function autoRow(R){const a=normAudit(JSON.parse(JSON.stringify(R.audit)));const
   const dur=String(v.VISIT_DURATION||'').trim();const row=[`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`,m?m[1]:id,/^\d+$/.test(dur)?dur+'m':(/unknown/i.test(dur)?'':dur),'Auto QA',(segOf(a)||'').replace(/\D/g,'')];
   for(const p of AUTO_PARAMS){row.push(gtAuto(p,{audit:a})||'','')}row.push('','');return row}
 let ASV=null;
-async function loadAutoSheet(){if(!mcpNS){ASV={err:'Google Sheets is not available in this view: open the dashboard on claude.ai.'};renderReports();return}
+async function loadAutoSheet(){if(!mcpNS){ASV={err:'Google Sheets is not connected in this version.'};renderReports();return}
   ASV={loading:true};renderReports();
   try{const v=await mcpNS.callTool('Google Sheets','get_values',{spreadsheetId:AUTO_SHEET,range:"'"+AUTO_TAB+"'!A1:CM3000"});const q=v?.payload||{};const vals=(q.values||q.content?.values||[]).map(r=>Array.from(r||[],c=>c==null?'':String(c)));ASV={rows:vals,at:Date.now()}}
   catch(e){ASV={err:SHEET_ERR[e?.code]?.replace('write to','read')||e?.message||String(e)}}renderReports()}
@@ -487,7 +487,7 @@ function autoSheetCard(){const head=`<div class="cardh"><h2>Presales Auto QA aud
   const R=ASV.rows,W=Math.max(...R.slice(0,2).map(r=>r.length)),pad=r=>Array.from({length:W},(_,i)=>r[i]||'');const sub=pad(R[1]||[]);
   return `<div class="card">${head}<div class="scroll" style="max-height:60vh;margin-top:10px"><table class="stack gt"><thead>${R.slice(0,2).map(r=>`<tr>${pad(r).map(c=>`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</thead><tbody>${R.slice(2).map(r=>`<tr>${pad(r).map((c,j)=>/status/i.test(sub[j])&&c?`<td><span class="st ${gtCls(c)}">${esc(c)}</span></td>`:`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}
 async function addAutoRow(R,manual){if(R.autoSheet?.status==='added')return;if(!R.audit&&db){try{const d=await db.doc('reports/'+R.rid).get();if(d.exists)Object.assign(R,JSON.parse(JSON.stringify(d.data())))}catch(_){}}
-  if(!R.audit)return;if(!mcpNS){R.autoSheet={status:'failed',error:'Google Sheets is not available in this view: open the dashboard on claude.ai'};renderReports();return}
+  if(!R.audit)return;if(!mcpNS){R.autoSheet={status:'failed',error:'Google Sheets is not connected in this version'};renderReports();return}
   R.autoSheet={status:'sending'};renderReports();
   try{await mcpNS.callTool('Google Sheets','append_values',{spreadsheetId:AUTO_SHEET,range:"'"+AUTO_TAB+"'!A3",values:[autoRow(R).map(safeCell)]});R.autoSheet={status:'added',at:Date.now()}}
   catch(e){R.autoSheet={status:'failed',error:SHEET_ERR[e?.code]||e?.message||String(e)}}
@@ -626,7 +626,7 @@ async function manualFromTabs(name,tabs){const info=$('#mInfo');let entries;try{
   if(db)try{await db.doc('meta/manualsrc').set({name,at:Date.now(),n})}catch(_){}MSRC={name,at:Date.now(),n};
   renderAll();if(open&&S.audit)await runCompare();return n}
 async function manualFromSheet(){const info=$('#mInfo');const raw=String($('#mSheet').value||AUTO_SHEET_LINK).trim();const id=(raw.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1]||raw;
-  if(!mcpNS){info.textContent='Google Sheets is not available in this view: open the dashboard on claude.ai, or load the sheet as .xlsx.';return}
+  if(!mcpNS){info.textContent='Google Sheets is not connected in this version, or load the sheet as .xlsx.';return}
   info.classList.add('pulse');info.textContent='Reading the manual QA sheet…';
   try{const r=await mcpNS.callTool('Google Sheets','get_spreadsheet',{spreadsheetId:id,fields:['properties.title','sheets.properties.title']});const c=r?.payload?.content||r?.payload||{};const title=c.properties?.title||'Manual QA sheet';
     const tabs=[];for(const t of (c.sheets||[]).map(x=>x.properties?.title).filter(Boolean)){const v=await mcpNS.callTool('Google Sheets','get_values',{spreadsheetId:id,range:`'${t}'!A1:DZ3000`});const q=v?.payload||{};tabs.push([t,q.values||q.content?.values||[]])}
@@ -636,7 +636,7 @@ async function takeManual(file){const info=$('#mInfo');info.textContent='Reading
       if(tabs.some(([,t])=>t.slice(0,12).some(r=>r.some(c=>CASEH.test(String(c).trim()))))&&!tabs.some(([,t])=>t.slice(0,12).some(r=>r.some(c=>/^(#|check ?(#|id|no\.?)?)$/i.test(String(c).trim()))))){if(await manualFromTabs(file.name.replace(/\.(xlsx|xls)$/i,''),tabs))return}
       const{rows,facts}=await readManualXlsx(file);S.manualRows=rows;S.manualFacts=facts.length?facts:null;S.manualSrc=file.name;$('#manual').value='';S.manual='';
       info.textContent=`Read ${file.name}: ${rows.length} scored checks${facts.length?`, ${facts.length} call facts`:''}. Press “Compare”.`}
-    else{$('#manual').value=(await file.text()).trim();S.manualRows=null;S.manualFacts=null;S.manualSrc='';readForm();info.textContent=`Loaded ${file.name} as text. Claude maps it to the rubric rows when you compare.`}
+    else{$('#manual').value=(await file.text()).trim();S.manualRows=null;S.manualFacts=null;S.manualSrc='';readForm();info.textContent=`Loaded ${file.name} as text. GPT maps it to the rubric rows when you compare.`}
     renderCompare()}catch(e){info.textContent='Could not read '+file.name+': '+(e.message||e)}}
 const factKey=s=>{const l=String(s||'').trim().toLowerCase();if(/^y(es)?\b/.test(l))return'yes';if(/^no\b/.test(l))return'no';if(/^n\/?a\b|not applicable/.test(l))return'na';return l.replace(/[^a-z0-9]+/g,' ').trim()};
 function factCmp(a,mf){if(!mf)return null;return mf.map(m=>{const f=RB.facts.find(x=>x.n===m.n);const au=(a?.call_facts||[]).find(x=>x.n===m.n)?.answer||'';return{n:m.n,fact:f?.fact||'',auto:au,manual:m.answer,match:factKey(au)===factKey(m.answer)||factKey(au).startsWith(factKey(m.answer))}})}
@@ -690,7 +690,7 @@ async function importBulkManual(file){BULKFILE=file;const info=$('#bulkInfo');in
 /* read the manual QA sheet straight from Google Sheets (no download), attach each call's manual audit by Case ID, then compare */
 async function bulkFromLink(){const info=$('#bulkInfo');const raw=String($('#bulkLink').value||'').trim();const id=(raw.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1]||raw;
   if(!id){info.textContent='Paste the link of the manual QA Google Sheet first.';return}
-  if(!mcpNS){info.textContent='Google Sheets is not available in this view: open the dashboard on claude.ai, or upload the sheet instead.';return}
+  if(!mcpNS){info.textContent='Google Sheets is not connected in this version, or upload the sheet instead.';return}
   info.classList.add('pulse');info.textContent='Reading the sheet…';
   try{const r=await mcpNS.callTool('Google Sheets','get_spreadsheet',{spreadsheetId:id,fields:['properties.title','sheets.properties.title']});const c=r?.payload?.content||r?.payload||{};const title=c.properties?.title||'Manual QA sheet';
     const tabs=[];for(const t of (c.sheets||[]).map(x=>x.properties?.title).filter(Boolean)){info.textContent=`Reading tab ${t}…`;const v=await mcpNS.callTool('Google Sheets','get_values',{spreadsheetId:id,range:`'${t}'!A1:DZ3000`});const q=v?.payload||{};tabs.push([t,q.values||q.content?.values||[]])}
@@ -776,7 +776,7 @@ async function prodRun(entries,source){const info=$('#prodInfo');const res=[];co
   info.textContent=`${source}: ${entries.length} audited calls read · ${res.length} of them are calls in the dashboard and were compared${notFound.length?` · ${notFound.length} dashboard calls are not in this sheet`:''}.`;renderProd();
   if(mcpNS&&res.length){const when=new Date().toLocaleString();try{await appendTabs({parts:{}},[['Prod Sheet check',res.map(r=>[when,r.caseId,r.call,r.route,r.auditor,r.manScore,`${r.autoScore} / ${r.autoTotal}`,r.manCrit?'Yes':'No',r.autoCrit?'Yes':'No',r.n,r.agree==null?'':r.agree/100,r.recall==null?'':r.recall/100,r.spec==null?'':r.spec/100,r.parts.filter(p=>!p.match).map(p=>`${p.pno} ${p.name}: ${p.auto} / ${p.manual}`).join('; ')])]]);info.textContent+=' Saved to the “Prod Sheet check” tab.'}catch(e){info.textContent+=' Not saved to the Google Sheet: '+(SHEET_ERR[e?.code]||e?.message||e)}}}
 async function prodFromLink(){const info=$('#prodInfo');const id=(String($('#prodLink').value||PROD_DEFAULT).match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1]||String($('#prodLink').value).trim();
-  if(!mcpNS){info.textContent='Google Sheets is not available in this view: open the dashboard on claude.ai, or upload the sheet instead.';return}
+  if(!mcpNS){info.textContent='Google Sheets is not connected in this version, or upload the sheet instead.';return}
   info.classList.add('pulse');info.textContent='Reading the sheet’s tabs…';
   try{const r=await mcpNS.callTool('Google Sheets','get_spreadsheet',{spreadsheetId:id,fields:['properties.title','sheets.properties.title']});const p=r?.payload||{};const c=p.content||p;const title=c.properties?.title||'Prod Sheet';
     const tabs=(c.sheets||[]).map(x=>x.properties?.title).filter(Boolean);let entries=[];
@@ -840,7 +840,7 @@ function autoFromTabs(title,tabs){for(const[tn,t0]of tabs){const t=t0.map(r=>Arr
 let GTAUTO=null;
 async function gtFromLink(){const info=$('#gtInfo');const raw=String($('#gtLink').value||'').trim();const id=(raw.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1]||raw;
   if(!id){info.textContent='Paste the manual auditor’s Google Sheet link first.';return}
-  if(!mcpNS){info.textContent='Google Sheets is not available in this view: open the dashboard on claude.ai, or upload the sheet as .xlsx instead.';return}
+  if(!mcpNS){info.textContent='Google Sheets is not connected in this version, or upload the sheet as .xlsx instead.';return}
   info.classList.add('pulse');info.textContent='Reading the sheets…';
   try{GTAUTO=null;const araw=String($('#gtAutoLink').value||'').trim();
     if(araw){const A=await readSheetTabs(araw,'the auto QA audits sheet');GTAUTO=autoFromTabs(A.title,A.tabs);if(!GTAUTO||!GTAUTO.rows.size){info.textContent=`${A.title}: no rows with a Case ID and Auto QA Status were found.`;return}}
@@ -1327,8 +1327,8 @@ renderForm();fillForm();renderAll();show('overview');$('#dbNote').textContent='C
 const filesReady=Promise.all([fetch('prompt.txt').then(r=>{if(!r.ok)throw 0;return r.text()}),fetch('rubric.json').then(r=>{if(!r.ok)throw 0;return r.json()})]).then(([p,rb])=>{
   PROMPT_DEFAULT=p;let saved=null;try{saved=localStorage.getItem('aqa-prompt-'+FW)}catch(_){}PROMPT=saved||p;$('#promptTa').value=PROMPT;RB=rb;FIELDS=fieldsFromRB(rb);renderForm();fillForm();
   if(!EDGES){EDGES=EDGES_SAVED=rb.edgeText||'';$('#edgeTa').value=EDGES}edgeState();varChips();renderAll()}).catch(()=>{$('#auditErr').textContent='Could not load the QA prompt or rubric file. Reload the page.';LOADING=false;renderAll()});
-if(typeof claude==='undefined'){$('#auditErr').textContent='Open this page on claude.ai to run audits.';$('#dbNote').textContent='Saving is off outside claude.ai.';filesReady.then(()=>{LOADING=false;renderAll()})}else{
-claude.use('sample').then(s=>{sample=s;if(!s){$('#auditErr').textContent='Asking Claude is not available in this view: open the page on claude.ai while signed in.'}});
+if(typeof claude==='undefined'){$('#auditErr').textContent='Start the dashboard with server.py to run audits.';$('#dbNote').textContent='Saving is off: start the dashboard with server.py.';filesReady.then(()=>{LOADING=false;renderAll()})}else{
+claude.use('sample').then(s=>{sample=s;if(!s){$('#auditErr').textContent='GPT is not available: start the dashboard with server.py and set OPENROUTER_API_KEY.'}});
 claude.use('downloads').then(d=>{downloads=d});
 claude.use('mcp').then(m=>{mcpNS=m;renderReports()}).catch(()=>{});
 claude.use('db').then(async d=>{db=d;if(!d){$('#dbNote').textContent='Saving is off in this view: calls and rules last until you close the tab.';await filesReady;LOADING=false;renderAll();return}
@@ -1337,5 +1337,5 @@ claude.use('db').then(async d=>{db=d;if(!d){$('#dbNote').textContent='Saving is 
     for(const x of rs.docs){ALLCAL.add(x.id);const r={...x.data()};if(r.fw===FW)RULES[x.id]=r}if(m.exists&&m.data().fw===FW&&m.data().version)VERSION=m.data().version;
     if(ed.exists&&typeof ed.data().text==='string'){EDGES=EDGES_SAVED=ed.data().text;$('#edgeTa').value=EDGES;edgeState()}}
   catch(e){$('#dbNote').textContent='Could not load saved rules: '+e.message}
-  await filesReady;await loadIndex();loadReports();try{const g=await db.doc('meta/gtout').get();if(g.exists){GTOUT=JSON.parse(JSON.stringify(g.data()));const d=$('#gtSrc');if(d)d.open=false;renderGt()}}catch(_){}try{const ms=await db.doc('meta/manualsrc').get();if(ms.exists){MSRC=JSON.parse(JSON.stringify(ms.data()));renderMsrc()}}catch(_){}try{const pc=await db.doc('meta/prodcheck').get();if(pc.exists){PROD=JSON.parse(JSON.stringify(pc.data()));renderProd()}}catch(_){}clearInterval(bootClock);$('#dbNote').textContent=`Ready in ${elapsed(performance.now()-bootStarted)} · calls and rules are saved for your team · ${IDX.length} call${IDX.length===1?'':'s'} · ${Object.keys(RULES).length} CAL rules`});
+  await filesReady;await loadIndex();loadReports();try{const g=await db.doc('meta/gtout').get();if(g.exists){GTOUT=JSON.parse(JSON.stringify(g.data()));const d=$('#gtSrc');if(d)d.open=false;renderGt()}}catch(_){}try{const ms=await db.doc('meta/manualsrc').get();if(ms.exists){MSRC=JSON.parse(JSON.stringify(ms.data()));renderMsrc()}}catch(_){}try{const pc=await db.doc('meta/prodcheck').get();if(pc.exists){PROD=JSON.parse(JSON.stringify(pc.data()));renderProd()}}catch(_){}clearInterval(bootClock);$('#dbNote').textContent=`Ready in ${elapsed(performance.now()-bootStarted)} · calls and rules are saved on this computer · ${IDX.length} call${IDX.length===1?'':'s'} · ${Object.keys(RULES).length} CAL rules`});
 }}
