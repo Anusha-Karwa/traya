@@ -36,6 +36,30 @@ def db_path(parts):
     return DATA.joinpath(*parts)
 
 
+def seed_calibration_rules():
+    """Copies the repository's calibration rules into a new data/ folder.
+
+    The claude.ai version kept its CAL rules in its own database; calibration/calibration_rules.json
+    is the export of those rules. Without them the prompt goes out with no calibration rules and
+    the audits differ from the claude.ai results. Rules already in data/cal are never overwritten.
+    """
+    source = ROOT / "calibration" / "calibration_rules.json"
+    target = DATA / "cal"
+    if not source.exists():
+        return 0
+    added = 0
+    for rule in json.loads(source.read_text(encoding="utf-8")):
+        rid = rule.get("id", "")
+        if not SEGMENT.match(rid):
+            continue
+        file = target / f"{rid}.json"
+        if not file.exists():
+            target.mkdir(parents=True, exist_ok=True)
+            file.write_text(json.dumps(rule, ensure_ascii=False), encoding="utf-8")
+            added += 1
+    return added
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(APP), **kwargs)
@@ -162,6 +186,9 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8000"))
     if not os.environ.get("OPENROUTER_API_KEY"):
         print("Warning: OPENROUTER_API_KEY is not set, so audits will fail.")
+    added = seed_calibration_rules()
+    if added:
+        print(f"Added {added} calibration rules from calibration/calibration_rules.json")
     print(f"Model: {MODEL} via OpenRouter · saving to {DATA}")
     print(f"Dashboard: http://127.0.0.1:{port}/")
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
