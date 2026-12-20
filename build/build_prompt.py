@@ -1,7 +1,7 @@
 """Builds app/rubric.json and app/prompt.txt from the FINAL In-Store Auto-QA Framework (14 Dec) and the revised BAU forms.
 
 usage (from the repository root):
-  python3 -I build/build_prompt.py <FINAL framework .xlsx> app build/base_prompt_v4.txt <revised BAU forms .xlsx>
+  python3 -I build/build_prompt.py <FINAL framework .xlsx> app build/base_prompt_v4.txt <revised BAU forms .xlsx | build/bau_forms.json>
 
 The two spreadsheets are Traya's internal documents and are not kept in this repository.
 build/base_prompt_v4.txt supplies the language-handling and product-reference blocks reused in the prompt.
@@ -264,26 +264,35 @@ QA_DECISIONS = []
 # ---------------- BAU forms (the score) ----------------
 # Each weighted line of a form, with the unweighted lines under it, is one scoring item.
 # A framework check maps to the item that scores it; the item is lost if any of its scored checks fails.
-FORMS_XLSX = sys.argv[4]
-fwb = openpyxl.load_workbook(FORMS_XLSX, data_only=True)
-def read_form(sheet, prefix):
-    ws = fwb[sheet]; items = []; cat = par = ''
-    for r in ws.iter_rows(min_row=2, values_only=True):
-        r = list(r[:6]) + [None] * 6
-        if not any(r[:6]): continue
-        if r[0]: cat = one(r[0])
-        if r[1]: par = one(r[1])
-        sub = one(r[2]); crit = one(r[3]).upper().startswith('Y'); w = r[4]; note = one(r[5])
-        weighted = isinstance(w, (int, float))
-        if weighted or not items or items[-1]['par'] != par or (r[1] and not weighted):
-            items.append(dict(id=f"{prefix}{len(items)+1:02d}", cat=cat.title().replace('Cx', 'CX'), par=par, subs=[sub] if sub else [], crit=crit,
-                              w=float(w) if weighted else 0.0, notes=[note] if note else [], rows=[]))
-        else:
-            if sub: items[-1]['subs'].append(sub)
-            if note: items[-1]['notes'].append(note)
-    return items
-PRE = read_form('Presales new cx Consultation', 'P')
-REP = read_form([n for n in fwb.sheetnames if n.strip() == 'Repeat Cx  visit in store'.strip() or n.strip().lower().startswith('repeat cx')][0], 'R')
+FORMS_SRC = sys.argv[4]
+if FORMS_SRC.lower().endswith('.json'):
+    # build/bau_forms.json: the BAU forms as already read from the revised BAU forms spreadsheet
+    saved = json.load(open(FORMS_SRC, encoding='utf-8'))
+    def from_json(name, prefix):
+        return [dict(id=f"{prefix}{n+1:02d}", **{k: (list(v) if isinstance(v, list) else v) for k, v in it.items()}, rows=[])
+                for n, it in enumerate(saved[name])]
+    PRE = from_json('Presales new cx Consultation', 'P')
+    REP = from_json([n for n in saved if n.strip().lower().startswith('repeat cx')][0], 'R')
+else:
+    fwb = openpyxl.load_workbook(FORMS_SRC, data_only=True)
+    def read_form(sheet, prefix):
+        ws = fwb[sheet]; items = []; cat = par = ''
+        for r in ws.iter_rows(min_row=2, values_only=True):
+            r = list(r[:6]) + [None] * 6
+            if not any(r[:6]): continue
+            if r[0]: cat = one(r[0])
+            if r[1]: par = one(r[1])
+            sub = one(r[2]); crit = one(r[3]).upper().startswith('Y'); w = r[4]; note = one(r[5])
+            weighted = isinstance(w, (int, float))
+            if weighted or not items or items[-1]['par'] != par or (r[1] and not weighted):
+                items.append(dict(id=f"{prefix}{len(items)+1:02d}", cat=cat.title().replace('Cx', 'CX'), par=par, subs=[sub] if sub else [], crit=crit,
+                                  w=float(w) if weighted else 0.0, notes=[note] if note else [], rows=[]))
+            else:
+                if sub: items[-1]['subs'].append(sub)
+                if note: items[-1]['notes'].append(note)
+        return items
+    PRE = read_form('Presales new cx Consultation', 'P')
+    REP = read_form([n for n in fwb.sheetnames if n.strip() == 'Repeat Cx  visit in store'.strip() or n.strip().lower().startswith('repeat cx')][0], 'R')
 assert abs(sum(i['w'] for i in PRE) - 100) < 1e-6 and abs(sum(i['w'] for i in REP) - 100) < 1e-6
 def find(items, par, sub=''):
     hit = [i for i in items if i['par'].lower().startswith(par.lower()) and (not sub or any(s.lower().startswith(sub.lower()) for s in i['subs']))]

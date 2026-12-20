@@ -11,7 +11,10 @@ The API key stays on this server and is never sent to the browser.
 import json
 import os
 import re
+import subprocess
+import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -30,6 +33,15 @@ REASONING = os.environ.get("OPENROUTER_REASONING", "medium").strip().lower()
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 SEGMENT = re.compile(r"^[A-Za-z0-9_.\-]{1,200}$")
 LOCK = threading.Lock()
+
+# The framework comes from a Google Sheet shared as "Anyone with the link can view".
+# Its link is kept out of the repository: put it in framework_sheet.txt (gitignored)
+# or in the TRAYA_FRAMEWORK_SHEET environment variable.
+SHEET_FILE = ROOT / "framework_sheet.txt"
+BUILT = DATA / "framework"  # prompt.txt and rubric.json built from the sheet
+REFRESH_EVERY = 30  # seconds: reloading the page fetches the sheet again after this
+FRAMEWORK = {"source": "repository copy", "at": None, "error": None, "checked": 0.0}
+FW_LOCK = threading.Lock()
 
 
 def db_path(parts):
@@ -63,6 +75,63 @@ def seed_calibration_rules():
     return added
 
 
+def sheet_id():
+    link = os.environ.get("TRAYA_FRAMEWORK_SHEET", "").strip()
+    if not link and SHEET_FILE.exists():
+        link = SHEET_FILE.read_text(encoding="utf-8-sig").strip()
+    m = re.search(r"/spreadsheets/d/([A-Za-z0-9_-]{20,})", link) or re.fullmatch(r"([A-Za-z0-9_-]{20,})", link)
+    return m.group(1) if m else None
+
+
+def refresh_framework(force=False):
+    """Downloads the framework sheet and rebuilds prompt.txt and rubric.json from it.
+
+    On any failure the last good build (or the repository copy in app/) stays in use.
+    """
+    with FW_LOCK:
+        if not force and time.time() - FRAMEWORK["checked"] < REFRESH_EVERY:
+            return
+        FRAMEWORK["checked"] = time.time()
+        sid = sheet_id()
+        if not sid:
+            FRAMEWORK.update(error="no Google Sheet link set (framework_sheet.txt)")
+            return
+        try:
+            url = f"https://docs.google.com/spreadsheets/d/{sid}/export?format=xlsx"
+            with urllib.request.urlopen(url, timeout=60) as response:
+                data = response.read()
+            if not data.startswith(b"PK"):
+                raise RuntimeError("the sheet is not shared as 'Anyone with the link can view'")
+            work = DATA / "framework_build"
+            work.mkdir(parents=True, exist_ok=True)
+            (work / "framework.xlsx").write_bytes(data)
+            result = subprocess.run(
+                [sys.executable, "-I", str(ROOT / "build" / "build_prompt.py"), str(work / "framework.xlsx"), str(work),
+                 str(ROOT / "build" / "base_prompt_v4.txt"), str(ROOT / "build" / "bau_forms.json")],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+            if result.returncode != 0:
+                last = (result.stderr.strip().splitlines() or ["unknown error"])[-1]
+                if "openpyxl" in result.stderr:
+                    last = "openpyxl is not installed: run  python -m pip install openpyxl"
+                raise RuntimeError(f"could not build from the sheet: {last}")
+            BUILT.mkdir(parents=True, exist_ok=True)
+            for name in ("prompt.txt", "rubric.json"):
+                (work / name).replace(BUILT / name)
+            FRAMEWORK.update(source="Google Sheet", at=time.strftime("%d %b %H:%M"), error=None)
+        except Exception as exc:
+            FRAMEWORK.update(error=str(exc))
+        if FRAMEWORK["error"]:
+            if (BUILT / "prompt.txt").exists():
+                FRAMEWORK["source"] = "last copy from the Google Sheet"
+            print(f"Framework: {FRAMEWORK['error']} — using the {FRAMEWORK['source']}")
+
+
+def framework_label():
+    if FRAMEWORK["source"] == "Google Sheet":
+        return f"framework: Google Sheet, fetched {FRAMEWORK['at']}"
+    return f"framework: {FRAMEWORK['source']} (sheet not read: {FRAMEWORK['error']})"
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(APP), **kwargs)
@@ -75,10 +144,14 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?", 1)[0]
         if path in ("/", "/index.html"):
+            refresh_framework()
             html = (APP / "index.html").read_text(encoding="utf-8")
             html = html.replace("<head>", '<head><script src="/claude-shim.js"></script>', 1)
-            html = html.replace("calls and rules are saved on this computer", f"saved on this computer · {MODEL} · reasoning {REASONING or 'none'}")
+            html = html.replace("calls and rules are saved on this computer", f"saved on this computer · {MODEL} · reasoning {REASONING or 'none'} · {framework_label()}")
             return self.send(200, html.encode(), "text/html; charset=utf-8")
+        if path in ("/prompt.txt", "/rubric.json") and (BUILT / path[1:]).exists():
+            kind = "text/plain; charset=utf-8" if path.endswith(".txt") else "application/json"
+            return self.send(200, (BUILT / path[1:]).read_bytes(), kind)
         if path == "/claude-shim.js":
             return self.send(200, SHIM.read_bytes(), "text/javascript; charset=utf-8")
         if path.startswith("/api/db/"):
@@ -185,7 +258,10 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # the page stopped waiting
 
 
 if __name__ == "__main__":
@@ -195,6 +271,9 @@ if __name__ == "__main__":
     added = seed_calibration_rules()
     if added:
         print(f"Added {added} calibration rules from calibration/calibration_rules.json")
+    refresh_framework(force=True)
+    if FRAMEWORK["source"] == "Google Sheet":
+        print(f"Framework: read from the Google Sheet at {FRAMEWORK['at']}")
     print(f"Model: {MODEL} via OpenRouter · reasoning {REASONING or 'none'} · saving to {DATA}")
     print(f"Dashboard: http://127.0.0.1:{port}/")
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

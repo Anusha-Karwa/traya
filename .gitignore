@@ -13,3 +13,6 @@ __pycache__/
 *.pyc
 .DS_Store
 node_modules/
+
+# the framework Google Sheet link stays on your computer
+framework_sheet.txt

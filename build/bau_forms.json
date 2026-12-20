@@ -1,0 +1,660 @@
+{
+ "Presales new cx Consultation": [
+  {
+   "cat": "Process Parameter",
+   "par": "Call Opening & Consultation Introduction",
+   "subs": [
+    "Introduction: Did the coach greet the customer properly, introduce themselves and Traya, and confirm the customer's name?"
+   ],
+   "crit": false,
+   "w": 2.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Call Opening & Consultation Introduction",
+   "subs": [
+    "Consultation Disclaimer: Did the coach explain the consultation process, including questions about the customer's concerns, doctor review and kit dispatch after doctor approval?"
+   ],
+   "crit": false,
+   "w": 2.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Call Opening & Consultation Introduction",
+   "subs": [
+    "Past Hair Treatment: Did the coach ask about previous hair treatments such as PRP, transplant or Minoxidil use, medical history ?",
+    "Who Can't Use / Product Eligibility: Did the coach check relevant product eligibility and safety before recommending the treatment?"
+   ],
+   "crit": true,
+   "w": 6.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Customer Probing & Background Understanding",
+   "subs": [
+    "Lifestyle: Did the coach ask about relevant lifestyle, medical history and hair-related concerns?",
+    "General Probing: Did the coach ask sufficient relevant questions to understand the customer's concern?"
+   ],
+   "crit": false,
+   "w": 5.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Traya Approach & Trust Building",
+   "subs": [
+    "Holistic Approach: Did the coach explain Traya's 3-science approach?",
+    "Trust Building: Did the coach appropriately build trust using Traya's credibility and approach?"
+   ],
+   "crit": false,
+   "w": 3.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Scalp & Hair Assessment",
+   "subs": [
+    "Beacon Scalp Analysis: Did the coach explain the purpose of the Beacon device and scalp analysis?",
+    "Stage Identification: Did the coach inform the customer about their hair loss stage based on the assessment?",
+    "Online vs In-Store Test Difference: If applicable, did the coach follow the correct process when results were different?"
+   ],
+   "crit": true,
+   "w": 5.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Doctor Consultation & Hair Test",
+   "subs": [
+    "Doctor Consultation Fee: Did the coach correctly inform the customer about applicable consultation charges?Also did the coach mention \" Dr availability is virtual\"",
+    "Hair Test: Did the coach explain the purpose of the hair test?"
+   ],
+   "crit": false,
+   "w": 3.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Kit Explanation and Correct Treatment & Product Guidance",
+   "subs": [
+    "Kit Contents: Did the coach explain the products included in the kit and their purpose?",
+    "Dosage & Usage: Did the coach provide correct dosage and usage instructions?",
+    "Product Safety: Did the coach provide the relevant safety information and precautions?",
+    "Shedding: Where applicable, did the coach explain shedding correctly?"
+   ],
+   "crit": true,
+   "w": 8.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Kit Explanation and Correct Treatment & Product Guidance",
+   "subs": [
+    "2x2 Regime: Did the coach explain the treatment regime correctly?"
+   ],
+   "crit": false,
+   "w": 2.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Correct Expectation Setting",
+   "subs": [
+    "Treatment Timeline: Did the coach explain that results are gradual and discuss the expected treatment timeline?",
+    "Hairline Expectation: For applicable stages, did the coach explain the correct hairline expectation?"
+   ],
+   "crit": true,
+   "w": 4.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Correct Expectation Setting",
+   "subs": [
+    "Consistency: Did the coach explain the importance of following the treatment consistently?"
+   ],
+   "crit": false,
+   "w": 4.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Bulk Kit & EMI Benefits",
+   "subs": [
+    "Bulk Kit Benefits: Did the coach explain the importance of regularity and avoiding treatment gaps?",
+    "Benefits & EMI: Did the coach correctly explain applicable bulk-kit benefits and EMI options?"
+   ],
+   "crit": false,
+   "w": 3.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Commercial & Offer Handling",
+   "subs": [
+    "Honoring Online Discounts In-Store: Did the coach follow the correct process for applicable online offers or discounts?"
+   ],
+   "crit": false,
+   "w": 2.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Traya App Guidance",
+   "subs": [
+    "Did the coach explain the relevant app features, including treatment tracking, consultations, kit usage, diet plans, progress, rewards and community?"
+   ],
+   "crit": false,
+   "w": 2.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Follow-ups & Support",
+   "subs": [
+    "Did the coach explain follow-up calls, doctor follow-ups, progress tracking and other available support?"
+   ],
+   "crit": false,
+   "w": 3.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Follow-up Scalp Test",
+   "subs": [
+    "Did the coach explain the importance of the free scalp test and book/schedule it for approximately 25–30 days later?"
+   ],
+   "crit": false,
+   "w": 2.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Review ,Post Purchase and Customer testimonial",
+   "subs": [
+    "Did the coach share relevant and genuine customer success stories, where applicable?, As well as coach needs to ask for google review and provide store number for further contact with the cx along with information of kit being travel friednly for the cx"
+   ],
+   "crit": false,
+   "w": 3.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Objection Handling",
+   "subs": [
+    "Did the coach understand and handle the customer's doubts, questions and objections properly?"
+   ],
+   "crit": false,
+   "w": 5.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Referral Program",
+   "subs": [
+    "Check if coach has give referral Program"
+   ],
+   "crit": true,
+   "w": 3.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Information & Documentation Accuracy",
+   "subs": [
+    "Wrong Information: Did the coach document wrong information",
+    "Documentation Accuracy: Did the coach correctly update the required information in CRM/system?"
+   ],
+   "crit": true,
+   "w": 9.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Call Closing",
+   "subs": [
+    "Did the coach check if the customer understood everything, ask for further assistance, share the required store/contact details and close properly?"
+   ],
+   "crit": false,
+   "w": 4.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Active listening / Interuption / Over lapping",
+   "subs": [
+    "\"Coach actively listens to the customer's inputs/responses without needing to ask them to repeat, when there is no network issue. Example: customer mention that his dandruff has reduced and coach appreciated/celebrated the same \" Coach lets the customer complete their response without interrupting or overlapping,"
+   ],
+   "crit": false,
+   "w": 4.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Deflection",
+   "subs": [
+    "\"Continuity : Coach should provide timely resolution to the customer and should not prioritise script over customer concern, here even if coach acknowlegde the concern but move to other part of script without resolving it first it would be considered as critical for example : customer raised concern of hair fall in month 2 and coach explain hair shedding rather than focusing on other part of script. Deflection : Coach must response to customer based on the information/input provided by customer and it should be relevant on call for example: In month 2 customer that his hair fall is under control so coach did not inform the customer about hair shedding and celebrated the contorl in hair fall\""
+   ],
+   "crit": true,
+   "w": 0.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Acknowldgement",
+   "subs": [
+    "Coach takes acknowledgement wherever required (pauses and lets the customer respond) and acknowledges the customer whenever required in general. Customer Acknowledgement : coach explain hair sheding now before jumping to the next point waited for customer so he can acknowlegde if he understood or have any doubts, the acknowledgement from customer can be :\"Okay\", \"Thik hai\", \"Ji\", Coach Acknowledgment : When customer shares any input/concern coach should professonally listen to it and give relevant resoponse to ensure that the customer felt someone have heard his concern or challenges , Customer raised concern delay in delivery coach should acknowldge the same \" Hey, I am so sorry for the delay that you notice in your order delivery, allow me some time so I can check the problem and help you accordingly\""
+   ],
+   "crit": false,
+   "w": 0.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Assurance / Motivation / Empathy",
+   "subs": [
+    "\"Reassurance Alongside Resolution: Whenever a customer raises a concern, the coach should acknowledge the concern, provide an appropriate resolution, and reassure the customer to build confidence in the treatment journey. Example: If a customer reports hair fall during the second month of treatment, the coach should explain the possibility of initial hair shedding while reassuring the customer. For example: “I understand your concern. You have been following the regime for two months, and it can be frustrating to still experience hair fall. Don't worry. Some customers may experience temporary shedding during treatment.\"\" Empathy During Difficult Situations: When a customer expresses distress or shares a personal difficulty, the coach should acknowledge their situation with empathy before proceeding with the treatment-related discussion. Example: If a customer mentions a gap in the treatment regime due to the demise of a family member, the coach should first offer condolences, such as “I'm really sorry to hear about your loss. I understand that this must have been a difficult time for you.” The coach should then discuss the treatment gap sensitively and guide the customer on the next steps. Does the coach communicate how the customer will be supported and what happens next? Does the coach able to build trust in customer's mind for traya as a brand or on himself\" \"If the coach motivates the customer wherever required during the call, it will be marked as Pass. This will be evaluated based on the overall call and not a specific scenario. Need to check whether the coach appreciates the customer's efforts and progress, wherever required Need to check whether the coach encourages the customer to continue despite difficulties, wherever required Need to check whether the coach build realistic confidence in the treatment journey, wherever required Need to check whether the coach motivate the customer to take a specific next step? Example : Customer mentioned noticing increase in hair fall - Here, coach should appreciate customer's efforts of being regular with the treatment and should encourage him to continue being rgeular to see the desired results as mentioned to him in his treatment timeline and should also guide him on how and when he will start noticing the reduction in hair fall, here coach should also inform customers about other traya customers who also had experienced the same issue, and how even they had seen results bu just being consistent in the journey\""
+   ],
+   "crit": false,
+   "w": 4.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Professional Conduct",
+   "subs": [
+    "\"Coaches should avoid yawning or engaging in conversations with other hair coaches while interacting with a customer. Coaches must follow the hold procedure professionally by seeking the customer's permission, explaining the reason for the hold, if there is any increase in the hold time coach should inform the custiomer, and thanking the customer for their patience upon returning to the call. Coach should avoid laughing on call Avoid using diffrent slang \"\"Apne ko karna padega\"\", abusive words Rude : Coach should not sound rude on call Sarcasm: Coach should avoid being sarcastic on call Aggresive/Direct Tone: Coach should avoid speaking in aggresive or in direct tone\""
+   ],
+   "crit": true,
+   "w": 2.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Tone",
+   "subs": [
+    "Tone :- Coach maintains an appropriate pace, positive energy tone throughout the call. Coach communicates clearly and confidently with appropriate voice modulation, natural pauses and conversational delivery. The communication should not sound overly scripted or mechanical. Coach should be able to communicate effectively in the required language. Speech Clarity & Speed: Was the coach easy to understand and speaking at an appropriate pace? Overcomplication: Did the coach avoid making the explanation unnecessarily complicated?"
+   ],
+   "crit": true,
+   "w": 3.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "POIs/ Customer Engagement",
+   "subs": [
+    "Customer Engagement :- Coach actively engages the customer by asking relevant questions and encouraging them to participate throughout the conversation. Open-Ended Questions (POIs) :- Coach frames POIs as open-ended questions that encourage customers to share their experiences instead of giving only Yes/No answers. Timely POI Placement :- Coach asks questions at the right point in the conversation, keeping them relevant to the topic and discussion flow. Probing & Follow-up Question :- Coach explores the customer's responses, concerns or challenges through relevant follow-up questions before moving to the next topic. Conversation Continuity :- Coach keeps the conversation flowing based on the customer's responses and ensures all relevant concerns are explored instead of mechanically completing the script or ending the conversation midway."
+   ],
+   "crit": false,
+   "w": 3.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Repetition",
+   "subs": [
+    "Repetition :- Coach avoids repeating the same information or words unnecessarily during the call."
+   ],
+   "crit": false,
+   "w": 2.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Overcomplication",
+   "subs": [
+    "Did the coach avoid making the explanation unnecessarily complicated?"
+   ],
+   "crit": true,
+   "w": 2.0,
+   "notes": []
+  }
+ ],
+ "Repeat Cx visit in store": [
+  {
+   "cat": "Process Parameter",
+   "par": "Call Opening & Customer Identification",
+   "subs": [
+    "Polite greeting, introduce self and Traya, confirm customer name and identify the customer as a repeat customer."
+   ],
+   "crit": false,
+   "w": 2.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Customer History & Current Treatment Status",
+   "subs": [
+    "Check previous order/treatment history, understand whether the customer is currently on treatment or has stopped, and understand the reason if treatment was stopped."
+   ],
+   "crit": true,
+   "w": 6.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Current Concern & Customer Need Understanding",
+   "subs": [
+    "Understand why the repeat customer has come back, current hair/scalp concern, treatment concern and what support or solution the customer is looking for.",
+    "Probe relevant details before giving a recommendation or solution."
+   ],
+   "crit": false,
+   "w": 4.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Trust Building & Consultation Explanation",
+   "subs": [
+    "Explain Traya's 3-science approach where required and explain how the treatment is based on the customer's root causes.",
+    "Explain the purpose of scalp analysis/Beacon and how it helps understand the scalp and track progress.",
+    "Explain the Doctor consultation and correct charges applicable for an existing customer, where relevant."
+   ],
+   "crit": false,
+   "w": 5.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Correct Treatment Plan & Kit Explanation ( ONLY IF CHANGES HAS TAKEN PLACE OR ELSE IF THE CX HAS REQUESTED FOR THE INFORMATION AND WAS MISSED)",
+   "subs": [
+    "Explain the current/recommended plan based on the customer's result, history and current requirement.",
+    "Explain why each relevant product is included and what goal it addresses.",
+    "If a new formulation/product is recommended, explain why it is being added based on the customer's current root causes.",
+    "Explain correct dosage and usage of applicable products.(ONLY IF CX REQUESTED PRODUCT USAGE ) , as well as when products are changed .",
+    "Ensure no wrong product, dosage or treatment information is shared."
+   ],
+   "crit": true,
+   "w": 10.0,
+   "notes": [
+    "Critical Only incase of product changed"
+   ]
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Product Guidance & Safety Information",
+   "subs": [
+    "Explain applicable Who Can't Use, dosage and important product guidance correctly.",
+    "If Minoxidil/Recap/Hair Active Serum is applicable, explain shedding upfront.",
+    "Explain long-term/lifelong use only as per the applicable product guidance in the script.",
+    "Explain the 2×2 regime where applicable."
+   ],
+   "crit": true,
+   "w": 6.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Expectation Setting & Treatment Continuation",
+   "subs": [
+    "Explain the correct treatment timeline and realistic progress expectations."
+   ],
+   "crit": false,
+   "w": 2.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Expectation Setting & Treatment Continuation",
+   "subs": [
+    "Do not give guaranteed or false result commitments.",
+    "Explain stage-wise expectations shown in the system/Tab.",
+    "If Stage 2 and above, explain Hairline Expectations where applicable."
+   ],
+   "crit": true,
+   "w": 6.0,
+   "notes": [
+    "We Can consider this a normal fail, as the expectation was clear. There is no need to give the coach a critical",
+    "Explain that hair regrowth is gradual and consistency is important."
+   ]
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Expectation Setting & Treatment Continuation",
+   "subs": [
+    "Explain that hair regrowth is gradual and consistency is important.and Explain the importance of regularity and avoiding treatment gaps."
+   ],
+   "crit": false,
+   "w": 2.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Bulk Kit & Treatment Gap Prevention",
+   "subs": [
+    "Reorder pitched",
+    "Explain relevant benefits of the bulk kit.",
+    "Explain EMI option correctly where applicable."
+   ],
+   "crit": true,
+   "w": 5.0,
+   "notes": [
+    "For an existing CX, it automatically show whether the CX is eligible for an order. After scalp test , the remaining kit should then be pitched in bulk accordingly. **Reorder should be marked as critical**, as it is important for maintaining consistency and ensuring that the CX stays connected with the clinic."
+   ]
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Bulk Kit & Treatment Gap Prevention",
+   "subs": [
+    "Explain how delayed ordering and delivery time may create a treatment gap."
+   ],
+   "crit": false,
+   "w": 1.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Customer Concern, Objection & Resolution Handling",
+   "subs": [
+    "Listen to and understand the customer's concern or objection before responding."
+   ],
+   "crit": false,
+   "w": 1.0,
+   "notes": [
+    "Markdown"
+   ]
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Customer Concern, Objection & Resolution Handling",
+   "subs": [
+    "Probe where required and give the correct response."
+   ],
+   "crit": false,
+   "w": 1.0,
+   "notes": [
+    "Markdown"
+   ]
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Customer Concern, Objection & Resolution Handling",
+   "subs": [
+    "Follow the correct SOP/process for the concern.",
+    "Escalate where required.",
+    "Do not give incorrect information or false commitments."
+   ],
+   "crit": true,
+   "w": 6.0,
+   "notes": [
+    "Book a Free dr consultation if cx complaint about any issue realted supplement or result"
+   ]
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Traya App & Customer Engagement",
+   "subs": [
+    "Explain the Traya App as the customer's support system.",
+    "Explain relevant features such as tracking consultations, kit usage, diet plan and progress.",
+    "Explain Log & Earn/rewards and Community where applicable."
+   ],
+   "crit": false,
+   "w": 3.0,
+   "notes": []
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "Follow-up, Scalp Test & Support Plan",
+   "subs": [
+    "Explain if :- No scalp test booked for next 25 to 30 days also the coach needs to compare previous scalp test to the new scalp test"
+   ],
+   "crit": true,
+   "w": 6.0,
+   "notes": [
+    "We need to add a point here: if the CX has already visited the clinic before and we haven’t compared the previous scalp test with latest one , it should be marked as critical.",
+    "Critical if no scalp test booked for next 25 to 30 days"
+   ]
+  },
+  {
+   "cat": "Process Parameter",
+   "par": "CRM Documentation",
+   "subs": [
+    "Ensure the correct consultation outcome, treatment status and required details are updated in CRM."
+   ],
+   "crit": true,
+   "w": 6.0,
+   "notes": [
+    "Dispostion is not required when cx visit store"
+   ]
+  },
+  {
+   "cat": "Customer Insighting Parameter",
+   "par": "Language Preference & Process Compliance",
+   "subs": [
+    "Follow the customer's preferred language and update/check language preference where required. Follow the current process correctly."
+   ],
+   "crit": false,
+   "w": 2.0,
+   "notes": []
+  },
+  {
+   "cat": "Customer Insighting Parameter",
+   "par": "Expected Delivery Date & Clinic Governance",
+   "subs": [
+    "Share/check Expected Delivery Date correctly where applicable and complete required clinic/appointment actions."
+   ],
+   "crit": false,
+   "w": 1.0,
+   "notes": []
+  },
+  {
+   "cat": "Customer Insighting Parameter",
+   "par": "Program Governance",
+   "subs": [
+    "Discuss/capture Referral Programwhere applicable."
+   ],
+   "crit": false,
+   "w": 1.0,
+   "notes": []
+  },
+  {
+   "cat": "Customer Insighting Parameter",
+   "par": "Customer VOC & Behaviour Insight",
+   "subs": [
+    "Capture the reason for returning, treatment discontinuation, concern, objection, non-purchase or any other important customer feedback."
+   ],
+   "crit": false,
+   "w": 0.0,
+   "notes": []
+  },
+  {
+   "cat": "Customer Insighting Parameter",
+   "par": "Repeat Escalation Insight",
+   "subs": [
+    "Check and capture repeat escalation category/sub-category based on customer history where applicable."
+   ],
+   "crit": false,
+   "w": 0.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Active listening / Interuption / Over lapping",
+   "subs": [
+    "Active Listening:-Coach carefully listens to the customer's inputs and concerns, understands them, and responds appropriately without making the customer repeat themselves. Interruption:- Coach interrupts the customer before they complete their response, without allowing them to express their concern fully. Overlapping :- Coach speaks while the customer is still speaking, causing both to talk at the same time. Inattentiveness :- Coach fails to pay attention to the customer's inputs or responses, resulting in missed information or irrelevant replies. Acknowledgement :- Coach acknowledges the customer's concerns and responses through relevant verbal responses and allows the customer to confirm their understanding wherever required. Deflection :- Coach responds based on the customer's actual inputs and concerns instead of giving irrelevant or unnecessary scripted information."
+   ],
+   "crit": false,
+   "w": 4.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Deflection",
+   "subs": [],
+   "crit": true,
+   "w": 0.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Acknowldgement",
+   "subs": [],
+   "crit": false,
+   "w": 0.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Assurance / Motivation / Empathy",
+   "subs": [
+    "\"Reassurance Alongside Resolution: Whenever a customer raises a concern, the coach should acknowledge the concern, provide an appropriate resolution, and reassure the customer to build confidence in the treatment journey. Example: If a customer reports hair fall during the second month of treatment, the coach should explain the possibility of initial hair shedding while reassuring the customer. For example: “I understand your concern. You have been following the regime for two months, and it can be frustrating to still experience hair fall. Don't worry. Some customers may experience temporary shedding during treatment.\"\" Empathy During Difficult Situations: When a customer expresses distress or shares a personal difficulty, the coach should acknowledge their situation with empathy before proceeding with the treatment-related discussion. Example: If a customer mentions a gap in the treatment regime due to the demise of a family member, the coach should first offer condolences, such as “I'm really sorry to hear about your loss. I understand that this must have been a difficult time for you.” The coach should then discuss the treatment gap sensitively and guide the customer on the next steps. Does the coach communicate how the customer will be supported and what happens next? Does the coach able to build trust in customer's mind for traya as a brand or on himself\" \"If the coach motivates the customer wherever required during the call, it will be marked as Pass. This will be evaluated based on the overall call and not a specific scenario. Need to check whether the coach appreciates the customer's efforts and progress, wherever required Need to check whether the coach encourages the customer to continue despite difficulties, wherever required Need to check whether the coach build realistic confidence in the treatment journey, wherever required Need to check whether the coach motivate the customer to take a specific next step? Example : Customer mentioned noticing increase in hair fall - Here, coach should appreciate customer's efforts of being regular with the treatment and should encourage him to continue being rgeular to see the desired results as mentioned to him in his treatment timeline and should also guide him on how and when he will start noticing the reduction in hair fall, here coach should also inform customers about other traya customers who also had experienced the same issue, and how even they had seen results bu just being consistent in the journey\""
+   ],
+   "crit": false,
+   "w": 4.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Professional Conduct",
+   "subs": [
+    "\"Coaches should avoid yawning or engaging in conversations with other hair coaches while interacting with a customer. Coaches must follow the hold procedure professionally by seeking the customer's permission, explaining the reason for the hold, if there is any increase in the hold time coach should inform the custiomer, and thanking the customer for their patience upon returning to the call. Coach should avoid laughing on call Avoid using diffrent slang \"\"Apne ko karna padega\"\", abusive words Rude : Coach should not sound rude on call Sarcasm: Coach should avoid being sarcastic on call Aggresive/Direct Tone: Coach should avoid speaking in aggresive or in direct tone\""
+   ],
+   "crit": true,
+   "w": 3.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Tone",
+   "subs": [
+    "Tone :- Coach maintains an appropriate pace, positive energy tone throughout the call. Coach communicates clearly and confidently with appropriate voice modulation, natural pauses and conversational delivery. The communication should not sound overly scripted or mechanical. Coach should be able to communicate effectively in the required language. Speech Clarity & Speed: Was the coach easy to understand and speaking at an appropriate pace? Overcomplication: Did the coach avoid making the explanation unnecessarily complicated?"
+   ],
+   "crit": true,
+   "w": 4.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "POIs/ Customer Engagement",
+   "subs": [
+    "Customer Engagement :- Coach actively engages the customer by asking relevant questions and encouraging them to participate throughout the conversation. Open-Ended Questions (POIs) :- Coach frames POIs as open-ended questions that encourage customers to share their experiences instead of giving only Yes/No answers. Timely POI Placement :- Coach asks questions at the right point in the conversation, keeping them relevant to the topic and discussion flow. Probing & Follow-up Question :- Coach explores the customer's responses, concerns or challenges through relevant follow-up questions before moving to the next topic. Conversation Continuity :- Coach keeps the conversation flowing based on the customer's responses and ensures all relevant concerns are explored instead of mechanically completing the script or ending the conversation midway."
+   ],
+   "crit": false,
+   "w": 3.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Repetition",
+   "subs": [
+    "Repetition :- Coach avoids repeating the same information or words unnecessarily during the call."
+   ],
+   "crit": false,
+   "w": 3.0,
+   "notes": []
+  },
+  {
+   "cat": "CX Parameters",
+   "par": "Overcomplication",
+   "subs": [
+    "Did the coach avoid making the explanation unnecessarily complicated?"
+   ],
+   "crit": true,
+   "w": 3.0,
+   "notes": []
+  }
+ ]
+}

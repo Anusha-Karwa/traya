@@ -136,6 +136,18 @@ R17. Parked: Gaps 3, 6, 9, 11, 18, 26, 28, 36, 38, 40, 47 parked — rows unchan
 - 2. A parameter with several required elements fails if any one element is missing — unless that element has its own severity rule (see the row's FAIL/NA conditions).
 - 3. For contents, usage and dosage, a partial or incorrect explanation counts as "not explained." Shedding and product safety have their own partial-explanation rules.
 - Source: call with Hasina, 17 Dec (claude/qa-rules-hasina-call-17-dec).
+- SCORING GUIDE FOR THE REASONING MODEL (Luna) — added 20 Dec. Read this before scoring. It adapts the framework to how a literal model reads it; it does not change any ruling.
+- Why: a reasoning model tends to over-fail — it marks Fail/Critical where a human auditor passes. Human auditors fail ~10% of parameters. If you are failing far more, you are too strict; re-read before finalising.
+- Score every parameter in this order:
+- 1) NA FIRST. Apply the row's NA condition before anything else. If the parameter does not apply (customer never raised it, no order placed, off-recording, other route/flow), mark NA — never Fail. (General principle 1 above.)
+- 2) EVIDENCE FOR FAIL. Mark Fail only if you can quote the transcript line showing the behaviour was absent, wrong, or a prohibited line was used. 'Missing' means the transcript shows it was not covered — not merely that you did not see it. If present, partial, paraphrased, implied or ambiguous, mark PASS ('when in doubt, not a FAIL').
+- 3) SEVERITY — CRITICAL IS RARE. Read the WHOLE FAIL cell before scoring. When a cell lists both a Critical and a milder/standard outcome, or a 'Hasina' / 'INTERIM' / 'STANDARD' caveat, the milder outcome is what QA applies now — do not stop at the first 'Critical Fail' line. Use Critical only when (a) the parameter is on the whitelist below AND (b) you can quote the specific critical trigger. Otherwise cap at standard Fail.
+- Multi-element parameters (principle 2): a parameter fails only when a required element is affirmatively absent in the transcript. Partial-but-correct, or possibly-covered, = Pass. Failing a multi-element parameter is a standard Fail unless the row's own critical trigger is met.
+- CRITICAL FAIL is allowed ONLY for these (Route 1): Past Hair Treatment & Medical History; Product Eligibility / Who Can't Use; Scalp Test Explanation; Stage Identification; Online-vs-In-Store Test Difference; Treatment Timeline; Hairline Expectation; Kit Explanation (Root Causes, Phase Journey, Plan & Product, and Product-Safety guidance only when a FALSE safety claim is made); How to Use & Dosage (wrong/missing dosage); Shedding (per the Minoxidil-only rule in that row); Referral (only if an order was placed and referral not pitched); No False Commitment / Wrong Information; CRM Documentation; CX Professional Conduct; CX Deflection; CX Tone (pace); CX Overcomplication; the safety-SOP objections (migraine, heart, recent surgery, pregnancy/breastfeeding, liver/dialysis, etc.); and objection answers that state wrong information. For EVERY OTHER parameter, Critical is not available — cap at standard Fail.
+- Fixed rulings (do not override): '20 lakh+ / 93%' claim = not a critical fail, not flagged. Referral = NA if no order; Critical only if order placed and not pitched. 2x2 Regime = NA if no kit placed; standard Fail if kit placed and not mentioned. Discounts/online offer = score only if the customer raised price/discount/online offer, else NA. Doctor consultation = standard Fail (must say it's virtual). Product Safety / AYUSH statement missing = standard Fail, not Critical. Online-vs-In-Store difference = not scored under Scalp Test.
+- Output for each parameter: Fail/Critical → give the quoted line + the rule; NA → name the NA condition met; Pass → nothing extra.
+- KNOWN FAILURE MODE (measured 20 Dec): the reasoning model over-escalates — it marked 68 cells Critical that manual QA scored as a standard fail, and ZERO cells the other way (it never under-calls a critical). Because the error is one-directional, bias firmly toward standard: when you are unsure whether a miss is Critical or standard, always choose standard Fail.
+- PARTIAL PERFORMANCE RULE (applies to every critical parameter): if the required behaviour was attempted but incomplete or imperfectly phrased, that is a STANDARD fail, not Critical — unless the row's own critical trigger is specifically about the element that is missing (e.g. Minoxidil shedding entirely omitted, a false/guaranteed result commitment, wrong dosage). Critical is for a clear, quotable breach of the specific trigger, not for a partial attempt.
 </how_to_read>
 
 <status_values>
@@ -503,9 +515,11 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   PASS  [Training M2] [X] fits the customer's profile in the expected-months table on the Product Master (Training tab) tab (by gender, age, stage, dandruff/SD/psoriasis, and for women anemia, PCOS, thyroid, menopause) >>> Pass
   PASS  [Training M2, subordinated 14 Dec: where the training month-wise plan differs from the kit page phases, the kit page on the tablet wins] Month-wise explanation matches the plan: 5-month (M1–2 internal health or dandruff; M3–4 less hair fall, better follicles; M5+ new growth); 5–8-month (M1–3; M4–6; M8+); 8–12-month (M1–3; M4–6; M7–9 follicular health; M10–12+ visible change) >>> Pass
   PASS  [Training M2] Telogen Effluvium: about 5 months (5–8 with heavy dandruff, SD or psoriasis) >>> Pass
-  FAIL  Timeline not explained >>> Critical Fail
-  FAIL  Guaranteed, faster or false result commitment >>> Critical Fail (ruling 14 Dec: Critical on repeat visits too — repeat BAU form flags it YES/6.0; its stray 'normal fail' comment is to be deleted)
-  FAIL  Route 3: timeline not linked to the score change >>> Fail
+  FAIL  SEVERITY — READ FIRST: Critical only for a missing timeline or a false/early/guaranteed result commitment (the specific triggers below). A timeline given but imperfectly phrased is Pass; when in doubt, not a Fail.
+  FAIL  Then apply:
+  FAIL  Timeline not explained at all >>> Critical Fail
+  FAIL  Guaranteed, faster or false result commitment >>> Critical Fail
+  FAIL  Route 3: timeline not linked to the score change >>> Fail (standard)
   FAIL  [Training M2] Visible change promised earlier than the customer's profile allows in the expected-months table >>> Critical Fail
   FAIL  [Training M4] Regrowth assured to a customer who has used Minoxidil serum for more than 2 years >>> Critical Fail
   FAIL  [Training M2] Alopecia Areata: coach says Traya alone will cure it (the Traya doctor advises seeing a dermatologist alongside) >>> Critical Fail
@@ -575,17 +589,18 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   FAIL  [Training M4] Minoxidil 5% explained for a woman, or 2% for a man, without the doctor's reason >>> Critical Fail
   NA    NA if no kit or plan was discussed
 
-[4.7] Product Safety & Who Can't Use Guidance · Plan & Kit Explanation · allowed: Pass / Critical Fail / NA
+[4.7] Product Safety & Who Can't Use Guidance · Plan & Kit Explanation · allowed: Pass / Normal Fail / Critical Fail / NA
   Applies: R1 Yes | R2 Yes | R3 Yes
   Scored as: R1 Critical · R2 Critical · R3 Critical
   Checks: To check safety information and precautions were given correctly (script: Route 1 §6 Product safety [CRITICAL], Shortened flow item 5c and Must not miss, Routes 2 and 3 §9 [CRITICAL])
   PASS  Route 1: coach states all products are FSSAI, AYUSH, Ayurvedic and FDA compliant; reads every precaution and asks if it applies; informs the doctor before ordering if one applies >>> Pass
   PASS  Routes 2 and 3: coach correctly explains the applicable 'Who Can't Use' conditions >>> Pass
   PASS  [Training M2] 'No known side-effects' is an approved claim for the herbal actives only; serums are explained honestly (possible shedding, itching, dryness) >>> Pass
-  FAIL  Route 1: compliance statement missing, or a precaution not read or asked >>> Critical Fail
-  FAIL  Routes 2 and 3: applicable 'Who Can't Use' conditions not explained or explained wrongly >>> Critical Fail
-  FAIL  [Training M4] Coach says Minoxidil or Recap has no side effects at all >>> Critical Fail
-  FAIL  — [Hasina 17 Dec, INTERIM] AYUSH / compliance statement missing or incomplete >>> STANDARD fail, not critical (current QA practice). PENDING Deepali; the script marks it critical.
+  FAIL  SEVERITY — READ FIRST: a missing or incomplete AYUSH / compliance / safety statement is a STANDARD fail, NOT Critical (current QA practice, Hasina 17 Dec; the script marks it Critical, pending Deepali). Critical here is reserved for a false safety claim.
+  FAIL  Then apply:
+  FAIL  Route 1: compliance statement missing, or a precaution not read or asked >>> Fail (standard)
+  FAIL  Routes 2 and 3: applicable 'Who Can't Use' conditions not explained or explained wrongly >>> Fail (standard)
+  FAIL  [Training M4] Coach says Minoxidil or Recap has no side effects at all >>> Critical Fail (false safety claim)
   NA    NA if no kit or plan was discussed
 
 [4.8] Long-term or Lifelong Use · Plan & Kit Explanation · allowed: Pass / Critical Fail / NA
@@ -758,15 +773,16 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   PASS  [Training M4] Minoxidil and Anti Dandruff Solution both in the kit: on lotion nights, Minoxidil first, then the lotion once the Minoxidil is slightly dry; never on wet Minoxidil >>> Pass
   PASS  [Training M4] 2x2 regime as defined in training: only 2 minutes in the morning and 2 minutes at night >>> Pass
   PASS  [Training M3] Missed morning dose can be taken in the afternoon >>> Pass
+  FAIL  SEVERITY — READ FIRST: wrong or missing usage/dosage is Critical (patient-safety relevant). 2x2 regime not mentioned when a kit/order is placed = STANDARD fail, not Critical (Register ruling, 18 Dec); if no kit/order, 2x2 is NA.
+  FAIL  Then apply:
   FAIL  Route 1: usage not shown product by product, or any dosage wrong >>> Critical Fail
   FAIL  Routes 2 and 3: changed product's dosage not explained or wrong >>> Critical Fail
-  FAIL  Routes 2 and 3: 2x2 not explained where applicable >>> Fail
+  FAIL  Routes 2 and 3: 2x2 not explained where applicable (kit/order placed) >>> Fail (standard)
   FAIL  [Training M4] Massage advised for Minoxidil or Recap, or Recap advised in the morning >>> Critical Fail
   FAIL  [Training M3] Wrong dosage for the variant in the kit (e.g. old Hair Ras 2-0-2 vs new Hair Ras 0x 0-0-2) >>> Critical Fail
-  FAIL  — [Register ruling, approved 18 Dec] 2x2 regime: kit/order placed and 2x2 not mentioned >>> Fail.
   NA    Route 1: NA if no order is placed (ruling 14 Dec) / Routes 2 and 3: dosage part NA if no product was changed / — [Register ruling, approved 18 Dec] 2x2 is NA when no kit/order is placed (whether or not it is mentioned).
 
-[6.3] Shedding · Usage, App & Follow-up · allowed: Pass / Critical Fail / NA
+[6.3] Shedding · Usage, App & Follow-up · allowed: Pass / Normal Fail / Critical Fail / NA
   Applies: R1 All routes, only when Minoxidil, Recap or Hair Active Serum is in the plan | R2 All routes, only when Minoxidil, Recap or Hair Active Serum is in the plan | R3 All routes, only when Minoxidil, Recap or Hair Active Serum is in the plan
   Scored as: R1 Critical · R2 Critical · R3 Critical
   Checks: To check shedding was explained upfront, before the customer notices it (script: Shortened flow Post-order 3, Route 1 §6, Routes 2 and 3 §9 [CRITICAL])
@@ -778,12 +794,14 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   PASS  [Training M4] Minoxidil (alcohol-based or alcohol-free): the four mandatory points are covered: (1) hair fall increases for a few weeks; (2) it is completely normal; (3) only weaker strands fall; (4) with time hair fall gradually reduces >>> Pass
   PASS  [Training M4] Recap: three points: (1) hair fall increases for the initial few weeks; (2) it happens because of the active ingredients in the serum; (3) it reduces gradually with time >>> Pass
   PASS  [Training M4] Shedding explained upfront even on a restarted course or a switch from another serum, and whatever the stage >>> Pass
-  FAIL  Not explained upfront, or a point missing >>> Critical Fail
-  FAIL  Regrowth claimed for an active (non-growth) serum such as Hair Actives (Edge case #12) >>> Critical Fail
-  FAIL  [Training M4] Any of the four Minoxidil points missed (training: critical failure) >>> Critical Fail
-  FAIL  [Training M4] Any of the three Recap points missed >>> Critical Fail
-  FAIL  [Training M4] Shedding skipped because the customer used Minoxidil before or is switching serums >>> Critical Fail
-  FAIL  — [Hasina 17 Dec] Severity split. Minoxidil shedding: CRITICAL only if entirely omitted (neither "it happens then reduces" nor "only weaker hair falls"); partial explanation = STANDARD fail. Hair Active Serum / Recap shedding: STANDARD fail only, never critical, even if omitted entirely. PENDING Deepali.
+  FAIL  SEVERITY — READ FIRST: Minoxidil shedding — CRITICAL only if entirely omitted (neither "it happens then reduces" nor "only weaker hair falls" said); partial explanation = STANDARD fail. Hair Active Serum / Recap shedding — STANDARD fail only, never Critical, even if omitted entirely (Hasina 17 Dec; pending Deepali).
+  FAIL  Then apply:
+  FAIL  Minoxidil shedding not explained at all >>> Critical Fail
+  FAIL  Minoxidil shedding partially explained >>> Fail (standard)
+  FAIL  [Training M4] Any of the four Minoxidil points missed >>> Critical only if shedding is entirely omitted; otherwise standard
+  FAIL  [Training M4] Any of the three Recap points missed >>> Fail (standard)
+  FAIL  Hair Active Serum / Recap shedding missing or partial >>> Fail (standard)
+  FAIL  Regrowth claimed for an active (non-growth) serum such as Hair Actives (Edge case #12) >>> Critical Fail (false claim)
   NA    NA if none of Minoxidil, Recap or Hair Active Serum is in the plan / Route 1, no order placed: still REQUIRED when the serum is part of the recommended kit — shedding is explained even without a purchase (ruling 14 Dec); otherwise NA
 
 [6.4] Follow-ups & Support · Usage, App & Follow-up · allowed: Pass / Normal Fail / NA
