@@ -50,7 +50,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path in ("/", "/index.html"):
             html = (APP / "index.html").read_text(encoding="utf-8")
             html = html.replace("<head>", '<head><script src="/claude-shim.js"></script>', 1)
-            html = html.replace("calls and rules are saved for your team", f"saved on this computer · {MODEL}")
+            html = html.replace("calls and rules are saved on this computer", f"saved on this computer · {MODEL}")
             return self.send(200, html.encode(), "text/html; charset=utf-8")
         if path == "/claude-shim.js":
             return self.send(200, SHIM.read_bytes(), "text/javascript; charset=utf-8")
