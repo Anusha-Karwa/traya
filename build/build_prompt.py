@@ -256,27 +256,10 @@ for n, rid, line in sorted(edges):
 edgeText = '\n'.join(edge_lines)
 
 
-# ---------------- QA team decisions after 14 Dec (written into the rows they settle) ----------------
-QA_DECISIONS = [
- dict(n='Q1', date='15 Dec', where='4.9 Hairline Expectation',
-      text='Hairline and crown expectations follow the training deck (Male stages p20; Expected results & coach guidance p55). '
-           'Hairline: hard to grow, regrowth seen in ~30% of cases, never guaranteed; with religious use it will definitely not get worse. '
-           'Crown: Stage 1 → hair-fall control and density only, no regrowth; Stages 2–6 → crown and mid-scalp regrowth only if Minoxidil 5% is in the kit, otherwise Stage-1 expectations. Stage 6 and coin-size patch (14 Dec rule kept, confirmed 15 Dec): regrowth may be described as possible, but the coach must not assure it.'),
-]
-def add_lines(rid, pas=(), fail=(), drop_fail=()):
-    r = next(x for x in rows if x['id'] == rid)
-    r['failWhen'] = [f for f in r['failWhen'] if not any(d in f for d in drop_fail)]
-    r['passWhen'] += list(pas); r['failWhen'] += list(fail)
-    r['cover'] = ' · '.join(r['passWhen']); r['failRule'] = ' · '.join(r['failWhen'])
-add_lines('4.9',
-  pas=['[QA 15 Dec · Training p20] Hairline set in meaning: difficult to grow, regrowth seen in about 30% of cases, no guarantee; with regular (religious) use it will definitely not get worse >>> Pass',
-       '[QA 15 Dec · Training p55] Crown / mid-scalp expectation set for the stage, in any words or language: Stage 1 → hair-fall control and density improvement only; Stages 2–6 with Minoxidil 5% in the kit → regrowth is expected on the crown / mid-scalp (top, middle, "beech ka hissa", "madhla bhag"), or regrowth / new growth with Minoxidil is explained as distinct from the hairline; Stages 2–6 without Minoxidil 5% → Stage-1 expectations. Stage 6 or a coin-size patch: regrowth may be described as possible but never assured (14 Dec rule in 3.2 still applies) >>> Pass',
-       '[QA 15 Dec] The crown point may come anywhere in the visit (for example while explaining Minoxidil or the month-wise timeline). A garbled line that plausibly carries it counts, with Low confidence and human review: when in doubt, not a FAIL >>> Pass'],
-  fail=['[QA 15 Dec · Training p55] Stages 2–6: no expectation at all for the crown / mid-scalp, and no regrowth expectation with Minoxidil anywhere in the visit >>> Fail',
-        '[QA 15 Dec · Training p55] Regrowth promised to a Stage 1 customer, or to a Stage 2–6 customer without Minoxidil 5% in the kit >>> Critical Fail (score once under No False Commitment)',
-        '[QA 15 Dec] Hairline regrowth promised or guaranteed >>> Critical Fail',
-        '[14 Dec rule, confirmed 15 Dec] Stage 6 or coin-size patch: regrowth assured ("growth aayegi", "regrowth hoga" as a promise) >>> Critical Fail (scored once, under No False Commitment)'],
-  drop_fail=['Stage 3+: crown expectation not set'])
+# ---------------- QA team decisions after 14 Dec ----------------
+# None: the prompt follows the FINAL framework and the BAU forms only.
+# (Q1 of 15 Dec on 4.9 Hairline Expectation, from the training deck, was removed on 20 Dec.)
+QA_DECISIONS = []
 
 # ---------------- BAU forms (the score) ----------------
 # Each weighted line of a form, with the unweighted lines under it, is one scoring item.
