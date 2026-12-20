@@ -119,7 +119,6 @@ R14. Scalpie SOP: NOT the scoring standard — no Scalpie-reading rows (ruled no
 R15. Dedupe: One behaviour scores once: custom discount, delivery promise, think-about-it, free consult, repeated intro each have a single scoring row. (lands on: Several rows)
 R16. Severities: EMI wrong = Fail; 'longer plan = better result' = Critical; repeat-visit false promise = Critical (stray BAU comment to be deleted); 3 Sciences non-critical wt 3; Current Concern (R2–3) non-critical wt 4 per BAU. (lands on: Respective rows)
 R17. Parked: Gaps 3, 6, 9, 11, 18, 26, 28, 36, 38, 40, 47 parked — rows unchanged pending rulings. (lands on: —)
-Q1 (15 Dec). Hairline and crown expectations follow the training deck (Male stages p20; Expected results & coach guidance p55). Hairline: hard to grow, regrowth seen in ~30% of cases, never guaranteed; with religious use it will definitely not get worse. Crown: Stage 1 → hair-fall control and density only, no regrowth; Stages 2–6 → crown and mid-scalp regrowth only if Minoxidil 5% is in the kit, otherwise Stage-1 expectations. Stage 6 and coin-size patch (14 Dec rule kept, confirmed 15 Dec): regrowth may be described as possible, but the coach must not assure it. (lands on: 4.9 Hairline Expectation)
 </rulings_14_dec>
 
 <how_to_read>
@@ -596,15 +595,8 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
         Hinglish: “Hairline ke baare mein agar aapko bataun, toh treatment ke dauraan hum aapki hairline ko maintain karne aur further recede hone ko rokne mein help kar sakte hain. Traya mein ab tak around 30% logon ko hairline area mein bhi regrowth dekhne ko mili hai, lekin ye har kisi mein possible nahi hota. Isliye hairline par regrowth ki guarantee nahi rahegi. Lekin agar aap treatment ko regularly follow karte hain, toh hum hairline ko further recede hone se rokne mein definitely help kar sakte hain.”
   PASS  [Training M2] Stage 3 and above: coach also sets the crown expectation and says the hairline will be maintained, even if the hairline is not visible in the scalp image >>> Pass
   PASS  [Training M4] Stage 1 with a hairline concern: maintained with Recap; Stage 2 and above: Minoxidil >>> Pass
-  PASS  [QA 15 Dec · Training p20] Hairline set in meaning: difficult to grow, regrowth seen in about 30% of cases, no guarantee; with regular (religious) use it will definitely not get worse >>> Pass
-  PASS  [QA 15 Dec · Training p55] Crown / mid-scalp expectation set for the stage, in any words or language: Stage 1 → hair-fall control and density improvement only; Stages 2–6 with Minoxidil 5% in the kit → regrowth is expected on the crown / mid-scalp (top, middle, "beech ka hissa", "madhla bhag"), or regrowth / new growth with Minoxidil is explained as distinct from the hairline; Stages 2–6 without Minoxidil 5% → Stage-1 expectations. Stage 6 or a coin-size patch: regrowth may be described as possible but never assured (14 Dec rule in 3.2 still applies) >>> Pass
-  PASS  [QA 15 Dec] The crown point may come anywhere in the visit (for example while explaining Minoxidil or the month-wise timeline). A garbled line that plausibly carries it counts, with Low confidence and human review: when in doubt, not a FAIL >>> Pass
   FAIL  Not set, or hairline regrowth promised or guaranteed (Edge case #11) >>> Critical Fail
   FAIL  [Training M4] Recap promised to regrow the hairline at stage 2 or above >>> Critical Fail
-  FAIL  [QA 15 Dec · Training p55] Stages 2–6: no expectation at all for the crown / mid-scalp, and no regrowth expectation with Minoxidil anywhere in the visit >>> Fail
-  FAIL  [QA 15 Dec · Training p55] Regrowth promised to a Stage 1 customer, or to a Stage 2–6 customer without Minoxidil 5% in the kit >>> Critical Fail (score once under No False Commitment)
-  FAIL  [QA 15 Dec] Hairline regrowth promised or guaranteed >>> Critical Fail
-  FAIL  [14 Dec rule, confirmed 15 Dec] Stage 6 or coin-size patch: regrowth assured ("growth aayegi", "regrowth hoga" as a promise) >>> Critical Fail (scored once, under No False Commitment)
   NA    NA if below Stage 2 and no Minoxidil in the kit (Edge case #11)
 
 [4.10] Consistency · Plan & Kit Explanation · allowed: Pass / Normal Fail
