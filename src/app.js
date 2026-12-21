@@ -803,9 +803,15 @@ function gtAuto(name,st){const a=st.audit;const rk=rkOf(segOf(a));const B=bauOf(
   if(it)return stTxt(it);
   const id=gtCheck(name);if(!id)return null;const r=rowsOf(a).find(x=>x.id===id);if(!r||!r.outcome)return null;return r.outcome==='Normal Fail'?'Fail':r.outcome==='Needs CRM'?'NA':r.outcome}
 const gtNorm=v=>{const t=String(v||'').trim().toLowerCase();return !t?'':/^crit/.test(t)?'Critical Fail':/^(fail|no|n|normal fail)$/.test(t)?'Fail':/^(pass|yes|y)$/.test(t)?'Pass':/^n\.?a\.?$/.test(t)?'NA':'?'};
-async function gtBuild(name,tabs){const info=$('#gtInfo');let tab=null,hi=-1,ci=-1;
-  for(const[tn,t0]of tabs){const t=t0.map(r=>Array.from(r||[],c=>c==null?'':String(c)));const h=t.slice(0,12).findIndex(r=>r.some(c=>CASEH.test(String(c).trim())));if(h>=0){tab=[tn,t];hi=h;ci=t[h].findIndex(c=>CASEH.test(String(c).trim()));break}}
+async function gtBuild(name,tabs){const info=$('#gtInfo');let tab=null,hi=-1,ci=-1,best=-1,seen=[];
+  /* a workbook can hold other tabs with a Call ID column (e.g. a language summary): use the tab with the most rubric-parameter columns */
+  for(const[tn,t0]of tabs){const t=t0.map(r=>Array.from(r||[],c=>c==null?'':String(c)));const h=t.slice(0,12).findIndex(r=>r.some(c=>CASEH.test(String(c).trim())));if(h<0)continue;
+    const hd=t[h].map(c=>String(c).trim()),rows=t.slice(h+1,h+201),w=Math.max(0,...rows.map(r=>r.length),hd.length);
+    /* a parameter column holds verdicts: Pass / Fail / Critical Fail / NA */
+    let n=0;for(let j=0;j<w;j++){if(CASEH.test(hd[j]||''))continue;if(rows.some(r=>{const v=gtNorm(r[j]);return v&&v!=='?'}))n++}
+    seen.push(tn);if(n>best){best=n;tab=[tn,t];hi=h;ci=hd.findIndex(c=>CASEH.test(c))}}
   if(!tab){info.textContent='No Case ID / Call ID column was found in this sheet.';return}
+  if(best<=0){GTOUT=null;renderGt();info.textContent=`${name}: no rubric parameter columns found (tab${seen.length>1?'s':''} read: ${seen.join(', ')}). This looks like a summary, not the manual audit. Load the manual QA sheet (“Presales In-Store - Parameter wise”): one row per call with its Case ID, and Pass / Fail / Critical Fail / NA under each parameter.`;return}
   if(isOwnSheet([tab[1]])){info.textContent=OWN_SHEET;return}
   const t=tab[1],H=t[hi].map(c=>String(c).trim()),sub=(t[hi+1]||[]).map(c=>String(c).trim());
   const paired=sub.some(c=>/^auto( qa)?( status)?$/i.test(c));const first=hi+(paired?2:1);
