@@ -685,7 +685,9 @@ async function importBulkManual(file){BULKFILE=file;const info=$('#bulkInfo');in
       const had=!!st.cmp;st.manualRows=e.rows;st.manualFacts=null;st.manual='';st.manualSrc=`${file.name} · Case ID ${e.caseId}`;st.manualCase=e.caseId;if(had){st.cmp=null}
       await saveCall(st);if(S.id===st.id&&!running)loadState(JSON.parse(JSON.stringify(st)));
       res.push({...e,key:c.key,call:c.id,status:st.audit?(had?'Attached · earlier comparison replaced':'Attached'):'Attached · fill the rubric first',ready:!!st.audit})}
-    BULK={file:file.name,at:Date.now(),res};{const k=res.filter(r=>r.key).length;info.textContent=k?`${file.name}: ${k} call${k===1?'':'s'} matched.`:`${file.name}: no call in the dashboard matches this sheet.`};renderBulk()}
+    BULK={file:file.name,at:Date.now(),res};{const k=res.filter(r=>r.key).length,un=res.filter(r=>r.key&&!r.ready).length,skip=res.length-k;
+      info.textContent=k?`${file.name}: ${k} call${k===1?'':'s'} matched${un?` (${un} not filled yet: Compare fills ${un>1?'them':'it'} first)`:''}${skip?` · ${skip} other row${skip>1?'s':''} in the sheet ha${skip>1?'ve':'s'} no call in the dashboard and ${skip>1?'are':'is'} skipped`:''}. Press Compare.`
+        :`${file.name}: no call in the dashboard matches this sheet. Sheet Case IDs look like ${res.slice(0,3).map(r=>r.caseId).join(', ')}; dashboard calls are named ${IDX.slice(0,3).map(c=>c.id).join(', ')||'(none uploaded)'}. A call's name is its transcript file name, so name the files by Case ID.`};renderBulk()}
   catch(e){info.textContent='Could not read '+file.name+': '+(e.message||e)}finally{info.classList.remove('pulse')}}
 /* read the manual QA sheet straight from Google Sheets (no download), attach each call's manual audit by Case ID, then compare */
 async function bulkFromLink(){const info=$('#bulkInfo');const raw=String($('#bulkLink').value||'').trim();const id=(raw.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1]||raw;
@@ -712,10 +714,18 @@ let BULKFILE=null;
 /* Compare: every call whose Case ID is in the uploaded manual sheet is compared, then the comparison table opens */
 async function compareGo(){const info=$('#bulkInfo'),b=$('#cmpGo');if(!BULKFILE){info.textContent='Upload the manual audit sheet first.';return}
   if(b){b.disabled=true;b.textContent='Comparing…'}info.classList.add('pulse');
+  /* the sheet can list more calls than the dashboard: only the matched calls are used, and any of them not filled yet is filled first */
+  const todo=(BULK?.res||[]).filter(r=>r.key&&!r.ready).map(r=>r.key);
+  if(todo.length&&batching){info.classList.remove('pulse');info.textContent='Rubrics are being filled right now: press Compare again when that has finished.';if(b){b.disabled=false;b.textContent='Compare'}return}
+  if(todo.length){info.textContent=`Filling the rubric for ${todo.length} matched call${todo.length>1?'s':''} first…`;if(b)b.textContent=`Filling ${todo.length} rubric${todo.length>1?'s':''}…`;
+    await runBatch(todo);
+    for(const r of BULK.res.filter(r=>todo.includes(r.key))){const st=await loadCallState(r.key);r.ready=!!st?.audit;r.status=r.ready?'Attached':'Rubric could not be filled: '+(BSTAT[r.key]?.msg||'see 1 · Upload transcripts')}
+    renderBulk();if(b)b.textContent='Comparing…'}
   try{if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.read(await BULKFILE.arrayBuffer(),{type:'array',cellDates:true});
     const tabs=wb.SheetNames.map(n=>[n,XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'})]);
     GTAUTO=null;await gtBuild(BULKFILE.name.replace(/\.(xlsx|xls|csv)$/i,''),tabs);
     let n=0;for(const c of IDX.filter(c=>c.man&&c.stage!=='Uploaded')){const st=await loadCallState(c.key);if(!st?.audit||!st.manualRows?.length)continue;compareState(st);st.props=null;await saveCall(st);n++;if(S.id===st.id&&!running)loadState(JSON.parse(JSON.stringify(st)))}
+    info.textContent=`${n} call${n===1?'':'s'} compared with the manual audit.${(BULK?.res||[]).some(r=>r.key&&!r.ready)?' Some matched calls could not be filled: the reason is in the list below.':''}`;
     const d=$('#gtSrc');if(d)d.open=false;show('manual');renderAll()}
   catch(e){info.textContent='Could not compare: '+(e.message||e)}finally{info.classList.remove('pulse');if(b){b.disabled=false;b.textContent='Compare'}}}
 async function compareAll(){const ready=IDX.filter(c=>c.man&&['Rubric filled'].includes(c.stage));if(!ready.length)return;const b=$('#cmpAll');b.disabled=true;let n=0;
