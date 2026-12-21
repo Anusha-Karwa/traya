@@ -105,8 +105,10 @@ def refresh_framework(force=False):
             work = DATA / "framework_build"
             work.mkdir(parents=True, exist_ok=True)
             (work / "framework.xlsx").write_bytes(data)
+            # -E, not -I: isolated mode also hides packages installed with "pip install --user"
+            # (where macOS puts openpyxl), so the build could not find openpyxl.
             result = subprocess.run(
-                [sys.executable, "-I", "-X", "utf8", str(ROOT / "build" / "build_prompt.py"), str(work / "framework.xlsx"), str(work),
+                [sys.executable, "-E", "-X", "utf8", str(ROOT / "build" / "build_prompt.py"), str(work / "framework.xlsx"), str(work),
                  str(ROOT / "build" / "base_prompt_v4.txt"), str(ROOT / "build" / "bau_forms.json")],
                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
             if result.returncode != 0:
