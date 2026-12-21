@@ -127,7 +127,7 @@ function varChips(){const el=$('#pVars');if(!el)return;const v=varsFor('AUDIT');
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 const elapsed=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?`${s}s`:`${Math.floor(s/60)}m ${String(s%60).padStart(2,'0')}s`};
 async function ask(input,prog,ctl){
-  if(!sample)throw new Error('GPT is not available: start the dashboard with server.py and set OPENROUTER_API_KEY.');
+  if(!sample)throw new Error('GPT is not available: start the dashboard with server.py and set OPENAI_API_KEY.');
   if(!ctl)ctl=abortCtl=new AbortController();
   const started=performance.now();let phase='GPT is reading the transcript and the rubric.';const show=t=>{phase=String(t);prog&&prog(`${phase} · ${elapsed(performance.now()-started)}`)};show(phase);const clock=setInterval(()=>show(phase),1000);
   let r;try{r=await sample(input,{modelTier:'complex',cache:false,signal:ctl.signal,onText:({text})=>{show(text.length>20?`GPT is writing the answer: ${text.length.toLocaleString()} characters so far.`:'GPT is reading the transcript and the rubric.')}})}finally{clearInterval(clock)}
@@ -183,7 +183,7 @@ async function runAudit(o={}){
   readForm();const auditStarted=performance.now(),progEl=$('#auditProg');const say=o.prog||(t=>progEl.textContent=t);let completed=false;
   if(!S.transcript.trim()){$('#auditErr').textContent=S.trimmed?'This call\'s transcript was removed after its report went to Drive. Add the transcript again to fill the rubric again.':'Add or paste a transcript first.';return false}
   if(!RB||!PROMPT){$('#auditErr').textContent='The rubric and prompt are still loading. Try again in a moment.';return false}
-  if(!sample){$('#auditErr').textContent='GPT is not available: start the dashboard with server.py and set OPENROUTER_API_KEY.';return false}
+  if(!sample){$('#auditErr').textContent='GPT is not available: start the dashboard with server.py and set OPENAI_API_KEY.';return false}
   if(!S.vars.CALL_ID){S.vars.CALL_ID='CALL-'+Date.now().toString(36).toUpperCase();fillForm()}
   $('#auditErr').textContent='';$('#runAudit').disabled=true;progEl.classList.add('pulse');
   try{
@@ -1344,7 +1344,7 @@ const filesReady=Promise.all([fetch('prompt.txt').then(r=>{if(!r.ok)throw 0;retu
   PROMPT_DEFAULT=p;let saved=null;try{saved=localStorage.getItem('aqa-prompt-'+FW)}catch(_){}PROMPT=saved||p;$('#promptTa').value=PROMPT;RB=rb;FIELDS=fieldsFromRB(rb);renderForm();fillForm();
   if(!EDGES){EDGES=EDGES_SAVED=rb.edgeText||'';$('#edgeTa').value=EDGES}edgeState();varChips();renderAll()}).catch(()=>{$('#auditErr').textContent='Could not load the QA prompt or rubric file. Reload the page.';LOADING=false;renderAll()});
 if(typeof claude==='undefined'){$('#auditErr').textContent='Start the dashboard with server.py to run audits.';$('#dbNote').textContent='Saving is off: start the dashboard with server.py.';filesReady.then(()=>{LOADING=false;renderAll()})}else{
-claude.use('sample').then(s=>{sample=s;if(!s){$('#auditErr').textContent='GPT is not available: start the dashboard with server.py and set OPENROUTER_API_KEY.'}});
+claude.use('sample').then(s=>{sample=s;if(!s){$('#auditErr').textContent='GPT is not available: start the dashboard with server.py and set OPENAI_API_KEY.'}});
 claude.use('downloads').then(d=>{downloads=d});
 claude.use('mcp').then(m=>{mcpNS=m;renderReports()}).catch(()=>{});
 claude.use('db').then(async d=>{db=d;if(!d){$('#dbNote').textContent='Saving is off in this view: calls and rules last until you close the tab.';await filesReady;LOADING=false;renderAll();return}

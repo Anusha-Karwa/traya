@@ -1,8 +1,8 @@
 # Traya Presale Auto-QA dashboard
 
-A dashboard that audits Traya in-store (offline presale) consultations. It reads a consultation transcript in Hindi, Marathi, English or a mix, fills Traya's **FINAL In-Store Auto-QA Framework (14 Dec)** with GPT (`openai/gpt-5.6-luna` through OpenRouter), scores the visit on the **revised BAU forms** (out of 100), compares the result with the manual auditor's answers and runs a feedback loop that shows what was leaking and which condition was fixed.
+A dashboard that audits Traya in-store (offline presale) consultations. It reads a consultation transcript in Hindi, Marathi, English or a mix, fills Traya's **FINAL In-Store Auto-QA Framework (14 Dec)** with GPT (`gpt-5.6-luna` through the OpenAI API), scores the visit on the **revised BAU forms** (out of 100), compares the result with the manual auditor's answers and runs a feedback loop that shows what was leaking and which condition was fixed.
 
-It runs on your computer: a small Python server (`server.py`) serves the page, sends each audit to OpenRouter and saves calls, rules and reports in a local `data/` folder. See *Running it* below. It no longer uses Claude or claude.ai.
+It runs on your computer: a small Python server (`server.py`) serves the page, sends each audit to the OpenAI API and saves calls, rules and reports in a local `data/` folder. See *Running it* below. It no longer uses Claude or claude.ai.
 
 ## What it does
 
@@ -23,15 +23,16 @@ It runs on your computer: a small Python server (`server.py`) serves the page, s
 
 ## Running it
 
-Start the server from the repository root with your OpenRouter key:
+Start the server from the repository root with your OpenAI API key:
 
 ```bash
-OPENROUTER_API_KEY=your_key python3 server.py
+OPENAI_API_KEY=your_key python3 server.py
 ```
 
-On Windows PowerShell, run `$env:OPENROUTER_API_KEY="your_key"` and then `python server.py`. Open `http://127.0.0.1:8000/`.
+On Windows PowerShell, run `$env:OPENAI_API_KEY="your_key"` and then `python server.py`. Open `http://127.0.0.1:8000/`.
 
-- Audits go to `openai/gpt-5.6-luna` with reasoning `medium` (`OPENROUTER_MODEL` and `OPENROUTER_REASONING` change them). The key stays on the server and is never sent to the page.
+- Audits go to `gpt-5.6-luna` with reasoning `medium` (`OPENAI_MODEL` and `OPENAI_REASONING` change them). The key is read from the environment, stays on the server and is never sent to the page. Never write the key into `server.py` or any other file here: this repository is public.
+- To keep the key between Terminal sessions on a Mac, add `export OPENAI_API_KEY="your_key"` to `~/.zshrc`.
 - `local/claude-shim.js` is loaded in front of `app/index.html` and provides the page's model calls, saving and downloads. (The page was first written as a claude.ai artifact; the shim lets that code run as it is.)
 - Calls, rules and reports are saved as JSON files in `data/` (set `TRAYA_DATA_DIR` to move it). `data/` is gitignored because it holds customer data.
 - The Google Sheets features (the Auto QA audits sheet, reading a sheet live, the combined Google Sheet) are hidden. Upload the manual audit as `.xlsx` and use **Download Excel** instead.
@@ -63,8 +64,8 @@ The **scoring guide** for the model (how strict to be, NA first, when Critical i
 | `src/app.js` | The application: pipeline, audit, scoring, comparison and loop, reports, Auto QA sheet rows, Auto vs manual sheet |
 | `src/transcript-loader.js` | Reads transcript files (LeadVision JSON, subtitles, CSV, Word), detects the language, marks long silences |
 | `src/assemble.py` | Builds `app/index.html` from `src/` |
-| `server.py` | Serves the dashboard and sends audits to GPT through OpenRouter; saves data in `data/` |
-| `local/claude-shim.js` | Gives the page its model calls (OpenRouter), saving and downloads |
+| `server.py` | Serves the dashboard and sends audits to GPT through the OpenAI API; saves data in `data/` |
+| `local/claude-shim.js` | Gives the page its model calls (OpenAI API), saving and downloads |
 | `calibration/calibration_rules.json` | The calibration rules (CAL-xxx) from the dashboard database, with the leak each one fixes and its evidence |
 | `calibration/calibration_rules_block.txt` | The same rules exactly as they are inserted into `{{CALIBRATION_RULES}}` |
 | `build/build_prompt.py` | Builds `app/prompt.txt` and `app/rubric.json` from the framework and the BAU forms |

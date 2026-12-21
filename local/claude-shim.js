@@ -1,6 +1,6 @@
 /* Stand-in for the claude.ai artifact runtime, used only when the dashboard runs
    on your computer through server.py.
-   - sample:    asks the model set in server.py (OpenRouter) instead of Claude
+   - sample:    asks the model set in server.py (OpenAI API) instead of Claude
    - db:        saves calls, rules and reports as JSON files in data/ next to server.py
    - downloads: saves a file through the browser
    - mcp:       not available locally, so the Google Sheets parts stay hidden */
