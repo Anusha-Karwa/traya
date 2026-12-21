@@ -168,6 +168,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.db("DELETE") if self.path.startswith("/api/db/") else self.send_error(404)
 
     def do_POST(self):
+        if self.path == "/api/new-batch":
+            return self.new_batch()
         if self.path != "/api/sample":
             return self.send_error(404)
         key = os.environ.get("OPENAI_API_KEY")
@@ -211,6 +213,32 @@ class Handler(SimpleHTTPRequestHandler):
                         self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError):
             pass  # the page stopped the request
+
+    # ---------- start a new batch ----------
+    def new_batch(self):
+        """Moves this batch's calls, reports and comparisons to data/archive/<time>/.
+
+        Nothing is deleted: the folder can be moved back. Calibration rules (cal), the framework,
+        and the framework notes (meta/state, meta/edges_*) stay, because they apply to every batch.
+        """
+        stamp = time.strftime("%Y-%m-%d_%H%M%S")
+        dest = DATA / "archive" / stamp
+        moved = 0
+        try:
+            with LOCK:
+                for name in ("calls", "index", "reports", "reportidx", "comparisons", "meta"):
+                    src = DATA / name
+                    if not src.is_dir():
+                        continue
+                    for f in src.glob("*.json"):
+                        if name == "meta" and (f.stem == "state" or f.stem.startswith("edges_")):
+                            continue
+                        (dest / name).mkdir(parents=True, exist_ok=True)
+                        f.replace(dest / name / f.name)
+                        moved += 1
+            return self.json(200, {"ok": True, "moved": moved, "archive": str(dest) if moved else None})
+        except Exception as exc:
+            return self.json(500, {"error": f"Could not start a new batch: {exc}"})
 
     # ---------- database ----------
     def db(self, method):
