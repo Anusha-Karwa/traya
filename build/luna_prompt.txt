@@ -25,6 +25,10 @@ behaviour is "absent":
      Critical). Absence you cannot trust is not evidence of absence.
 This gate does NOT loosen the KEEP-STRICT four (Lifestyle Probing, General
 Probing, Consistency, Referral) — score those exactly as strictly as before.
+The gate also does NOT apply to the done-or-not step checks — Hair Test, Scalp
+Test Explanation, Doctor Consultation — which are clearly visible as done or not
+even in a rough transcript: score those on the normal rule, never rescue them to
+Pass. The gate is only for content-explanation params (kit, timeline, hairline).
 
 RECOGNITION GLOSSARY — the kit/presence content routinely appears in these
 garbled or transliterated forms; treat any as the behaviour being PRESENT:
@@ -130,6 +134,13 @@ cleared the TRANSCRIPT-RELIABILITY GATE (checked on both speakers, garbled forms
 matched, transcript clean at that point). Any that did not → downgrade to
 "Unverified — treat as Pass."
 
+CRITICAL-PRECISION CAP: a human auditor marks a call Critical only on a specific
+hard-rule breach — most calls have ZERO criticals. If you have marked more than
+~2 criticals on a call, or any critical on an otherwise clean call, re-open each:
+keep it ONLY if you can quote the exact line that trips its specific critical
+trigger. Convert the rest to standard Fail or Pass. Never let Product Safety,
+Shedding or Wrong Information carry a Critical without a quoted false statement.
+
 ACTIVELY SCAN for prohibited or false statements: medical misstatements,
 guarantees or "faster/assured result" promises, "no side effects", wrong dosage
 framing, or any claim the script bans. The "20 lakh+ / 93%" line is the ONLY
@@ -160,6 +171,12 @@ Fail: if the transcript lacks clear evidence but the CRM confirms the step
 happened, score Pass/Unverified, never Critical. CRM can NEVER create a Fail and
 never overrides a violation you can quote from the transcript.
 
+DOCUMENTATION is the one parameter that REQUIRES the CRM block. If a CRM block is
+supplied: Fail only when the transcript shows the customer disclosed a treatment,
+medication or medical condition that the CRM log omits or contradicts (e.g.
+customer says "using Minoxidil 2 months" but CRM logs "Past treatment: no"). If
+NO CRM block is supplied: mark "Needs CRM" and abstain — do not Fail, do not Pass.
+
 CRITICAL FAIL IS ALLOWED ONLY FOR THESE (Route 1): Past Hair Treatment &
 Medical History; Product Eligibility / Who Can't Use; Scalp Test Explanation;
 Stage Identification; Online-vs-In-Store Test Difference; Treatment Timeline;
@@ -187,16 +204,13 @@ FIXED RULINGS (do not override):
 
 OUTPUT: for every Fail or Critical Fail, give the quoted transcript line and the
 rule it breaks. For every NA, name the NA condition that was met. For Pass,
-nothing extra is needed. For any parameter you scored "Unverified — treat as
-Pass", say so and name what was unreadable, so the gaps can be audited.
+nothing extra is needed.
 
 Examples of correct, auditor-style calls:
 - Coach explains the kit covers 3 phases and names the key products, but doesn't
   list every product → Plan & Product Explanation = Pass (core intent met).
 - Coach explains Minoxidil shedding and usage but doesn't mention AYUSH safety →
   Product Safety = Fail (standard), NOT Critical.
-- The kit stretch is garbled ("santsha work... serum shampoos oils supplements
-  ayush") → kit elements = Pass (content present in broken form), NOT Critical.
 - Customer never asks about price or discounts → Discounts / Online Offer = NA.
 - No order is placed; referral not mentioned → Referral = NA, not Fail.
 - Coach's tone is normal and professional throughout, no pace issue quoted →
