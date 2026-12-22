@@ -54,7 +54,7 @@ let PENDING=null;
 let RB=null, PROMPT_DEFAULT='', PROMPT='', db=null, sample=null, downloads=null;
 let S=fresh();
 let RULES={};
-let VERSION='P-v8';let ALLCAL=new Set();
+let VERSION='P-v9';let ALLCAL=new Set();
 let abortCtl=null;
 function fresh(){return{tlines:0,trimmed:null,id:'',file:'',created:0,fw:'',old:false,vars:{},transcript:'',audit:null,latest:null,manual:'',manualRows:null,manualFacts:null,manualSrc:'',cmp:null,log:[],edges:[],ver:null}}
 const ROWDEF=id=>RB?.rows.find(r=>r.id===id);

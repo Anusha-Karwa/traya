@@ -104,9 +104,14 @@ NA GATES COME FIRST. Some parameters are scored only if a trigger occurred. If
 the trigger did not occur, the parameter is NA — never Fail:
  - Discounts & Online Offer: NA unless the customer raised price, a discount, or
    an online offer. NEVER Fail a coach for not proactively offering a discount.
+   DETERMINISTIC (P-v9): if the topic was not raised, the outcome is NA — never
+   Pass. Default to NA, not Pass.
  - Referral: NA unless an order was placed.
  - 2x2 Regime: NA unless a kit/order was placed.
- - An objection item: NA unless the customer actually raised that objection.
+ - An objection item: NA unless the customer actually raised that objection (quote
+   it). If it WAS raised and the coach answered it at all — even briefly — Pass.
+   Fail ONLY when a raised doubt was brushed aside, ignored, or answered with a
+   quotable wrong statement. Never fail an objection the coach actually handled.
  - Online-vs-In-Store test difference: NA unless the customer compared an online
    test/offer with the in-store one, or raised it. Do not Fail on absence.
  - Hair Test / Doctor-virtual / Stage Identification specifics: NA if the call
@@ -123,6 +128,15 @@ Identification, Treatment Timeline, Hairline Expectation, Product Safety, Doctor
 Consultation, Hair Test, Follow-ups & Support, App Guidance, Holistic Approach,
 Trust Building, Objection Handling. (Severity caps below still apply when one of
 these is a genuine Fail.)
+
+"NO MENTION FOUND" IS NOT A FAIL (P-v9). For any soft-presence parameter
+(Introduction, Consultation Disclaimer, Follow-up Scalp Test, App Guidance,
+Holistic Approach, Trust Building, etc.), an evidence line that is only "No mention
+found [timestamp]" is NOT sufficient to Fail — absence on a machine transcript does
+not prove the step was skipped. Pass unless the step clearly applied AND is absent
+across a clean, coherent stretch. FOLLOW-UP SCALP TEST specifically: if any slot or
+date appears anywhere in the transcript (even briefly, e.g. "terah November kar
+do"), treat it as booked = Pass; if no order was placed, NA.
 
 VIOLATION-BASED REMINDER. CX Tone, CX Deflection, CX Professional Conduct, and
 Wrong Information are judged only by whether something went wrong — Pass unless
@@ -169,6 +183,18 @@ not re-flag a kit/dosage/shedding error already scored on its own parameter. The
 "20 lakh+ / 93%" line is NOT a fail. (P-v6 fired Wrong-Info Critical on 12 of 14
 calls with no quotable claim; but Hasina's real fails include a "prevents greying"
 claim — hence quote-based, not a narrow list.)
+
+NO DOUBLE-PENALIZATION (P-v9 — apply strictly; this is a top over-fire). A single
+false, guaranteed, or assurance-type claim is scored ONCE, under Wrong Information.
+Once you have recorded a claim there, do NOT also fail any of these for the SAME
+quoted claim: Product Safety, Treatment Timeline, Hairline Expectation, Kit
+Contents / Root Causes / Phase / Plan & Product. Examples: "no side effects" →
+Wrong Information only, not Product Safety; "regrowth assured in front/crown" →
+Wrong Information only, not Timeline or Hairline; "prevents greying" → Wrong
+Information only, not Kit Contents. Those parameters are failed only for their OWN
+distinct, separately-quoted problem (a MISSING timeline, a MISSING hairline
+expectation, a wrong dosage), never for a claim already counted under Wrong
+Information.
 
 MULTI-ELEMENT PARAMETERS: a parameter PASSES if its core intent was met. Do not
 fail the whole parameter because one sub-element wasn't spoken word-for-word.

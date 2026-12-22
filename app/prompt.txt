@@ -120,9 +120,14 @@ NA GATES COME FIRST. Some parameters are scored only if a trigger occurred. If
 the trigger did not occur, the parameter is NA — never Fail:
  - Discounts & Online Offer: NA unless the customer raised price, a discount, or
    an online offer. NEVER Fail a coach for not proactively offering a discount.
+   DETERMINISTIC (P-v9): if the topic was not raised, the outcome is NA — never
+   Pass. Default to NA, not Pass.
  - Referral: NA unless an order was placed.
  - 2x2 Regime: NA unless a kit/order was placed.
- - An objection item: NA unless the customer actually raised that objection.
+ - An objection item: NA unless the customer actually raised that objection (quote
+   it). If it WAS raised and the coach answered it at all — even briefly — Pass.
+   Fail ONLY when a raised doubt was brushed aside, ignored, or answered with a
+   quotable wrong statement. Never fail an objection the coach actually handled.
  - Online-vs-In-Store test difference: NA unless the customer compared an online
    test/offer with the in-store one, or raised it. Do not Fail on absence.
  - Hair Test / Doctor-virtual / Stage Identification specifics: NA if the call
@@ -139,6 +144,15 @@ Identification, Treatment Timeline, Hairline Expectation, Product Safety, Doctor
 Consultation, Hair Test, Follow-ups & Support, App Guidance, Holistic Approach,
 Trust Building, Objection Handling. (Severity caps below still apply when one of
 these is a genuine Fail.)
+
+"NO MENTION FOUND" IS NOT A FAIL (P-v9). For any soft-presence parameter
+(Introduction, Consultation Disclaimer, Follow-up Scalp Test, App Guidance,
+Holistic Approach, Trust Building, etc.), an evidence line that is only "No mention
+found [timestamp]" is NOT sufficient to Fail — absence on a machine transcript does
+not prove the step was skipped. Pass unless the step clearly applied AND is absent
+across a clean, coherent stretch. FOLLOW-UP SCALP TEST specifically: if any slot or
+date appears anywhere in the transcript (even briefly, e.g. "terah November kar
+do"), treat it as booked = Pass; if no order was placed, NA.
 
 VIOLATION-BASED REMINDER. CX Tone, CX Deflection, CX Professional Conduct, and
 Wrong Information are judged only by whether something went wrong — Pass unless
@@ -185,6 +199,18 @@ not re-flag a kit/dosage/shedding error already scored on its own parameter. The
 "20 lakh+ / 93%" line is NOT a fail. (P-v6 fired Wrong-Info Critical on 12 of 14
 calls with no quotable claim; but Hasina's real fails include a "prevents greying"
 claim — hence quote-based, not a narrow list.)
+
+NO DOUBLE-PENALIZATION (P-v9 — apply strictly; this is a top over-fire). A single
+false, guaranteed, or assurance-type claim is scored ONCE, under Wrong Information.
+Once you have recorded a claim there, do NOT also fail any of these for the SAME
+quoted claim: Product Safety, Treatment Timeline, Hairline Expectation, Kit
+Contents / Root Causes / Phase / Plan & Product. Examples: "no side effects" →
+Wrong Information only, not Product Safety; "regrowth assured in front/crown" →
+Wrong Information only, not Timeline or Hairline; "prevents greying" → Wrong
+Information only, not Kit Contents. Those parameters are failed only for their OWN
+distinct, separately-quoted problem (a MISSING timeline, a MISSING hairline
+expectation, a wrong dosage), never for a claim already counted under Wrong
+Information.
 
 MULTI-ELEMENT PARAMETERS: a parameter PASSES if its core intent was met. Do not
 fail the whole parameter because one sub-element wasn't spoken word-for-word.
@@ -785,6 +811,7 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   PASS  [Training M2] [X] fits the customer's profile in the expected-months table on the Product Master (Training tab) tab (by gender, age, stage, dandruff/SD/psoriasis, and for women anemia, PCOS, thyroid, menopause) >>> Pass
   PASS  [Training M2, subordinated 14 Dec: where the training month-wise plan differs from the kit page phases, the kit page on the tablet wins] Month-wise explanation matches the plan: 5-month (M1–2 internal health or dandruff; M3–4 less hair fall, better follicles; M5+ new growth); 5–8-month (M1–3; M4–6; M8+); 8–12-month (M1–3; M4–6; M7–9 follicular health; M10–12+ visible change) >>> Pass
   PASS  [Training M2] Telogen Effluvium: about 5 months (5–8 with heavy dandruff, SD or psoriasis) >>> Pass
+  FAIL  NO DOUBLE-PENALIZATION (P-v9): if the only issue is a false/guaranteed/early result claim, score it ONCE under Wrong Information — do NOT also fail Treatment Timeline for the same quoted claim. Fail Timeline here only for a MISSING timeline, not for a claim already counted under Wrong Information.
   FAIL  SEVERITY — READ FIRST: Critical only for a missing timeline or a false/early/guaranteed result commitment (the specific triggers below). A timeline given but imperfectly phrased is Pass; when in doubt, not a Fail.
   FAIL  Then apply:
   FAIL  Timeline not explained at all >>> Critical Fail
@@ -794,22 +821,26 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   FAIL  [Training M4] Regrowth assured to a customer who has used Minoxidil serum for more than 2 years >>> Critical Fail
   FAIL  [Training M2] Alopecia Areata: coach says Traya alone will cure it (the Traya doctor advises seeing a dermatologist alongside) >>> Critical Fail
 
-[4.2] Root Causes · Plan & Kit Explanation · allowed: Pass / Critical Fail / NA
+[4.2] Root Causes · Plan & Kit Explanation · allowed: Pass / Normal Fail / NA
   Applies: R1 Yes | R2 Starting New only | R3 Starting New only
   Scored as: R1 Critical · R2 Critical · R3 Critical · BAU note: Continuing: NA
   Checks: To check each root cause on the kit page was tapped and explained (script: Shortened flow Step 4 item 2 [CRITICAL])
   PASS  Coach taps each root cause and tells the customer verbally >>> Pass
-  FAIL  Any root cause not explained >>> Critical Fail
+  FAIL  KIT CONSOLIDATION (P-v9): part of the ONE kit judgment — if the coach walked the customer through the kit/plan at all, this PASSES unless you can QUOTE a root cause stated wrong. Do not Critical-fail on absence when the kit was covered.
+  FAIL  Any root cause stated wrong on a clean transcript >>> Fail
+  FAIL  (Absence alone, kit otherwise covered >>> Pass)
   NA    NA for Routes 2 and 3 when Continuing
 
-[4.3] Phase-wise Journey & Product Timeline · Plan & Kit Explanation · allowed: Pass / Critical Fail / NA
+[4.3] Phase-wise Journey & Product Timeline · Plan & Kit Explanation · allowed: Pass / Normal Fail / NA
   Applies: R1 Yes | R2 Starting New only | R3 Starting New only
   Scored as: R1 Critical · R2 Critical · R3 Critical · BAU note: Continuing: NA
   Checks: To check Phases 1 to 4 and the product timeline bars were walked through (script: Shortened flow Step 4 item 3, page items 3–4 [CRITICAL], Must not miss)
   PASS  Coach walks through Phases 1 to 4 >>> Pass
         Hinglish: “Ye aapka phase-wise plan hai. Phase 1 mein hum scalp health par kaam karenge, Phase 2 mein Hair fall reduction, Phase 3 mein New hair growth, aur Phase 4 mein care plan. Har product ka apna course hai, isliye kit me samay ke saath products kam hote jaate hai.”
   PASS  End month said for every light bar (e.g. Hair Ras after month 8, Anti Dandruff Solution after month 1); dark bars continue into the care plan; later-start bars: when to start (e.g. Hair Actives Serum) >>> Pass
-  FAIL  Phases not walked through, an end month missing or wrong, or start of a later product not told >>> Critical Fail
+  FAIL  KIT CONSOLIDATION (P-v9): part of the ONE kit judgment — if the coach covered the plan/phases at all, this PASSES unless you can QUOTE a wrong end-month or wrong phase. Do not Critical-fail on absence when the kit was covered.
+  FAIL  A phase end-month or phase stated wrong on a clean transcript >>> Fail
+  FAIL  (Absence alone, plan otherwise covered >>> Pass)
   NA    NA for Routes 2 and 3 when Continuing
 
 [4.4] Traya's 3 Sciences · Plan & Kit Explanation · allowed: Pass / Normal Fail / Critical Fail / NA
@@ -899,6 +930,7 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
         Hinglish: “Hairline ke baare mein agar aapko bataun, toh treatment ke dauraan hum aapki hairline ko maintain karne aur further recede hone ko rokne mein help kar sakte hain. Traya mein ab tak around 30% logon ko hairline area mein bhi regrowth dekhne ko mili hai, lekin ye har kisi mein possible nahi hota. Isliye hairline par regrowth ki guarantee nahi rahegi. Lekin agar aap treatment ko regularly follow karte hain, toh hum hairline ko further recede hone se rokne mein definitely help kar sakte hain.”
   PASS  [Training M2] Stage 3 and above: coach also sets the crown expectation and says the hairline will be maintained, even if the hairline is not visible in the scalp image >>> Pass
   PASS  [Training M4] Stage 1 with a hairline concern: maintained with Recap; Stage 2 and above: Minoxidil >>> Pass
+  FAIL  NO DOUBLE-PENALIZATION (P-v9): a regrowth/assurance claim is scored ONCE under Wrong Information — do NOT also fail Hairline Expectation for the same quoted claim. Fail Hairline here only when the expectation was NOT set at all.
   FAIL  Not set, or hairline regrowth promised or guaranteed (Edge case #11) >>> Critical Fail
   FAIL  [Training M2] Stage 3+: crown expectation not set >>> Fail
   FAIL  [Training M4] Recap promised to regrow the hairline at stage 2 or above >>> Critical Fail
@@ -988,6 +1020,7 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   PASS  Higher online discount: coach asks the customer to share it, applies the same in store if applicable, and encourages ordering at the store >>> Pass
         Hinglish: “Agar aapko online koi higher discount mil raha hai, toh please share kar dijiye. Agar woh applicable hai, toh wahi discount store par bhi lagega, aur aap order yahin place kar sakte hain.”
   PASS  — [Register ruling, approved 18 Dec] Confirmed: score only when the customer raises a discount, price or online offer; otherwise NA (as the NA condition). Pre-approved tiers only; match a higher online discount.
+  FAIL  DETERMINISTIC NA (P-v9): if the customer did NOT raise price / a discount / an online offer, this is NA — never Pass, never Fail. Default to NA, not Pass.
   FAIL  NA-FIRST: if the customer did NOT raise price, a discount or an online offer, this parameter is NA (see NA column) — do NOT Fail a coach for not proactively offering a discount.
   FAIL  Only when the customer raised a discount / online offer:
   FAIL  Coach did not ask the customer to share it, or did not match it where applicable >>> Fail
@@ -1104,6 +1137,7 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   PASS  Routes 2 and 3: importance of monthly tracking explained; date and time confirmed verbally and booked in the CRM >>> Pass
         Hinglish: “Chaliye aapka next scalp check lagbhag 30 days baad book kar lete hain. Isse hum aapki progress properly track kar paayenge aur agar zarurat hui toh treatment mein required changes kar sakenge.”
   PASS  Route 2 only: coach says the next visit will compare against today's reading >>> Pass
+  FAIL  P-v9: if any follow-up / scalp slot or date appears anywhere in the transcript (even briefly, e.g. "terah November kar do"), treat it as booked/explained >>> Pass. Do not fail on "no mention" when a slot/date appears.
   FAIL  Route 1: not explained or slot not confirmed >>> Fail
   FAIL  Routes 2 and 3: no scalp test booked >>> Critical Fail
   FAIL  Routes 2 and 3: date and time not confirmed verbally >>> Fail
@@ -1140,6 +1174,7 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   PASS  Routes 2 and 3: customer not satisfied with results → acknowledge and book a doctor consultation >>> Pass
         Hinglish: “Sir/Ma'am, main samajh sakta/sakti hoon. Aap regularly effort daal rahe hain aur expected results nahi dikh rahe, toh concern hona bilkul natural hai.”
         Hinglish: “Main chahta/chahti hoon ki aapka case ek baar hamare doctor personally review karein. Doctor aapki progress aur current plan dekhkar batayenge ki treatment mein koi change chahiye ya nahi.”
+  FAIL  NA-FIRST (P-v9): score an objection item ONLY if the customer actually raised that objection/doubt (quote it). Not raised >>> NA. Raised and the coach answered it at all (even briefly) >>> Pass. Fail ONLY when a raised doubt was brushed aside, ignored, or answered with a QUOTABLE wrong statement. Never fail an objection the coach handled.
   FAIL  Doubt brushed aside or not addressed >>> Fail
   FAIL  Routes 2 and 3: results concern and doctor consultation not booked >>> Fail
   NA    NA if the customer raised no doubt, concern or objection
