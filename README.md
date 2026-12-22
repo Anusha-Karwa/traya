@@ -35,6 +35,7 @@ On Windows PowerShell, run `$env:OPENAI_API_KEY="your_key"` and then `python ser
 - To keep the key between Terminal sessions on a Mac, add `export OPENAI_API_KEY="your_key"` to `~/.zshrc`.
 - `local/claude-shim.js` is loaded in front of `app/index.html` and provides the page's model calls, saving and downloads. (The page was first written as a claude.ai artifact; the shim lets that code run as it is.)
 - Calls, rules and reports are saved as JSON files in `data/` (set `TRAYA_DATA_DIR` to move it). `data/` is gitignored because it holds customer data.
+- Uploaded transcripts are filled straight away, a few at a time (Stop cancels). Each call is a separate GPT request with only its own transcript and CRM fields, the framework, and the human-approved calibration rules: no earlier audit or manual verdict goes in. **Download results (.xlsx)** on the Calls page gives one workbook for every filled call (Summary, Outcomes grid, Details with evidence).
 - Calls stay in `data/` until you clear them, so a new upload is added to the earlier ones. To start a fresh set, press **Start a new batch…** on the Calls page: every call, report and comparison moves to `data/archive/<date>/` (nothing is deleted) and the list starts empty. Calibration rules and the framework stay.
 - The Google Sheets features (the Auto QA audits sheet, reading a sheet live, the combined Google Sheet) are hidden. Upload the manual audit as `.xlsx` and use **Download Excel** instead.
 
