@@ -16,15 +16,36 @@ one = lambda s: re.sub(r'\s+', ' ', str(s or '')).strip()
 
 # ---------------- rows ----------------
 ws = wb['FINAL In-Store Framework']
+# columns are found by their header, so reordering or moving columns does not break the build. Since 22 Dec the two
+# "Critical & weightage" columns live on their own tab ("Internal - Critical & Weightage"), in the same row order.
+def columns(sheet):
+    head = [one(h).lower() for h in next(sheet.iter_rows(max_row=1, values_only=True))]
+    find = lambda *keys: next((i for i, h in enumerate(head) if all(k in h for k in keys)), None)
+    return dict(param=find('parameter'), sub=find('sub-parameter'), c=find('critical', 'route 1'), d=find('critical', 'routes'),
+                desc=find('description'), ok=find('pass'), bad=find('fail'), na=find('na condition'), inputs=find('data input'))
+def body(sheet):
+    return [r for r in sheet.iter_rows(min_row=2, values_only=True) if any(r)]
+col = columns(ws)
+col['param'] = 0 if col['param'] is None else col['param']
+cell = lambda r, k: r[col[k]] if col.get(k) is not None and col[k] < len(r) else None
+crit_tab = next((n for n in wb.sheetnames if 'critical' in n.lower() and 'weight' in n.lower() and n != ws.title), None)
+crit = None
+if col['c'] is None and crit_tab:
+    cc = columns(wb[crit_tab])
+    crit = [(one(r[cc['sub']]), one(r[cc['c']]), one(r[cc['d']])) for r in body(wb[crit_tab])]
 raw, param = [], ''
-for r in ws.iter_rows(min_row=2, values_only=True):
-    if not any(r):
-        continue
-    if clean(r[0]):
-        param = one(r[0])
-    raw.append(dict(param=param, sub=one(r[1]), c=one(r[2]), d=one(r[3]), desc=str(r[4] or ''), ok=str(r[5] or ''),
-                    bad=str(r[6] or ''), na=str(r[7] or ''), inputs=str(r[8] or '')))
+for r in body(ws):
+    if clean(cell(r, 'param')):
+        param = one(cell(r, 'param'))
+    raw.append(dict(param=param, sub=one(cell(r, 'sub')), c=one(cell(r, 'c')), d=one(cell(r, 'd')), desc=str(cell(r, 'desc') or ''),
+                    ok=str(cell(r, 'ok') or ''), bad=str(cell(r, 'bad') or ''), na=str(cell(r, 'na') or ''),
+                    inputs=str(cell(r, 'inputs') or '')))
 assert len(raw) == 99, len(raw)
+if crit is not None:
+    assert len(crit) == len(raw), f'{crit_tab} has {len(crit)} rows, the framework {len(raw)}'
+    for x, (sub, c, d) in zip(raw, crit):
+        assert sub == x['sub'], f'{crit_tab} row order differs from the framework: {sub!r} vs {x["sub"]!r}'
+        x['c'], x['d'] = c, d
 
 def short_section(p):
     p = re.sub(r'\s*\(.*?\)\s*$', '', p)
@@ -173,6 +194,8 @@ VARS = {
  'Consultation route': ('CONSULTATION_ROUTE', 'Quick', 'sel:UNKNOWN|Route 1|Route 2|Route 3', ''),
  'Order placed': ('ORDER_PLACED', 'Quick', YN, ''),
  'Visitor log / CRM visit summary': ('VISITOR_LOG', 'Quick', 'ta', 'Paste it if you have it. Blank → CRM Documentation is Needs CRM'),
+ 'CRM Case Summary (latest)': ('CRM_CASE_SUMMARY', 'Quick', 'ta', 'The latest CRM case summary, if you have it. Used only to confirm a step happened'),
+ 'Store-visit comment (Hair Coach)': ('STORE_VISIT_COMMENT', 'Quick', 'ta', "The coach's store-visit comment, if you have it. Used only to confirm a step happened"),
  'Customer type (tablet)': ('CUSTOMER_TYPE', 'Visit & history', 'sel:UNKNOWN|Offline first|Online first', ''),
  'Previous store visit count': ('PRIOR_VISITS', 'Visit & history', '', 'Number'),
  'Kits used': ('KITS_USED', 'Visit & history', '', 'Number of kits'),
@@ -217,6 +240,10 @@ VARS = {
  'Conditions mentioned on the call (transcript)': (None, None, None, None),
  'Customer hesitation (transcript)': (None, None, None, None),
 }
+# the same input written another way in the sheet
+ALIAS = {'CRM visit summary / visitor log': 'Visitor log / CRM visit summary'}
+for r in rows:
+    r['inputs'] = list(dict.fromkeys(ALIAS.get(i, i) for i in r['inputs']))
 used = {}
 for r in rows:
     for i in r['inputs']:

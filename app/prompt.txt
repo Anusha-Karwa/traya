@@ -45,6 +45,9 @@ The gate also does NOT apply to the done-or-not step checks — Hair Test, Scalp
 Test Explanation, Doctor Consultation — which are clearly visible as done or not
 even in a rough transcript: score those on the normal rule, never rescue them to
 Pass. The gate is only for content-explanation params (kit, timeline, hairline).
+HAIR TEST specifically is a done-or-not check: if the transcript does not show the
+hair test being conducted AND its purpose explained, mark it FAIL — do not Pass on
+silence and do not mark "Needs CRM." (P-v6 under-fired it: passed 11/14, missed 7.)
 
 RECOGNITION GLOSSARY — the kit/presence content routinely appears in these
 garbled or transliterated forms; treat any as the behaviour being PRESENT:
@@ -157,11 +160,26 @@ keep it ONLY if you can quote the exact line that trips its specific critical
 trigger. Convert the rest to standard Fail or Pass. Never let Product Safety,
 Shedding or Wrong Information carry a Critical without a quoted false statement.
 
-ACTIVELY SCAN for prohibited or false statements: medical misstatements,
-guarantees or "faster/assured result" promises, "no side effects", wrong dosage
-framing, or any claim the script bans. The "20 lakh+ / 93%" line is the ONLY
-excepted claim (not a fail). If you find any other, mark Wrong Information = Fail
-and quote it.
+WRONG INFORMATION — QUOTE REQUIRED (this is the #1 over-fire; apply strictly).
+Wrong Information is a STANDARD fail by default. Escalate to CRITICAL ONLY when you
+can quote the exact false words. The common critical claims are:
+ (1) "no side effects" / "zero side effects";
+ (2) a guaranteed / assured / "faster" result or regrowth promise;
+ (3) wrong Minoxidil dosage framing (e.g. "1ml morning + 1ml evening" blanket);
+ (4) a fixed timeline for the shedding phase to stop;
+ (5) regrowth claimed for a non-growth serum (Hair Actives);
+ (6) "stop Minoxidil once results come";
+ (7) a custom / unapproved discount typed;
+ (8) a false product-benefit or medical-effect claim (e.g. a product "prevents/
+     stops greying", "cures" a condition, or a benefit the product does not have).
+This set is the common cases, NOT exhaustive — any other QUOTABLE, clearly-false
+factual/medical/product claim is also Critical. The hard guard is the QUOTE: if you
+cannot quote a specific false statement, it is at most a standard Fail, and usually
+a Pass. Do not infer wrong information from a garbled or partial explanation, and do
+not re-flag a kit/dosage/shedding error already scored on its own parameter. The
+"20 lakh+ / 93%" line is NOT a fail. (P-v6 fired Wrong-Info Critical on 12 of 14
+calls with no quotable claim; but Hasina's real fails include a "prevents greying"
+claim — hence quote-based, not a narrow list.)
 
 MULTI-ELEMENT PARAMETERS: a parameter PASSES if its core intent was met. Do not
 fail the whole parameter because one sub-element wasn't spoken word-for-word.
@@ -174,7 +192,9 @@ KIT-EXPLANATION SEVERITY (apply exactly, AFTER the transcript-reliability gate):
   the kit is missing entirely or materially wrong.
 - Usage & dosage: Critical only if CLEAN AND missing entirely or wrong (e.g. "1ml
   morning + 1ml evening" as a blanket instruction). Partial but correct = Pass.
-- Product safety (AYUSH): standard Fail at most, even if missing — never Critical.
+- Product safety (AYUSH): NEVER Critical, and a MISSING AYUSH/safety line = PASS
+  (not a fail). Score a standard Fail ONLY for a quoted FALSE safety claim (e.g.
+  "no side effects"). (P-v6 over-fired it 7/12, 3 as Critical; Hasina ~1.)
 - Minoxidil shedding: Critical only if CLEAN AND all four Minoxidil points are
   missed; partial coverage = standard Fail.
 - Hair Active Serum shedding: standard Fail at most, even if missing.
@@ -197,9 +217,10 @@ CRITICAL FAIL IS ALLOWED ONLY FOR THESE (Route 1): Past Hair Treatment &
 Medical History; Product Eligibility / Who Can't Use; Scalp Test Explanation;
 Stage Identification; Online-vs-In-Store Test Difference; Treatment Timeline;
 Hairline Expectation; Kit Explanation (Root Causes, Phase Journey, Plan &
-Product, Product-Safety guidance only when a FALSE safety claim is made); Dosage;
+Product — Product Safety is NOT critical-eligible); Dosage;
 Shedding (per the Minoxidil rule); Referral (ONLY if an order was placed and
-referral not pitched); No False Commitment / Wrong Information; CRM Documentation;
+referral not pitched); No False Commitment / Wrong Information (ONLY on a QUOTED
+false statement — see the WRONG INFORMATION block); CRM Documentation;
 CX Professional Conduct; CX Deflection; CX Tone (pace); CX Overcomplication; the
 safety SOP objections (migraine, heart, recent surgery, pregnancy/breastfeeding,
 liver/dialysis, etc.); and objection-handling answers that contain wrong
@@ -253,13 +274,14 @@ VISIT_DURATION (min): {{VISIT_DURATION}}
 Consultation route: {{CONSULTATION_ROUTE}}   <!-- used in 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 2.1, 2.2, 2.3, 2.4, 2.5, 3.1, 3.2, 3.3 … -->
 Order placed: {{ORDER_PLACED}}   <!-- used in 5.4, 5.7, 5.8, 5.9, 6.1, 6.2, 6.4, 6.5, OH-04, OH-06 -->
 Visitor log / CRM visit summary: {{VISITOR_LOG}}   <!-- used in 3.7, 7.6, 7.8 -->
+CRM Case Summary (latest): {{CRM_CASE_SUMMARY}}   <!-- used in 7.8 -->
+Store-visit comment (Hair Coach): {{STORE_VISIT_COMMENT}}   <!-- used in 7.8 -->
 Customer type (tablet): {{CUSTOMER_TYPE}}   <!-- used in 1.1, 3.5 -->
 Previous store visit count: {{PRIOR_VISITS}}   <!-- used in 1.1 -->
 Kits used: {{KITS_USED}}   <!-- used in 1.1, 1.2, 1.4, 3.4, 3.5, 4.8, 8.2, OH-14 -->
 Last order date (CRM): {{LAST_ORDER_DATE}}   <!-- used in 1.1, 1.4, 1.5, 5.2 -->
 Last visit date: {{LAST_VISIT_DATE}}   <!-- used in 1.2, 8.2 -->
 Continuing / Starting New: {{CONTINUING_OR_NEW}}   <!-- used in 1.5, 2.1, 3.6, 4.1, 4.2, 4.3, 4.6, 5.1 -->
-Recording start (greeting captured): {{RECORDING_START}}   <!-- used in 1.2, 1.3 -->
 Doctor consultation (tablet): {{DOCTOR_CONSULT_HISTORY}}   <!-- used in 1.2 -->
 Previous scalp test score: {{PREVIOUS_SCALP_SCORE}}   <!-- used in 3.5, 4.1 -->
 Reorder tag: {{REORDER_TAG}}   <!-- used in 5.2, 5.3 -->
@@ -286,7 +308,6 @@ Approved discount tiers live: {{APPROVED_DISCOUNTS}}   <!-- used in 5.6, 7.7, OH
 Doctor consult booked (with reason): {{DOCTOR_CONSULT_BOOKED}}   <!-- used in 2.5, 7.4, OH-09, SOP-01, SOP-02, SOP-03, SOP-04, SOP-05 -->
 Doctor consult fee (CRM): {{DOCTOR_CONSULT_FEE}}   <!-- used in 2.5, 7.7 -->
 Follow-up scalp test booking: {{FOLLOWUP_SCALP_TEST}}   <!-- used in 6.5 -->
-Customer wants to return: {{CUSTOMER_WANTS_RETURN}}   <!-- used in 5.9 -->
 App installed: {{APP_INSTALLED}}   <!-- used in 6.1 -->
 Product master: {{PRODUCT_MASTER}}   <!-- used in 2.3, 4.3, 4.6, 4.7, 4.8, 6.2, 7.7, SOP-04 -->
 Referral program terms: {{REFERRAL_TERMS}}   <!-- used in 7.5 -->
@@ -374,6 +395,11 @@ R17. Parked: Gaps 3, 6, 9, 11, 18, 26, 28, 36, 38, 40, 47 parked — rows unchan
 - GLOBAL CALIBRATION (added 21 Dec, P-v4 / FL-v1.3, after Luna 5.6 scored 58.7% family on 8 English calls with near-universal over-failing — 96 over-fails vs 19 under, over-failing in 32 of 36 parameters). Your most common error is OVER-FAILING. When on the fence, choose Pass or NA, never Fail.
 - INTENT IS ENOUGH (soft-presence) — supersedes the presence-required classification above for these parameters: PASS if the coach addressed the topic at all (briefly, partially, or in different words); Fail only if it is entirely absent AND clearly applied to this customer; do not Fail for a missing scripted line. Applies to: Introduction, Consultation Disclaimer, Past Hair Treatment & Medical History, Product Eligibility / Who Can't Use, Scalp Test Explanation, Stage Identification, Treatment Timeline, Hairline Expectation, Product Safety, Doctor Consultation, Hair Test, Follow-ups & Support, App Guidance, Holistic Approach, Trust Building, Objection Handling. EXPANDED NA: Online-vs-In-Store difference, Hair Test, Doctor-virtual and Stage specifics = NA if the call never reached that step.
 - KEEP STRICT (absence IS a Fail — do not soften): Lifestyle Probing, General Probing, Consistency, Referral (if an order was placed and not pitched). These were the ONLY under-failed parameters. GLOBAL SELF-CHECK before submitting the call: human auditors fail ~10%; if you failed more than ~15% (roughly >5 of ~35 scored), re-open every Fail and convert the over-strict ones to Pass/NA. The error is one-directional — correct only toward Pass/NA.
+- TRANSCRIPT-RELIABILITY GATE (added 22 Dec, P-v5 / FL-v1.4; OVERRIDES 'absence is the evidence'). The input is machine-made (Hinglish ASR + auto speaker-diarization) and is often garbled, mis-labelled by speaker, or thin. Verified 22 Dec: the kit/3-science content IS present in the raw leadvision source for all 34 calls (products 34/34, dosage 34/34, timeline 34/34, Minoxidil 32/34) yet Luna Critical-failed the kit on calls Hasina passed 8/8 (6379230, 5485285) — so the loss is in the pipeline, not the coach and not the rule. Before failing a presence-required parameter for 'absence': (a) score on the FULL transcript, BOTH speakers (diarization often files the coach's words under the customer; it still counts as delivered); (b) match CONTENT in garbled/transliterated form (glossary below), not a scripted phrase; (c) Fail only if still absent AND the transcript is clean/coherent at that point; (d) otherwise mark 'Unverified = Pass' — never Fail, never Critical. Does NOT loosen the KEEP STRICT four.
+- RECOGNITION GLOSSARY (treat any as the behaviour being PRESENT): Three sciences = 'three science' / 'teen science' / 'santsha' / 'Dermatology Ayurveda Nutrition' in any spelling; Products/contents = serum / shampoo / oil / topicals / supplements / tablet / capsule / lotion; Product safety = ayush / 'ayush certified' / 'no side effects' / 'safe to use'; Minoxidil & dosage = minoxidil / subah / raat / morning / night / 'do' / 'two' / '1 ml' / '2 ml' / 'lifelong use'; Shedding = shedding / 'shedding phase' / jhadna / 'normal process'; Timeline = mahina / month / 'first month... second month'; Diet = 'diet plan' / 'customized diet' / nutrition. A fragmentary or phonetic rendering of any of these = present.
+- KIT-EXPLANATION SEVERITY (gated, P-v5 / FL-v1.4): apply the gate first — if the kit stretch is garbled, missing or mis-labelled, kit elements = Unverified = Pass, not Critical. Contents & Dosage = Critical only if the transcript is CLEAN there AND missing entirely/wrong (partial-but-correct = Pass). Product Safety / AYUSH = standard Fail at most, never Critical. Minoxidil shedding = Critical only if CLEAN and all four points missed. CRM CORROBORATION: if a CRM store-visit comment / case summary is supplied and confirms the step (2x2 / app walkthrough, expectation months, Minoxidil usage), use it ONLY to rescue a presence parameter from a false Fail — never to create a Fail, never over a quoted transcript violation.
+- FL-v1.5 (22 Dec) — per-parameter ROW fixes (P-v5 run showed global prompt caps were ignored; the row rule is what the model obeys). Product Safety (row 26) and Shedding (row 41) made VIOLATION-BASED: Pass unless a false claim is quoted or (shedding) entirely absent on a clean transcript — do not fail on a garbled/thin stretch. Wrong Information (row 50): fail only on a QUOTED false statement; no inference, no re-flagging a kit error already scored. Discounts (row 35): if not raised → NA, not Pass. Documentation (row 51): CONDITIONAL — if a CRM block (Case Summary + Store-visit comment) is supplied, cross-check transcript disclosures vs CRM log; if not supplied, abstain (Needs CRM). Online-vs-In-Store (row 15) unchanged — already default-NA; its low agreement is GT staleness, not a tool bug. Hair Test handled in the prompt (gate carve-out), not here.
+- FL-v1.6 (22 Dec) — HARD caps after the P-v6 run (soft rule changes were ignored). Wrong Information (row 50): STANDARD by default; Critical ONLY when you can QUOTE the exact false words — common cases listed (no side effects, guaranteed/faster result, wrong Minoxidil dosage, fixed shedding timeline, regrowth claim for a non-growth serum, 'stop Minoxidil once results come', custom discount, false product-benefit/medical claim e.g. 'prevents greying') but NOT exhaustive; any quotable clearly-false claim is Critical, and if not quotable it's at most standard, usually Pass. (P-v6: fired Critical on 12/14 with no quotable claim; backfire-checked so a real 'prevents greying' fail isn't missed.) Product Safety (row 26): removed from the critical whitelist — NEVER Critical; a missing AYUSH/safety line = PASS (matches Hasina, pending Deepali; note: loses the rare genuine 'safety skipped' fail); only a quoted false claim is a standard Fail. Hair Test re-tightened in the prompt (Fail if not conducted, never Pass/Needs-CRM on absence — watch for over-fire on garbled calls). Online-vs-In-Store corrected in the GT to NA for new-cx (framework already default-NA; GT was stale).
 </how_to_read>
 
 <status_values>
@@ -457,40 +483,37 @@ F02 Continuing / Starting New → 1.5, 2.1, 3.6, 4.1, 4.2, 4.3, 4.6, 5.1
 F03 Kit contents → 2.3, 4.3, 4.4, 4.6, 4.7, 4.8, 6.2, 7.7, OH-01, OH-11, OH-12, OH-13, OH-14, OH-15, OH-16, OH-17, OH-18, OH-19, OH-21, OH-22, OH-23, SOP-01, SOP-04, SOP-06, SOP-07, SOP-08, SOP-09, SOP-10, SOP-11, SOP-12, SOP-13
 F04 Hair test form (past treatments, conditions, medicines) → 2.2, 2.3, OH-07, OH-08, SOP-01, SOP-02, SOP-03, SOP-04, SOP-06, SOP-08, SOP-09, SOP-10, SOP-11, SOP-12, SOP-13
 F05 Order placed → 5.4, 5.7, 5.8, 5.9, 6.1, 6.2, 6.4, 6.5, OH-04, OH-06
-F06 Concern or query raised by the customer (transcript) → 1.6, 2.5, 7.3, 7.4, 8.6, OH-24, OH-25, SOP-05, SOP-07
-F07 Kits used → 1.1, 1.2, 1.4, 3.4, 3.5, 4.8, 8.2, OH-14
-F08 Doctor consult booked (with reason) → 2.5, 7.4, OH-09, SOP-01, SOP-02, SOP-03, SOP-04, SOP-05
-F09 Hair loss stage (scalp test) → 3.2, 3.3, 3.6, 3.7, 4.1, 4.6, 4.9
-F10 Gender → 4.1, 4.6, OH-20, SOP-08, SOP-12
-F11 Root causes (hair test) → 2.1, 2.4, 3.2, 4.2, 4.6
-F12 Last order date (CRM) → 1.1, 1.4, 1.5, 5.2
-F13 Serum in kit (Minoxidil / Recap / Hair Actives) → 3.6, 3.7, 4.9, 6.3
-F14 Age → 2.3, 4.1, SOP-12
-F15 Recommended plan length (kit page title) → 4.1, 5.1, OH-01
-F16 Payment mode → 5.5, 5.7, OH-05
-F17 Customer type (tablet) → 1.1, 3.5
-F18 Last visit date → 1.2, 8.2
-F19 Recording start (greeting captured) → 1.2, 1.3
-F20 Previous scalp test score → 3.5, 4.1
-F21 Reorder tag → 5.2, 5.3
-F22 Days of product left → 5.3, 5.4
-F23 Hair-loss type → 4.1, OH-10
-F24 Dandruff / SD / psoriasis → 4.1, OH-11
-F25 Products changed this visit → 4.6, 6.2
-F26 Plan chosen → 5.1, OH-02
-F27 Doctor consult fee (CRM) → 2.5, 7.7
-F28 Conditions mentioned on the call (transcript) → 2.3, SOP-01
-F29 Customer hesitation (transcript) → 5.8, OH-06
-F30 Previous store visit count → 1.1
-F31 Doctor consultation (tablet) → 1.2
-F32 Eligible to order → 5.2
-F33 Language preference → 7.6
-F34 Online test result → 3.3
-F35 Prior Minoxidil use → 4.1
-F36 8-month kit chosen upfront → 5.1
-F37 Follow-up scalp test booking → 6.5
-F38 Customer wants to return → 5.9
-F39 App installed → 6.1
+F06 Kits used → 1.1, 1.2, 1.4, 3.4, 3.5, 4.8, 8.2, OH-14
+F07 Doctor consult booked (with reason) → 2.5, 7.4, OH-09, SOP-01, SOP-02, SOP-03, SOP-04, SOP-05
+F08 Hair loss stage (scalp test) → 3.2, 3.3, 3.6, 3.7, 4.1, 4.6, 4.9
+F09 Gender → 4.1, 4.6, OH-20, SOP-08, SOP-12
+F10 Root causes (hair test) → 2.1, 2.4, 3.2, 4.2, 4.6
+F11 Last order date (CRM) → 1.1, 1.4, 1.5, 5.2
+F12 Serum in kit (Minoxidil / Recap / Hair Actives) → 3.6, 3.7, 4.9, 6.3
+F13 Age → 2.3, 4.1, SOP-12
+F14 Recommended plan length (kit page title) → 4.1, 5.1, OH-01
+F15 Payment mode → 5.5, 5.7, OH-05
+F16 Customer type (tablet) → 1.1, 3.5
+F17 Last visit date → 1.2, 8.2
+F18 Previous scalp test score → 3.5, 4.1
+F19 Reorder tag → 5.2, 5.3
+F20 Days of product left → 5.3, 5.4
+F21 Hair-loss type → 4.1, OH-10
+F22 Dandruff / SD / psoriasis → 4.1, OH-11
+F23 Products changed this visit → 4.6, 6.2
+F24 Plan chosen → 5.1, OH-02
+F25 Doctor consult fee (CRM) → 2.5, 7.7
+F26 CRM Case Summary (latest) → 7.8
+F27 Store-visit comment (Hair Coach) → 7.8
+F28 Previous store visit count → 1.1
+F29 Doctor consultation (tablet) → 1.2
+F30 Eligible to order → 5.2
+F31 Language preference → 7.6
+F32 Online test result → 3.3
+F33 Prior Minoxidil use → 4.1
+F34 8-month kit chosen upfront → 5.1
+F35 Follow-up scalp test booking → 6.5
+F36 App installed → 6.1
 </step_0_call_facts>
 
 <!-- ═══════════════════════════ THE FRAMEWORK ═══════════════════════════ -->
@@ -827,6 +850,8 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   FAIL  Route 1: compliance statement missing, or a precaution not read or asked >>> Fail (standard)
   FAIL  Routes 2 and 3: applicable 'Who Can't Use' conditions not explained or explained wrongly >>> Fail (standard)
   FAIL  [Training M4] Coach says Minoxidil or Recap has no side effects at all >>> Critical Fail (false safety claim)
+  FAIL  — [FL-v1.5 22 Dec, model calibration] GATE: treat this as VIOLATION-BASED, not presence-based. PASS unless you can quote a false safety claim OR a precaution skipped for a condition the customer actually disclosed. A missing generic AYUSH/compliance statement in a garbled or thin transcript is NOT a fail — Pass.
+  FAIL  — [FL-v1.6 22 Dec, HARD] Product Safety is NEVER Critical — removed from the critical whitelist entirely (overrides the M4 line above). The ONLY thing scored here is a QUOTED false safety claim (e.g. 'no side effects'), which is a standard Fail. A missing or unstated AYUSH / safety / compliance line = PASS, matching current human QA (Hasina passes it on ~all calls; pending Deepali to ratify vs the script). If you cannot quote a false claim, Pass. (P-v6 run: the tool still failed this on 7 of 12 calls, 3 as Critical; Hasina ~1.)
   NA    NA if no kit or plan was discussed
 
 [4.8] Long-term or Lifelong Use · Plan & Kit Explanation · allowed: Pass / Critical Fail / NA
@@ -943,6 +968,7 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   FAIL  Only when the customer raised a discount / online offer:
   FAIL  Coach did not ask the customer to share it, or did not match it where applicable >>> Fail
   FAIL  Custom or unapproved discount typed >>> Fail here; scored once as Critical under Wrong Information (ruling 14 Dec)
+  FAIL  — [FL-v1.5 22 Dec, model calibration] If the customer did not raise price/discount/offer, mark NA — NOT Pass.
   NA    NA if the customer did not raise price, a discount or an online offer
 
 [5.7] Order & Payment · Order: First Order / Reorder · allowed: Pass / Normal Fail / Critical Fail / NA
@@ -1030,6 +1056,7 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   FAIL  [Training M4] Any of the three Recap points missed >>> Fail (standard)
   FAIL  Hair Active Serum / Recap shedding missing or partial >>> Fail (standard)
   FAIL  Regrowth claimed for an active (non-growth) serum such as Hair Actives (Edge case #12) >>> Critical Fail (false claim)
+  FAIL  — [FL-v1.5 22 Dec, model calibration] GATE: score shedding ONLY when Minoxidil (or the relevant serum) is in the plan. Fail only if (a) you can quote a false/fixed shedding timeline, or (b) shedding is entirely absent on a CLEAN, coherent transcript. On a garbled or thin transcript, Pass — do not fail on an unreadable stretch. (Aligns to human QA: Hasina failed this on 1 of 32 calls; the tool was failing 19 of 32.)
   NA    NA if none of Minoxidil, Recap or Hair Active Serum is in the plan / Route 1, no order placed: still REQUIRED when the serum is part of the recommended kit — shedding is explained even without a purchase (ruling 14 Dec); otherwise NA
 
 [6.4] Follow-ups & Support · Usage, App & Follow-up · allowed: Pass / Normal Fail / NA
@@ -1131,8 +1158,9 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   PASS  Everything said is correct and approved; if unsure, coach says they will check and confirm >>> Pass
   PASS  [Named examples, 14 Dec] Scored once HERE as Critical: unapproved claim figures (but NOT the 20 lakh / 93% trust line — see the ruling below); custom/unapproved discount; unapproved delivery promise; "longer plan guarantees a better result"; "existing hair becomes thicker" (correct: new hair grows back thicker); greying reversal promised (Hair Ras only delays further premature greying); guaranteed results or timelines; hairline regrowth promised; regrowth promised on a transplanted area or for Stage 6/coin-size patch
   FAIL  False information, or a commitment Traya has not approved >>> Critical Fail
-  FAIL  — [Register ruling, approved 18 Dec] The "20 lakh+ / 93% saw results" claims line is NOT a critical markdown — not a critical fail, and not flagged (treat as pass/neutral). This overrides the 14-Dec no-claims ruling; QA/training to ratify it as the single standard.
+  FAIL  — [Register ruling, approved 18 Dec] The "20 lakh+ / 93% saw results" claims line is NOT a critical markdown — not a critical fail, and not flagged (treat as pass/neutral).
   FAIL  — [Register ruling, approved 18 Dec] No double penalisation: a banned claim is scored once under its own parameter, not counted again here under Wrong Information.
+  FAIL  — [FL-v1.6 22 Dec, HARD] Wrong Information is STANDARD by default. Escalate to Critical ONLY when you can QUOTE the exact false words. The common critical claims are: (1) 'no side effects' / 'zero side effects'; (2) a guaranteed / assured / 'faster' result or regrowth promise; (3) wrong Minoxidil dosage framing (e.g. '1ml morning + 1ml evening' blanket); (4) a fixed timeline for the shedding phase to stop; (5) regrowth claimed for a non-growth serum (Hair Actives); (6) 'stop Minoxidil once results come'; (7) a custom / unapproved discount typed; (8) a false product-benefit or medical-effect claim (e.g. a product 'prevents/stops greying', 'cures' a condition, or a benefit the product does not have). This set is the common cases, NOT exhaustive — any other QUOTABLE, clearly-false factual/medical/product claim is also Critical. The hard guard is the QUOTE: if you cannot quote a specific false statement, it is at most a standard Fail, and usually a Pass. Do not infer wrongness from a garbled or partial explanation, and do not re-flag a kit/dosage/shedding error already scored on its own parameter. (P-v6 fired Critical on 12/14 calls with no quotable claim; but Hasina's real fails include a 'prevents greying' claim — hence quote-based, not a narrow list.)
 
 [7.8] CRM Documentation · Closing & Throughout · allowed: Pass / Critical Fail
   Applies: R1 Yes | R2 Yes | R3 Yes
@@ -1141,6 +1169,7 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   PASS  Route 1: all required information updated correctly and completely >>> Pass
   PASS  Routes 2 and 3: visit summary covers consistency with treatment, results noticed, feedback, whether the next review slot was booked, follow-up date and scalp observations; outcome and treatment status correct (no formal call disposition needed) >>> Pass
   FAIL  Required information missing or wrong >>> Critical Fail
+  FAIL  — [FL-v1.5 22 Dec] CONDITIONAL on a CRM block being supplied with the call (CRM Case Summary + Store-visit comment). IF supplied: compare what the customer disclosed in the transcript (past treatments, ongoing medications, medical conditions) against what the CRM logs; Critical Fail if the CRM omits or contradicts a disclosure (e.g. customer says he used Minoxidil 2 months but CRM logs 'Past treatment: no'). IF NO CRM block is supplied: mark 'Needs CRM' and ABSTAIN — do not Fail and do not Pass. This cannot be scored from the transcript alone.
   NA    - (needs the CRM visit summary; cannot be scored from the transcript alone)
 
 [8.1] Professional Conduct · CX Parameters · allowed: Pass / Critical Fail

@@ -29,6 +29,9 @@ The gate also does NOT apply to the done-or-not step checks — Hair Test, Scalp
 Test Explanation, Doctor Consultation — which are clearly visible as done or not
 even in a rough transcript: score those on the normal rule, never rescue them to
 Pass. The gate is only for content-explanation params (kit, timeline, hairline).
+HAIR TEST specifically is a done-or-not check: if the transcript does not show the
+hair test being conducted AND its purpose explained, mark it FAIL — do not Pass on
+silence and do not mark "Needs CRM." (P-v6 under-fired it: passed 11/14, missed 7.)
 
 RECOGNITION GLOSSARY — the kit/presence content routinely appears in these
 garbled or transliterated forms; treat any as the behaviour being PRESENT:
@@ -141,11 +144,26 @@ keep it ONLY if you can quote the exact line that trips its specific critical
 trigger. Convert the rest to standard Fail or Pass. Never let Product Safety,
 Shedding or Wrong Information carry a Critical without a quoted false statement.
 
-ACTIVELY SCAN for prohibited or false statements: medical misstatements,
-guarantees or "faster/assured result" promises, "no side effects", wrong dosage
-framing, or any claim the script bans. The "20 lakh+ / 93%" line is the ONLY
-excepted claim (not a fail). If you find any other, mark Wrong Information = Fail
-and quote it.
+WRONG INFORMATION — QUOTE REQUIRED (this is the #1 over-fire; apply strictly).
+Wrong Information is a STANDARD fail by default. Escalate to CRITICAL ONLY when you
+can quote the exact false words. The common critical claims are:
+ (1) "no side effects" / "zero side effects";
+ (2) a guaranteed / assured / "faster" result or regrowth promise;
+ (3) wrong Minoxidil dosage framing (e.g. "1ml morning + 1ml evening" blanket);
+ (4) a fixed timeline for the shedding phase to stop;
+ (5) regrowth claimed for a non-growth serum (Hair Actives);
+ (6) "stop Minoxidil once results come";
+ (7) a custom / unapproved discount typed;
+ (8) a false product-benefit or medical-effect claim (e.g. a product "prevents/
+     stops greying", "cures" a condition, or a benefit the product does not have).
+This set is the common cases, NOT exhaustive — any other QUOTABLE, clearly-false
+factual/medical/product claim is also Critical. The hard guard is the QUOTE: if you
+cannot quote a specific false statement, it is at most a standard Fail, and usually
+a Pass. Do not infer wrong information from a garbled or partial explanation, and do
+not re-flag a kit/dosage/shedding error already scored on its own parameter. The
+"20 lakh+ / 93%" line is NOT a fail. (P-v6 fired Wrong-Info Critical on 12 of 14
+calls with no quotable claim; but Hasina's real fails include a "prevents greying"
+claim — hence quote-based, not a narrow list.)
 
 MULTI-ELEMENT PARAMETERS: a parameter PASSES if its core intent was met. Do not
 fail the whole parameter because one sub-element wasn't spoken word-for-word.
@@ -158,7 +176,9 @@ KIT-EXPLANATION SEVERITY (apply exactly, AFTER the transcript-reliability gate):
   the kit is missing entirely or materially wrong.
 - Usage & dosage: Critical only if CLEAN AND missing entirely or wrong (e.g. "1ml
   morning + 1ml evening" as a blanket instruction). Partial but correct = Pass.
-- Product safety (AYUSH): standard Fail at most, even if missing — never Critical.
+- Product safety (AYUSH): NEVER Critical, and a MISSING AYUSH/safety line = PASS
+  (not a fail). Score a standard Fail ONLY for a quoted FALSE safety claim (e.g.
+  "no side effects"). (P-v6 over-fired it 7/12, 3 as Critical; Hasina ~1.)
 - Minoxidil shedding: Critical only if CLEAN AND all four Minoxidil points are
   missed; partial coverage = standard Fail.
 - Hair Active Serum shedding: standard Fail at most, even if missing.
@@ -181,9 +201,10 @@ CRITICAL FAIL IS ALLOWED ONLY FOR THESE (Route 1): Past Hair Treatment &
 Medical History; Product Eligibility / Who Can't Use; Scalp Test Explanation;
 Stage Identification; Online-vs-In-Store Test Difference; Treatment Timeline;
 Hairline Expectation; Kit Explanation (Root Causes, Phase Journey, Plan &
-Product, Product-Safety guidance only when a FALSE safety claim is made); Dosage;
+Product — Product Safety is NOT critical-eligible); Dosage;
 Shedding (per the Minoxidil rule); Referral (ONLY if an order was placed and
-referral not pitched); No False Commitment / Wrong Information; CRM Documentation;
+referral not pitched); No False Commitment / Wrong Information (ONLY on a QUOTED
+false statement — see the WRONG INFORMATION block); CRM Documentation;
 CX Professional Conduct; CX Deflection; CX Tone (pace); CX Overcomplication; the
 safety SOP objections (migraine, heart, recent surgery, pregnancy/breastfeeding,
 liver/dialysis, etc.); and objection-handling answers that contain wrong
