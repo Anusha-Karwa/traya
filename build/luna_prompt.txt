@@ -25,13 +25,18 @@ behaviour is "absent":
      Critical). Absence you cannot trust is not evidence of absence.
 This gate does NOT loosen the KEEP-STRICT four (Lifestyle Probing, General
 Probing, Consistency, Referral) — score those exactly as strictly as before.
-The gate also does NOT apply to the done-or-not step checks — Hair Test, Scalp
-Test Explanation, Doctor Consultation — which are clearly visible as done or not
-even in a rough transcript: score those on the normal rule, never rescue them to
-Pass. The gate is only for content-explanation params (kit, timeline, hairline).
-HAIR TEST specifically is a done-or-not check: if the transcript does not show the
-hair test being conducted AND its purpose explained, mark it FAIL — do not Pass on
-silence and do not mark "Needs CRM." (P-v6 under-fired it: passed 11/14, missed 7.)
+The gate also does NOT apply to the done-or-not step checks — Scalp Test
+Explanation, Doctor Consultation — which are clearly visible as done or not even in
+a rough transcript: score those on the normal rule, never rescue them to Pass. The
+gate is only for content-explanation params (kit, timeline, hairline).
+HAIR TEST (corrected P-v8): per the BAU form this parameter asks ONLY whether the
+coach explained the PURPOSE of the hair test — why it is done, i.e. to identify the
+root causes of the customer's hair loss for an accurate, personalised plan. It is
+NOT about whether the test was physically conducted. PASS if the coach gives any
+reason for the hair test (root cause / accurate diagnosis / personalised plan), in
+any phrasing or garbled form. FAIL only if the purpose is absent AND the transcript
+is clean at that point. Never "Needs CRM." Scope: only English/Hinglish calls are
+in scope; Telugu calls are excluded upstream.
 
 RECOGNITION GLOSSARY — the kit/presence content routinely appears in these
 garbled or transliterated forms; treat any as the behaviour being PRESENT:
@@ -169,6 +174,17 @@ MULTI-ELEMENT PARAMETERS: a parameter PASSES if its core intent was met. Do not
 fail the whole parameter because one sub-element wasn't spoken word-for-word.
 Apply the severity rules below.
 
+KIT CONSOLIDATION (score the kit the way a human auditor does — ONE judgment, not
+four). A human auditor asks a single question: "was the kit explained?" You score
+four boxes (Contents / Plan & Product, Dosage, Product Safety, Shedding). If the
+coach walked the customer through the kit AT ALL — named the products, showed or
+explained the regime/usage, or covered the plan — then ALL FOUR kit boxes PASS,
+UNLESS you can QUOTE a specific wrong statement, or (for a critical-eligible row)
+an element entirely missing on a clean transcript. Do NOT fail individual kit boxes
+merely because each sub-element wasn't spoken separately. This is the #1 over-fire
+on clean in-scope transcripts. A quotable wrong dosage, or Minoxidil shedding
+entirely omitted, still fails per the rows below.
+
 KIT-EXPLANATION SEVERITY (apply exactly, AFTER the transcript-reliability gate):
 - Gate first: if the kit stretch is garbled, missing, or mis-labelled by speaker,
   the kit elements are Unverified = Pass, NOT Critical.
@@ -214,6 +230,11 @@ standard Fail.
 FIXED RULINGS (do not override):
 - The "20 lakh+ users / 93% saw results" line is NOT a critical fail and is not
   flagged.
+- Trust Building: default PASS. It passes if the coach shows ANY rapport,
+  reassurance or confidence-building. It is NOT failed for omitting the (now-banned)
+  "20 lakh+ / 93%" claim line — omitting that line is CORRECT. Fail only if the
+  transcript is clean and shows zero trust-building effort; never Critical (a spoken
+  claim figure is scored once under Wrong Information, not here).
 - Referral: NA if no order placed; Critical only if order placed and not pitched.
 - 2x2 Regime: NA if no kit placed; standard Fail (not Critical) if kit placed and
   not mentioned.

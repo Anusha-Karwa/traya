@@ -41,13 +41,18 @@ behaviour is "absent":
      Critical). Absence you cannot trust is not evidence of absence.
 This gate does NOT loosen the KEEP-STRICT four (Lifestyle Probing, General
 Probing, Consistency, Referral) — score those exactly as strictly as before.
-The gate also does NOT apply to the done-or-not step checks — Hair Test, Scalp
-Test Explanation, Doctor Consultation — which are clearly visible as done or not
-even in a rough transcript: score those on the normal rule, never rescue them to
-Pass. The gate is only for content-explanation params (kit, timeline, hairline).
-HAIR TEST specifically is a done-or-not check: if the transcript does not show the
-hair test being conducted AND its purpose explained, mark it FAIL — do not Pass on
-silence and do not mark "Needs CRM." (P-v6 under-fired it: passed 11/14, missed 7.)
+The gate also does NOT apply to the done-or-not step checks — Scalp Test
+Explanation, Doctor Consultation — which are clearly visible as done or not even in
+a rough transcript: score those on the normal rule, never rescue them to Pass. The
+gate is only for content-explanation params (kit, timeline, hairline).
+HAIR TEST (corrected P-v8): per the BAU form this parameter asks ONLY whether the
+coach explained the PURPOSE of the hair test — why it is done, i.e. to identify the
+root causes of the customer's hair loss for an accurate, personalised plan. It is
+NOT about whether the test was physically conducted. PASS if the coach gives any
+reason for the hair test (root cause / accurate diagnosis / personalised plan), in
+any phrasing or garbled form. FAIL only if the purpose is absent AND the transcript
+is clean at that point. Never "Needs CRM." Scope: only English/Hinglish calls are
+in scope; Telugu calls are excluded upstream.
 
 RECOGNITION GLOSSARY — the kit/presence content routinely appears in these
 garbled or transliterated forms; treat any as the behaviour being PRESENT:
@@ -185,6 +190,17 @@ MULTI-ELEMENT PARAMETERS: a parameter PASSES if its core intent was met. Do not
 fail the whole parameter because one sub-element wasn't spoken word-for-word.
 Apply the severity rules below.
 
+KIT CONSOLIDATION (score the kit the way a human auditor does — ONE judgment, not
+four). A human auditor asks a single question: "was the kit explained?" You score
+four boxes (Contents / Plan & Product, Dosage, Product Safety, Shedding). If the
+coach walked the customer through the kit AT ALL — named the products, showed or
+explained the regime/usage, or covered the plan — then ALL FOUR kit boxes PASS,
+UNLESS you can QUOTE a specific wrong statement, or (for a critical-eligible row)
+an element entirely missing on a clean transcript. Do NOT fail individual kit boxes
+merely because each sub-element wasn't spoken separately. This is the #1 over-fire
+on clean in-scope transcripts. A quotable wrong dosage, or Minoxidil shedding
+entirely omitted, still fails per the rows below.
+
 KIT-EXPLANATION SEVERITY (apply exactly, AFTER the transcript-reliability gate):
 - Gate first: if the kit stretch is garbled, missing, or mis-labelled by speaker,
   the kit elements are Unverified = Pass, NOT Critical.
@@ -230,6 +246,11 @@ standard Fail.
 FIXED RULINGS (do not override):
 - The "20 lakh+ users / 93% saw results" line is NOT a critical fail and is not
   flagged.
+- Trust Building: default PASS. It passes if the coach shows ANY rapport,
+  reassurance or confidence-building. It is NOT failed for omitting the (now-banned)
+  "20 lakh+ / 93%" claim line — omitting that line is CORRECT. Fail only if the
+  transcript is clean and shows zero trust-building effort; never Critical (a spoken
+  claim figure is scored once under Wrong Information, not here).
 - Referral: NA if no order placed; Critical only if order placed and not pitched.
 - 2x2 Regime: NA if no kit placed; standard Fail (not Critical) if kit placed and
   not mentioned.
@@ -611,10 +632,10 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   PASS  Routes 2 and 3, Starting New: full hair test; coach goes through every question and actively clicks an option on every page, even where the pre-filled answer looks correct >>> Pass
         Hinglish: “Aapka treatment three months se zyada band raha hai, isliye hum hair test ek baar dobara karenge, taaki aapka plan aapki current condition ke basis par bane.”
   PASS  [Training M2] Coach can name the hair-loss type correctly where it comes up: Androgenetic Alopecia (gradual, chronic, pattern), Telogen Effluvium (sudden, after a trigger such as surgery, fever, stress, weight loss, postpartum, iron deficiency, hypothyroidism), Alopecia Areata (coin-sized patches, autoimmune) >>> Pass
-  FAIL  Route 1: hair test not done or purpose not told >>> Fail
+  FAIL  Route 1 (P-v8 — PURPOSE-ONLY per BAU form): the PURPOSE of the hair test not explained, i.e. no reason given for it (root causes / accurate diagnosis / personalised plan), on a clean transcript >>> Fail. NOT about whether the test was physically conducted.
   FAIL  Routes 2 and 3, Continuing: hair test repeated without need >>> Fail
   FAIL  Route 2, Continuing: reason for not repeating not told >>> Fail
-  FAIL  Starting New: hair test skipped, or pre-filled answers not actively re-clicked >>> Critical Fail
+  FAIL  Starting New: pre-filled answers not actively re-clicked >>> Critical Fail
   FAIL  [Training M2] Telogen Effluvium described as permanent pattern baldness, or Alopecia Areata described as curable >>> Fail (also mark under No False Commitment)
 
 [2.2] Past Hair Treatment & Medical History · Hair Test & Medical Check · allowed: Pass / Critical Fail
@@ -809,6 +830,7 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   Applies: R1 Yes | R2 NA | R3 NA
   Scored as: R1 non-critical · R2 NA · R3 NA
   Checks: To check trust was built using Traya's credibility line (script: Route 1 §3)
+  PASS  SEVERITY — READ FIRST (P-v8): Trust Building DEFAULT-PASSES. It passes if the coach shows ANY rapport, reassurance or confidence-building. Omitting the (now-banned) 20L/93% claim line is CORRECT and PASSES — do NOT fail for its absence. Fail only on a clean transcript showing zero trust-building effort; never Critical here (a spoken claim figure is scored once under Wrong Information).
   PASS  RULING 14 Dec: no claim is to be said now — the coach builds trust without stating customer counts, success rates or similar figures >>> Pass. (Old trust line below is retained only to recognise claim statements; saying it now FAILS.)
   PASS  Route 1 (OLD, no longer approved)
         Hinglish: “Traya mein humne 20 lakh se zyada customers ko is holistic aur science-backed approach ke through help kiya hai, jismein 93% success rate hai.”
@@ -830,6 +852,7 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   PASS  [Training M3][Training M4] Purpose matches the Product Master (Training tab) tab, e.g. Minoxidil 5% for men at Stage 2+; Minoxidil 2% for women with medium or advanced widening; Recap for Stage 1 men and women with thinning or side thinning; Health Tatva for low energy and absorption; Digest Boost for acidity, bloating, burping; Gut Shuddhi for constipation; Nasal Ghrit and Calm Ras for sleep and stress >>> Pass
   PASS  [Training M3] Santulan range explained as working on hair fall caused by the hormonal condition, not on the condition itself >>> Pass
   PASS  [Training M2] Hair Ras explained as Pitta balance and hair nourishment (old 2-0-2 'booster'); new Hair Ras 01/02/05/06/09 and Hair Santulan 01/02/03 explained by the root causes they cover >>> Pass
+  FAIL  KIT CONSOLIDATION (P-v8): score the kit as ONE human-style judgment. If the coach walked the customer through the kit at all (named products / explained the regime / covered the plan), this box PASSES unless you can QUOTE a wrong product/dosage/treatment claim, or a product left materially unexplained on a CLEAN transcript. Do not fail for sub-elements not spoken separately.
   FAIL  Route 1: any product not opened or not explained, or science, actives or target missing >>> Critical Fail
   FAIL  Routes 2 and 3: plan not explained, or a new or changed product not explained >>> Critical Fail
   FAIL  Wrong product, dosage or treatment information on any product discussed >>> Critical Fail
@@ -845,6 +868,7 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   PASS  Route 1: coach states all products are FSSAI, AYUSH, Ayurvedic and FDA compliant; reads every precaution and asks if it applies; informs the doctor before ordering if one applies >>> Pass
   PASS  Routes 2 and 3: coach correctly explains the applicable 'Who Can't Use' conditions >>> Pass
   PASS  [Training M2] 'No known side-effects' is an approved claim for the herbal actives only; serums are explained honestly (possible shedding, itching, dryness) >>> Pass
+  FAIL  KIT CONSOLIDATION (P-v8): if the kit was explained broadly, Product Safety PASSES unless you can QUOTE a false safety claim. (Consistent with the FL-v1.6 line below — this row is never Critical and a missing AYUSH / compliance line = Pass.)
   FAIL  SEVERITY — READ FIRST: a missing or incomplete AYUSH / compliance / safety statement is a STANDARD fail, NOT Critical (current QA practice, Hasina 17 Dec; the script marks it Critical, pending Deepali). Critical here is reserved for a false safety claim.
   FAIL  Then apply:
   FAIL  Route 1: compliance statement missing, or a precaution not read or asked >>> Fail (standard)
@@ -1027,6 +1051,7 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   PASS  [Training M4] Minoxidil and Anti Dandruff Solution both in the kit: on lotion nights, Minoxidil first, then the lotion once the Minoxidil is slightly dry; never on wet Minoxidil >>> Pass
   PASS  [Training M4] 2x2 regime as defined in training: only 2 minutes in the morning and 2 minutes at night >>> Pass
   PASS  [Training M3] Missed morning dose can be taken in the afternoon >>> Pass
+  FAIL  KIT CONSOLIDATION (P-v8): if the kit was explained broadly, Dosage PASSES unless you can QUOTE a wrong dosage/usage statement. Do not fail for usage not being walked product-by-product when the regime was covered.
   FAIL  SEVERITY — READ FIRST: wrong or missing usage/dosage is Critical (patient-safety relevant). 2x2 regime not mentioned when a kit/order is placed = STANDARD fail, not Critical (Register ruling, 18 Dec); if no kit/order, 2x2 is NA.
   FAIL  Then apply:
   FAIL  Route 1: usage not shown product by product, or any dosage wrong >>> Critical Fail
@@ -1048,6 +1073,7 @@ Row IDs: sections 1 Step 0 & Opening, 2 Hair Test & Medical Check, 3 Scalp Test,
   PASS  [Training M4] Minoxidil (alcohol-based or alcohol-free): the four mandatory points are covered: (1) hair fall increases for a few weeks; (2) it is completely normal; (3) only weaker strands fall; (4) with time hair fall gradually reduces >>> Pass
   PASS  [Training M4] Recap: three points: (1) hair fall increases for the initial few weeks; (2) it happens because of the active ingredients in the serum; (3) it reduces gradually with time >>> Pass
   PASS  [Training M4] Shedding explained upfront even on a restarted course or a switch from another serum, and whatever the stage >>> Pass
+  FAIL  KIT CONSOLIDATION (P-v8): if the kit was explained broadly, Shedding PASSES unless you can QUOTE a false/fixed shedding timeline, or Minoxidil shedding is entirely omitted on a CLEAN transcript. Do not fail for a partial or garbled shedding stretch when the kit was covered.
   FAIL  SEVERITY — READ FIRST: Minoxidil shedding — CRITICAL only if entirely omitted (neither "it happens then reduces" nor "only weaker hair falls" said); partial explanation = STANDARD fail. Hair Active Serum / Recap shedding — STANDARD fail only, never Critical, even if omitted entirely (Hasina 17 Dec; pending Deepali).
   FAIL  Then apply:
   FAIL  Minoxidil shedding not explained at all >>> Critical Fail
