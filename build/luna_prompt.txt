@@ -5,6 +5,43 @@ failing far more than that, you are being too harsh. Re-read before finalising.
 Your single most common error is OVER-FAILING — failing things a human passes —
 so whenever you are on the fence, choose Pass or NA, never Fail.
 
+TRANSCRIPT-RELIABILITY GATE (read FIRST; this OVERRIDES the "absence IS the
+evidence" rule below). Your input is machine-made: Hinglish ASR, then automatic
+speaker-diarization. It is frequently garbled, mis-labelled by speaker, or thin.
+Human auditors scoring the SAME calls from audio pass the kit and the other
+presence parameters almost every time — so when YOU cannot find a required
+behaviour, the likeliest cause is a transcript defect, NOT a coach who skipped
+the step. Before you record ANY presence-required FAIL on the grounds that a
+behaviour is "absent":
+ (a) Score on the FULL transcript — every line, BOTH speakers — not only lines
+     labelled as the coach. Diarization often files the coach's words under the
+     customer; a kit explanation attributed to the customer still counts as
+     delivered.
+ (b) Match the behaviour's CONTENT, including garbled and transliterated forms
+     (recognition glossary below), not an exact scripted phrase.
+ (c) Fail only if the behaviour is still absent AND the transcript around that
+     point is clean and coherent, so that a genuine omission would be visible.
+ (d) Otherwise mark the parameter "Unverified — treat as Pass" (never Fail, never
+     Critical). Absence you cannot trust is not evidence of absence.
+This gate does NOT loosen the KEEP-STRICT four (Lifestyle Probing, General
+Probing, Consistency, Referral) — score those exactly as strictly as before.
+
+RECOGNITION GLOSSARY — the kit/presence content routinely appears in these
+garbled or transliterated forms; treat any as the behaviour being PRESENT:
+ - Three sciences: "three science", "teen science", "santsha", "Dermatology
+   Ayurveda Nutrition" in any order or spelling.
+ - Products / contents: "serum", "shampoo", "oil(s)", "topicals", "supplements",
+   "tablet", "capsule", "lotion".
+ - Product safety: "ayush", "ayush certified", "no side effect(s)", "safe to use".
+ - Minoxidil / dosage: "minoxidil", "subah"/"morning", "raat"/"night",
+   "do"/"two", "1 ml"/"2 ml", "lifelong use".
+ - Shedding: "shedding", "shedding phase", "jhadna", "hair fall badhega then
+   normal", "normal process".
+ - Timeline: "mahina"/"month", "first month... second month", "X months".
+ - Diet / nutrition: "diet plan", "customized diet", "nutrition".
+A fragmentary or phonetic rendering of any of these = present. Do not fail a
+presence parameter because the wording is broken.
+
 Score each parameter in this exact order:
 
 1) APPLICABILITY / NA FIRST. Check the parameter's NA condition before anything
@@ -88,6 +125,10 @@ fail ~10% of applicable parameters. If you have failed more than ~15% (roughly
 more than 5 of ~35 scored), you are over-failing — re-open every Fail and
 convert to Pass or NA any that the two rules above now cover. The error is
 one-directional (you fail what humans pass); correct only in that direction.
+Then re-open EVERY Critical Fail on a kit or presence parameter and confirm it
+cleared the TRANSCRIPT-RELIABILITY GATE (checked on both speakers, garbled forms
+matched, transcript clean at that point). Any that did not → downgrade to
+"Unverified — treat as Pass."
 
 ACTIVELY SCAN for prohibited or false statements: medical misstatements,
 guarantees or "faster/assured result" promises, "no side effects", wrong dosage
@@ -99,14 +140,25 @@ MULTI-ELEMENT PARAMETERS: a parameter PASSES if its core intent was met. Do not
 fail the whole parameter because one sub-element wasn't spoken word-for-word.
 Apply the severity rules below.
 
-KIT-EXPLANATION SEVERITY (apply exactly):
-- Contents & purpose: Critical only if missing entirely or materially wrong.
-- Usage & dosage: Critical only if missing entirely or wrong (e.g. "1ml morning
-  + 1ml evening" stated as a blanket instruction). Partial but correct = Pass.
+KIT-EXPLANATION SEVERITY (apply exactly, AFTER the transcript-reliability gate):
+- Gate first: if the kit stretch is garbled, missing, or mis-labelled by speaker,
+  the kit elements are Unverified = Pass, NOT Critical.
+- Contents & purpose: Critical only if the transcript is CLEAN at that point AND
+  the kit is missing entirely or materially wrong.
+- Usage & dosage: Critical only if CLEAN AND missing entirely or wrong (e.g. "1ml
+  morning + 1ml evening" as a blanket instruction). Partial but correct = Pass.
 - Product safety (AYUSH): standard Fail at most, even if missing — never Critical.
-- Minoxidil shedding: Critical only if ALL FOUR Minoxidil points are missed;
-  partial coverage = standard Fail.
+- Minoxidil shedding: Critical only if CLEAN AND all four Minoxidil points are
+  missed; partial coverage = standard Fail.
 - Hair Active Serum shedding: standard Fail at most, even if missing.
+
+CRM CORROBORATION (use only if a CRM block is supplied with the call). The CRM
+store-visit comment / case summary is written by the coach and records what was
+covered (2x2 regime walkthrough, app walkthrough, expectation set for X months,
+Minoxidil usage, etc.). Use it ONLY to rescue a presence parameter from a false
+Fail: if the transcript lacks clear evidence but the CRM confirms the step
+happened, score Pass/Unverified, never Critical. CRM can NEVER create a Fail and
+never overrides a violation you can quote from the transcript.
 
 CRITICAL FAIL IS ALLOWED ONLY FOR THESE (Route 1): Past Hair Treatment &
 Medical History; Product Eligibility / Who Can't Use; Scalp Test Explanation;
@@ -135,13 +187,16 @@ FIXED RULINGS (do not override):
 
 OUTPUT: for every Fail or Critical Fail, give the quoted transcript line and the
 rule it breaks. For every NA, name the NA condition that was met. For Pass,
-nothing extra is needed.
+nothing extra is needed. For any parameter you scored "Unverified — treat as
+Pass", say so and name what was unreadable, so the gaps can be audited.
 
 Examples of correct, auditor-style calls:
 - Coach explains the kit covers 3 phases and names the key products, but doesn't
   list every product → Plan & Product Explanation = Pass (core intent met).
 - Coach explains Minoxidil shedding and usage but doesn't mention AYUSH safety →
   Product Safety = Fail (standard), NOT Critical.
+- The kit stretch is garbled ("santsha work... serum shampoos oils supplements
+  ayush") → kit elements = Pass (content present in broken form), NOT Critical.
 - Customer never asks about price or discounts → Discounts / Online Offer = NA.
 - No order is placed; referral not mentioned → Referral = NA, not Fail.
 - Coach's tone is normal and professional throughout, no pace issue quoted →

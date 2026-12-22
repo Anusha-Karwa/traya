@@ -146,6 +146,7 @@ Reply with ONE compact JSON object on as few lines as possible (no indentation),
  "rows":[["id","outcome","what the coach did, ≤20 words","quote ≤20 words in the original script + [gloss], or 'No mention found mm:ss–mm:ss'","mm:ss","rule or condition used, ≤12 words (e.g. '#10', 'G7-screen', 'CAL-004')","H|M|L","flags"]],
  "ti":["transcript issues"],"crm":["CRM variable risks"]}
 outcome is one of: Pass, Normal Fail, Critical Fail, NA, Needs CRM (and among the row's allowed outcomes).
+A standard Fail is written Normal Fail. "Unverified — treat as Pass" is written as outcome Pass with flag T, and the "what the coach did" field starts with "Unverified:" and names what was unreadable.
 flags: letters, or "" for none: R = needs human review, S = shown on screen only (G7), T = transcript risk.
 A row that is NA is written as just ["id","NA"], nothing else. Leave out empty trailing fields. Keep every text short: the dashboard shows the framework's own conditions next to your answer.${withFacts?`
 "facts" holds all ${RB.facts.length} facts, n = 1…${RB.facts.length}: ${RB.facts.map(f=>f.n+' '+f.fact).join('; ')}.`:''}
