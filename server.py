@@ -124,9 +124,23 @@ def refresh_framework(force=False):
         except Exception as exc:
             FRAMEWORK.update(error=str(exc))
         if FRAMEWORK["error"]:
-            if (BUILT / "prompt.txt").exists():
-                FRAMEWORK["source"] = "last copy from the Google Sheet"
+            FRAMEWORK["source"] = "last copy from the Google Sheet" if framework_dir() == BUILT else "repository copy"
             print(f"Framework: {FRAMEWORK['error']} — using the {FRAMEWORK['source']}")
+
+
+def framework_dir():
+    """Where prompt.txt and rubric.json are served from.
+
+    A fresh build from the sheet wins. When the sheet cannot be built, the newer of the last sheet build and the
+    repository copy (app/) is used, so an update pulled from GitHub (a new scoring guide) is not hidden behind an
+    older sheet build.
+    """
+    built = BUILT / "prompt.txt"
+    if not built.exists():
+        return APP
+    if FRAMEWORK["error"] and (APP / "prompt.txt").stat().st_mtime > built.stat().st_mtime:
+        return APP
+    return BUILT
 
 
 def framework_label():
@@ -152,9 +166,9 @@ class Handler(SimpleHTTPRequestHandler):
             html = html.replace("<head>", '<head><script src="/claude-shim.js"></script>', 1)
             html = html.replace("calls and rules are saved on this computer", f"saved on this computer · {MODEL} · reasoning {REASONING or 'none'} · {framework_label()}")
             return self.send(200, html.encode(), "text/html; charset=utf-8")
-        if path in ("/prompt.txt", "/rubric.json") and (BUILT / path[1:]).exists():
+        if path in ("/prompt.txt", "/rubric.json") and (framework_dir() / path[1:]).exists():
             kind = "text/plain; charset=utf-8" if path.endswith(".txt") else "application/json"
-            return self.send(200, (BUILT / path[1:]).read_bytes(), kind)
+            return self.send(200, (framework_dir() / path[1:]).read_bytes(), kind)
         if path == "/claude-shim.js":
             return self.send(200, SHIM.read_bytes(), "text/javascript; charset=utf-8")
         if path.startswith("/api/db/"):
