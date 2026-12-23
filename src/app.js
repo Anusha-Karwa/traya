@@ -54,7 +54,7 @@ let PENDING=null;
 let RB=null, PROMPT_DEFAULT='', PROMPT='', db=null, sample=null, downloads=null;
 let S=fresh();
 let RULES={};
-let VERSION='P-v5';let ALLCAL=new Set();
+let VERSION='P-v11';let ALLCAL=new Set();
 let abortCtl=null;
 function fresh(){return{tlines:0,trimmed:null,id:'',file:'',created:0,fw:'',old:false,vars:{},transcript:'',audit:null,latest:null,manual:'',manualRows:null,manualFacts:null,manualSrc:'',cmp:null,log:[],edges:[],ver:null}}
 const ROWDEF=id=>RB?.rows.find(r=>r.id===id);
@@ -127,7 +127,7 @@ function varChips(){const el=$('#pVars');if(!el)return;const v=varsFor('AUDIT');
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 const elapsed=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?`${s}s`:`${Math.floor(s/60)}m ${String(s%60).padStart(2,'0')}s`};
 async function ask(input,prog,ctl){
-  if(!sample)throw new Error('GPT is not available: start the dashboard with server.py and set OPENROUTER_API_KEY.');
+  if(!sample)throw new Error('GPT is not available: start the dashboard with server.py and set OPENAI_API_KEY.');
   if(!ctl)ctl=abortCtl=new AbortController();
   const started=performance.now();let phase='GPT is reading the transcript and the rubric.';const show=t=>{phase=String(t);prog&&prog(`${phase} · ${elapsed(performance.now()-started)}`)};show(phase);const clock=setInterval(()=>show(phase),1000);
   let r;try{r=await sample(input,{modelTier:'complex',cache:false,signal:ctl.signal,onText:({text})=>{show(text.length>20?`GPT is writing the answer: ${text.length.toLocaleString()} characters so far.`:'GPT is reading the transcript and the rubric.')}})}finally{clearInterval(clock)}
@@ -146,6 +146,7 @@ Reply with ONE compact JSON object on as few lines as possible (no indentation),
  "rows":[["id","outcome","what the coach did, ≤20 words","quote ≤20 words in the original script + [gloss], or 'No mention found mm:ss–mm:ss'","mm:ss","rule or condition used, ≤12 words (e.g. '#10', 'G7-screen', 'CAL-004')","H|M|L","flags"]],
  "ti":["transcript issues"],"crm":["CRM variable risks"]}
 outcome is one of: Pass, Normal Fail, Critical Fail, NA, Needs CRM (and among the row's allowed outcomes).
+A standard Fail is written Normal Fail. "Unverified — treat as Pass" is written as outcome Pass with flag T, and the "what the coach did" field starts with "Unverified:" and names what was unreadable.
 flags: letters, or "" for none: R = needs human review, S = shown on screen only (G7), T = transcript risk.
 A row that is NA is written as just ["id","NA"], nothing else. Leave out empty trailing fields. Keep every text short: the dashboard shows the framework's own conditions next to your answer.${withFacts?`
 "facts" holds all ${RB.facts.length} facts, n = 1…${RB.facts.length}: ${RB.facts.map(f=>f.n+' '+f.fact).join('; ')}.`:''}
@@ -183,7 +184,7 @@ async function runAudit(o={}){
   readForm();const auditStarted=performance.now(),progEl=$('#auditProg');const say=o.prog||(t=>progEl.textContent=t);let completed=false;
   if(!S.transcript.trim()){$('#auditErr').textContent=S.trimmed?'This call\'s transcript was removed after its report went to Drive. Add the transcript again to fill the rubric again.':'Add or paste a transcript first.';return false}
   if(!RB||!PROMPT){$('#auditErr').textContent='The rubric and prompt are still loading. Try again in a moment.';return false}
-  if(!sample){$('#auditErr').textContent='GPT is not available: start the dashboard with server.py and set OPENROUTER_API_KEY.';return false}
+  if(!sample){$('#auditErr').textContent='GPT is not available: start the dashboard with server.py and set OPENAI_API_KEY.';return false}
   if(!S.vars.CALL_ID){S.vars.CALL_ID='CALL-'+Date.now().toString(36).toUpperCase();fillForm()}
   $('#auditErr').textContent='';$('#runAudit').disabled=true;progEl.classList.add('pulse');
   try{
@@ -279,6 +280,21 @@ const cl=s=>String(s??'').replace(/[\t\n\r]+/g,' ');
 function rubricTsv(a){const seg=segOf(a);return['#\tCheck\tApplies?\tOutcome\tRule check\tAuditor judges\tEvidence (quote + time)',...shownOf(a).map(r=>[r.id,checkName(r.id),r.applies,r.outcome,ruleCheck(r).join('; ')||'OK',r.auditor_judges,(r.evidence||'')+(r.timestamp?' ['+r.timestamp+']':'')].map(cl).join('\t'))].join('\n')}
 
 /* ---------- xlsx ---------- */
+/* every filled call in one workbook: Summary (one row per call), Outcomes (call × row grid), Details (every row with evidence) */
+async function downloadAllXlsx(say){if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+  const calls=IDX.filter(c=>c.stage!=='Uploaded').sort((a,b)=>(a.created||0)-(b.created||0));const sum=[],grid=[],det=[],ids=RB.rows.map(r=>r.id);let n=0;
+  for(const c of calls){say&&say(`Reading ${++n} of ${calls.length}…`);const st=await loadCallState(c.key);const a=st&&(st.latest||st.audit);if(!a)continue;
+    const seg=segOf(a),rk=rkOf(seg),rows=shownOf(a),sc=scoreOf(scored(a),rk),by=Object.fromEntries(rows.map(r=>[r.id,r.outcome||'']));
+    const cf=rows.filter(r=>r.outcome==='Critical Fail').map(r=>r.id),nf=rows.filter(r=>r.outcome==='Normal Fail').map(r=>r.id),unv=rows.filter(r=>r.transcript_risk||/^\s*unverified/i.test(r.auditor_judges||'')).length;
+    sum.push([st.vars.CALL_ID,st.folder||'',st.file||'',seg,sc.bau?`${sc.bau.earned} / ${sc.bau.possible}`:'',sc.bau?sc.bau.pct:'',sc.pass_rate,cf.length,cf.join(', '),nf.length,nf.join(', '),sc.pass,sc.na,sc.needs_crm,unv,st.ver||'',st.latest?'After calibration':'Baseline']);
+    grid.push([st.vars.CALL_ID,seg,...ids.map(id=>by[id]||'')]);
+    for(const r of rows)det.push([st.vars.CALL_ID,r.id,checkName(r.id),r.outcome||'',r.auditor_judges||'',(r.evidence||'')+(r.timestamp?' ['+r.timestamp+']':''),r.reasoning||'',[r.human_review&&'Human review',r.g7_screen&&'Screen only',r.transcript_risk&&'Transcript risk'].filter(Boolean).join(', ')])}
+  if(!sum.length)throw new Error('No filled call yet.');
+  const wb=XLSX.utils.book_new(),add=(name,aoa,w)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=w.map(x=>({wch:x}));XLSX.utils.book_append_sheet(wb,ws,name)};
+  add('Summary',[['Call ID','Folder','File','Route','Audit score (marks)','Audit score %','Pass rate %','Critical fails','Critical rows','Normal fails','Normal-fail rows','Pass','NA','Needs CRM','Transcript-risk rows','Prompt version','Audit shown'],...sum],[22,16,24,10,12,10,10,10,24,10,30,7,7,9,10,16,14]);
+  add('Outcomes',[['Call ID','Route',...ids],...grid],[22,10,...ids.map(()=>9)]);
+  add('Details',[['Call ID','#','Check','Outcome','What the coach did','Evidence (quote + time)','Reasoning','Flags'],...det],[22,7,34,13,40,50,40,7]);
+  await saveDownload(`Auto QA results ${today()} (${sum.length} calls).xlsx`,XLSX.write(wb,{bookType:'xlsx',type:'array'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
 function loadScript(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('Could not load '+src.split('/').pop()));document.head.appendChild(e)})}
 async function downloadXlsx(btn){const err=$('#xlsxErr');err.textContent='';
   try{if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
@@ -531,7 +547,7 @@ function renderPipeline(){const el=$('#pipeOut');if(!el)return;
     if(c.stage==='Uploaded')return `<button class="btn sm" data-fill="${esc(c.key)}">Fill rubric</button>`;
     return `<button class="btn sm" data-loop="${esc(c.key)}">${c.stage==='Rubric filled'?(c.man?'Compare & loop':'Add manual & loop'):'Re-loop'}</button><button class="btn sm ghost" data-fill="${esc(c.key)}" title="Fill the rubric again with the current prompt and rules">Re-fill</button>`};
   const bst=c=>{const b=BSTAT[c.key];return b&&b.state!=='done'?`<div class="note ${b.state==='failed'?'bad':''}" data-bst="${esc(c.key)}">${esc(b.msg||'')}</div>`:''};
-  el.innerHTML=`<div class="card"><div class="cardh"><h2>Calls</h2><p class="note">${STAGES.map(s=>`<button class="linkb${PSTAGE===s?' on':''}" data-pstage="${esc(s)}">${s}: <b>${cnt(s)}</b></button>`).join(' · ')}${PSTAGE?` · <button class="linkb" data-pstage="">show all</button>`:''}${db?'':' · not saved: this view has no storage'}</p></div>
+  el.innerHTML=`<div class="card"><div class="cardh"><h2>Calls</h2><p class="note">${STAGES.map(s=>`<button class="linkb${PSTAGE===s?' on':''}" data-pstage="${esc(s)}">${s}: <b>${cnt(s)}</b></button>`).join(' · ')}${PSTAGE?` · <button class="linkb" data-pstage="">show all</button>`:''}${db?'':' · not saved: this view has no storage'}</p>${IDX.some(c=>c.stage!=='Uploaded')?`<button class="btn sm" id="allXlsx" type="button" title="One Excel file with the result of every filled call: a summary row per call and every rubric row with its evidence">Download results (.xlsx)</button>`:''}${LOCAL_SERVER&&IDX.length?`<button class="btn sm ghost" id="newBatch" type="button" ${batching?'disabled':''} title="Move every call, report and comparison to an archive folder and start with an empty list. Calibration rules and the framework stay.">Start a new batch…</button>`:''}</div>
   ${folders.length?`<div class="chips" style="margin-bottom:10px"><button data-pfold="" aria-pressed="${!PFOLD}">All folders (${all.length})</button>${folders.map(f=>`<button data-pfold="${esc(f)}" aria-pressed="${PFOLD===f}">${esc(f)} (${all.filter(c=>c.folder===f).length})</button>`).join('')}</div>`:''}
   ${list.length?`<div class="row" style="margin-bottom:8px"><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="selAll" ${list.every(c=>SEL.has(c.key))?'checked':''}> Select all shown (${list.length})</label>
     <button class="btn sm" id="fillSel" type="button" ${selUp.length?'':'disabled'}>Fill the rubric for selected (${selUp.length})</button>${selUp.length?'<button class="btn sm ghost" id="clearSel" type="button">Clear selection</button>':''}</div>
@@ -685,7 +701,9 @@ async function importBulkManual(file){BULKFILE=file;const info=$('#bulkInfo');in
       const had=!!st.cmp;st.manualRows=e.rows;st.manualFacts=null;st.manual='';st.manualSrc=`${file.name} · Case ID ${e.caseId}`;st.manualCase=e.caseId;if(had){st.cmp=null}
       await saveCall(st);if(S.id===st.id&&!running)loadState(JSON.parse(JSON.stringify(st)));
       res.push({...e,key:c.key,call:c.id,status:st.audit?(had?'Attached · earlier comparison replaced':'Attached'):'Attached · fill the rubric first',ready:!!st.audit})}
-    BULK={file:file.name,at:Date.now(),res};{const k=res.filter(r=>r.key).length;info.textContent=k?`${file.name}: ${k} call${k===1?'':'s'} matched.`:`${file.name}: no call in the dashboard matches this sheet.`};renderBulk()}
+    BULK={file:file.name,at:Date.now(),res};{const k=res.filter(r=>r.key).length,un=res.filter(r=>r.key&&!r.ready).length,skip=res.length-k;
+      info.textContent=k?`${file.name}: ${k} call${k===1?'':'s'} matched${un?` (${un} not filled yet: Compare fills ${un>1?'them':'it'} first)`:''}${skip?` · ${skip} other row${skip>1?'s':''} in the sheet ha${skip>1?'ve':'s'} no call in the dashboard and ${skip>1?'are':'is'} skipped`:''}. Press Compare.`
+        :`${file.name}: no call in the dashboard matches this sheet. Sheet Case IDs look like ${res.slice(0,3).map(r=>r.caseId).join(', ')}; dashboard calls are named ${IDX.slice(0,3).map(c=>c.id).join(', ')||'(none uploaded)'}. A call's name is its transcript file name, so name the files by Case ID.`};renderBulk()}
   catch(e){info.textContent='Could not read '+file.name+': '+(e.message||e)}finally{info.classList.remove('pulse')}}
 /* read the manual QA sheet straight from Google Sheets (no download), attach each call's manual audit by Case ID, then compare */
 async function bulkFromLink(){const info=$('#bulkInfo');const raw=String($('#bulkLink').value||'').trim();const id=(raw.match(/\/d\/([A-Za-z0-9_-]{20,})/)||[])[1]||raw;
@@ -712,10 +730,18 @@ let BULKFILE=null;
 /* Compare: every call whose Case ID is in the uploaded manual sheet is compared, then the comparison table opens */
 async function compareGo(){const info=$('#bulkInfo'),b=$('#cmpGo');if(!BULKFILE){info.textContent='Upload the manual audit sheet first.';return}
   if(b){b.disabled=true;b.textContent='Comparing…'}info.classList.add('pulse');
+  /* the sheet can list more calls than the dashboard: only the matched calls are used, and any of them not filled yet is filled first */
+  const todo=(BULK?.res||[]).filter(r=>r.key&&!r.ready).map(r=>r.key);
+  if(todo.length&&batching){info.classList.remove('pulse');info.textContent='Rubrics are being filled right now: press Compare again when that has finished.';if(b){b.disabled=false;b.textContent='Compare'}return}
+  if(todo.length){info.textContent=`Filling the rubric for ${todo.length} matched call${todo.length>1?'s':''} first…`;if(b)b.textContent=`Filling ${todo.length} rubric${todo.length>1?'s':''}…`;
+    await runBatch(todo);
+    for(const r of BULK.res.filter(r=>todo.includes(r.key))){const st=await loadCallState(r.key);r.ready=!!st?.audit;r.status=r.ready?'Attached':'Rubric could not be filled: '+(BSTAT[r.key]?.msg||'see 1 · Upload transcripts')}
+    renderBulk();if(b)b.textContent='Comparing…'}
   try{if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.read(await BULKFILE.arrayBuffer(),{type:'array',cellDates:true});
     const tabs=wb.SheetNames.map(n=>[n,XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false,dateNF:'dd-mm-yyyy'})]);
     GTAUTO=null;await gtBuild(BULKFILE.name.replace(/\.(xlsx|xls|csv)$/i,''),tabs);
     let n=0;for(const c of IDX.filter(c=>c.man&&c.stage!=='Uploaded')){const st=await loadCallState(c.key);if(!st?.audit||!st.manualRows?.length)continue;compareState(st);st.props=null;await saveCall(st);n++;if(S.id===st.id&&!running)loadState(JSON.parse(JSON.stringify(st)))}
+    info.textContent=`${n} call${n===1?'':'s'} compared with the manual audit.${(BULK?.res||[]).some(r=>r.key&&!r.ready)?' Some matched calls could not be filled: the reason is in the list below.':''}`;
     const d=$('#gtSrc');if(d)d.open=false;show('manual');renderAll()}
   catch(e){info.textContent='Could not compare: '+(e.message||e)}finally{info.classList.remove('pulse');if(b){b.disabled=false;b.textContent='Compare'}}}
 async function compareAll(){const ready=IDX.filter(c=>c.man&&['Rubric filled'].includes(c.stage));if(!ready.length)return;const b=$('#cmpAll');b.disabled=true;let n=0;
@@ -803,9 +829,15 @@ function gtAuto(name,st){const a=st.audit;const rk=rkOf(segOf(a));const B=bauOf(
   if(it)return stTxt(it);
   const id=gtCheck(name);if(!id)return null;const r=rowsOf(a).find(x=>x.id===id);if(!r||!r.outcome)return null;return r.outcome==='Normal Fail'?'Fail':r.outcome==='Needs CRM'?'NA':r.outcome}
 const gtNorm=v=>{const t=String(v||'').trim().toLowerCase();return !t?'':/^crit/.test(t)?'Critical Fail':/^(fail|no|n|normal fail)$/.test(t)?'Fail':/^(pass|yes|y)$/.test(t)?'Pass':/^n\.?a\.?$/.test(t)?'NA':'?'};
-async function gtBuild(name,tabs){const info=$('#gtInfo');let tab=null,hi=-1,ci=-1;
-  for(const[tn,t0]of tabs){const t=t0.map(r=>Array.from(r||[],c=>c==null?'':String(c)));const h=t.slice(0,12).findIndex(r=>r.some(c=>CASEH.test(String(c).trim())));if(h>=0){tab=[tn,t];hi=h;ci=t[h].findIndex(c=>CASEH.test(String(c).trim()));break}}
+async function gtBuild(name,tabs){const info=$('#gtInfo');let tab=null,hi=-1,ci=-1,best=-1,seen=[];
+  /* a workbook can hold other tabs with a Call ID column (e.g. a language summary): use the tab with the most rubric-parameter columns */
+  for(const[tn,t0]of tabs){const t=t0.map(r=>Array.from(r||[],c=>c==null?'':String(c)));const h=t.slice(0,12).findIndex(r=>r.some(c=>CASEH.test(String(c).trim())));if(h<0)continue;
+    const hd=t[h].map(c=>String(c).trim()),rows=t.slice(h+1,h+201),w=Math.max(0,...rows.map(r=>r.length),hd.length);
+    /* a parameter column holds verdicts: Pass / Fail / Critical Fail / NA */
+    let n=0;for(let j=0;j<w;j++){if(CASEH.test(hd[j]||''))continue;if(rows.some(r=>{const v=gtNorm(r[j]);return v&&v!=='?'}))n++}
+    seen.push(tn);if(n>best){best=n;tab=[tn,t];hi=h;ci=hd.findIndex(c=>CASEH.test(c))}}
   if(!tab){info.textContent='No Case ID / Call ID column was found in this sheet.';return}
+  if(best<=0){GTOUT=null;renderGt();info.textContent=`${name}: no rubric parameter columns found (tab${seen.length>1?'s':''} read: ${seen.join(', ')}). This looks like a summary, not the manual audit. Load the manual QA sheet (“Presales In-Store - Parameter wise”): one row per call with its Case ID, and Pass / Fail / Critical Fail / NA under each parameter.`;return}
   if(isOwnSheet([tab[1]])){info.textContent=OWN_SHEET;return}
   const t=tab[1],H=t[hi].map(c=>String(c).trim()),sub=(t[hi+1]||[]).map(c=>String(c).trim());
   const paired=sub.some(c=>/^auto( qa)?( status)?$/i.test(c));const first=hi+(paired?2:1);
@@ -1204,12 +1236,13 @@ async function ingest(files){files=[...files].filter(f=>!/^\./.test(f.name)&&!/(
       st.manualRows=rows;st.manualFacts=facts.length?facts:null;st.manualSrc=file.name;st.manual='';await saveCall(st);if(S.id===st.id)loadState(JSON.parse(JSON.stringify(st)));matched++}
     catch(e){bad.push(`${file.name}: ${e.message||e}`)}}
   info.classList.remove('pulse');
-  info.textContent=[already.length&&`${already.length} transcript${already.length>1?'s are':' is'} already on ${already.length>1?'their calls':'its call'}: nothing changed.`,restored.length&&`Put the transcript back on ${restored.length} audited call${restored.length>1?'s':''}.`,made.length&&`${made.length-replaced.length?`Added ${made.length-replaced.length} new call${made.length-replaced.length>1?'s':''}`:''}${made.length-replaced.length&&replaced.length?' and ':''}${replaced.length?`started ${replaced.length} saved call${replaced.length>1?'s':''} afresh (old audit cleared)`:''}${folders.size?` from ${folders.size} folder${folders.size>1?'s':''}`:''}${db?'':' (this view cannot save, so they last until you close it)'}. ${made.length>1?`All ${made.length} are ticked below: fill them, or untick the ones to leave for later.`:'It is ticked below, ready to fill.'}`,
+  info.textContent=[already.length&&`${already.length} transcript${already.length>1?'s are':' is'} already on ${already.length>1?'their calls':'its call'}: nothing changed.`,restored.length&&`Put the transcript back on ${restored.length} audited call${restored.length>1?'s':''}.`,made.length&&`${made.length-replaced.length?`Added ${made.length-replaced.length} new call${made.length-replaced.length>1?'s':''}`:''}${made.length-replaced.length&&replaced.length?' and ':''}${replaced.length?`started ${replaced.length} saved call${replaced.length>1?'s':''} afresh (old audit cleared)`:''}${folders.size?` from ${folders.size} folder${folders.size>1?'s':''}`:''}${db?'':' (this view cannot save, so they last until you close it)'}.`,
     matched&&`Attached ${matched} manual audit${matched>1?'s':''} to their calls.`,unmatched.length&&`No call with the same name for ${unmatched.join(', ')}.`,
     skipped.length&&`Skipped ${skipped.length} other file${skipped.length>1?'s':''}.`,bad.length&&`Could not read ${bad.join('; ')}.`].filter(Boolean).join(' ')||'Nothing to add: no transcript or manual audit files found.';
-  /* nothing is filled until you choose: the new calls are ticked, ready for “Fill the rubric for selected” */
+  /* the new calls are filled straight away, a few at a time (Stop in the pipeline cancels the rest) */
   if(made.length){SEL.clear();for(const m of made)SEL.add(m.id);show('calls')}
-  renderAll()}
+  renderAll();
+  if(made.length&&RB){info.textContent+=` Filling the rubric for ${made.length===1?'it':`all ${made.length}`} now: press Stop to cancel. Each call is audited on its own, from its own transcript.`;runBatch(made.map(m=>m.id))}}
 async function loadCallState(key){let st=LOCAL[key];if(!st&&db){const s=await db.doc('calls/'+key).get();if(s.exists){st={...JSON.parse(JSON.stringify(s.data())),id:key};LOCAL[key]=st}}
   if(!st)return null;st={...fresh(),...JSON.parse(JSON.stringify(st))};st.vars=migrate(st.vars);delete st._id;delete st.updated;if(st.audit&&st.fw!==FW){st.audit=null;st.latest=null;st.cmp=null;st.log=[];st.old=true}return st}
 function tInfo(){const el=$('#tInfo');if(!el)return;const t=S.transcript||'';if(!t.trim()&&S.trimmed){el.textContent=`Transcript removed to save space after the report went to Drive (${S.tlines||0} lines). The report and its PDF are kept. New transcripts are now kept. Add this file again with “Add transcripts” to put it back on this call (no copy is made).`;return}
@@ -1217,7 +1250,7 @@ function tInfo(){const el=$('#tInfo');if(!el)return;const t=S.transcript||'';if(
   const n=t.split('\n').filter(Boolean).length,stamped=(t.match(/^\[\d/gm)||[]).length,gaps=(t.match(/\(no speech transcribed/g)||[]).length,nolab=/\[No coach \/ customer labels/.test(t);
   const lg=LANGS.includes(S.vars.TRANSCRIPT_LANGUAGE)?S.vars.TRANSCRIPT_LANGUAGE:detectLang(t);
   el.textContent=`${S.old?'Filled earlier with the old 60-check rubric, so it needs filling again with the new framework. ':''}${S.file?S.file+': ':''}${n} lines${lg?` in ${lg}`:''}${stamped?`, ${stamped} with timestamps`:', no timestamps (the 3-minute disclaimer rule can only be judged roughly)'}${nolab?'. No coach / customer labels: the audit works out who is speaking':''}${gaps?`. ${gaps} silences of 45 s or more marked`:''}. ${S.audit?'Already audited: running again replaces the filled rubric.':'Not audited yet.'}`}
-let batching=false,stopBatch=false,BATCH_CTL=null;const BSTAT={},SEL=new Set();let PFOLD='',PSTAGE='';
+const LOCAL_SERVER=/^https?:$/.test(location.protocol)&&!!document.querySelector('script[src="/claude-shim.js"]');let batching=false,stopBatch=false,BATCH_CTL=null;const BSTAT={},SEL=new Set();let PFOLD='',PSTAGE='';
 async function auditState(st,prog,ctl){if(!String(st.transcript||'').trim())throw Object.assign(new Error(st.trimmed?'Transcript removed after the report went to Drive: add it again to re-fill':'No transcript'),{code:'not_granted'});const j=await fullAudit(st,prog,ctl);
   st.audit=j;st.latest=null;st.fw=FW;st.old=false;st.ver=verLabel();st.cmp=null;st.edges=[];st.log=[{t:'base',text:`Baseline audit with ${verLabel()}: rubric filled${st.manualRows||st.manual?', manual audit attached and waiting for the comparison':', no manual audit yet'}.`}];
   await saveCall(st);recordReport(st,st.audit,REPORTS.some(r=>r.callKey===st.id)?'Re-filled':'Filled');return st}
@@ -1253,6 +1286,10 @@ document.addEventListener('click',async e=>{
     else if(b.dataset.openrep){openReport(b.dataset.openrep)}
   else if(b.dataset.repback!=null){REP_OPEN=null;renderReports()}
   else if(b.dataset.sendrep){const R=REPORTS.find(x=>x.rid===b.dataset.sendrep);if(R){if(!R.audit&&db){try{const d=await db.doc('reports/'+R.rid).get();if(d.exists)Object.assign(R,JSON.parse(JSON.stringify(d.data())))}catch(_){}}if(R.audit)sendToSheet(R,true)}}
+  else if(b.id==='allXlsx'){b.disabled=true;const t=b.textContent;try{await downloadAllXlsx(m=>b.textContent=m)}catch(e){alert('Could not create the file: '+(e?.message||e))}finally{b.disabled=false;b.textContent=t}}
+  else if(b.id==='newBatch'){if(batching||running){alert('Wait until the rubrics being filled have finished.');return}
+    if(!confirm(`Start a new batch?\n\nAll ${IDX.length} calls, their reports and comparisons are moved to an archive folder (data/archive) and the list starts empty. Nothing is deleted, and calibration rules and the framework stay.`))return;
+    b.disabled=true;try{const r=await fetch('/api/new-batch',{method:'POST'});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);location.reload()}catch(e){b.disabled=false;alert('Could not start a new batch: '+(e.message||e))}}
   else if(b.id==='sendAll'){b.disabled=true;for(const R of REPORTS.filter(r=>r.sheet?.status!=='synced')){if(!R.audit&&db){try{const d=await db.doc('reports/'+R.rid).get();if(d.exists)Object.assign(R,JSON.parse(JSON.stringify(d.data())))}catch(_){}}if(R.audit)await sendToSheet(R,true)}}
   else if(b.dataset.sendcmp){const C=CMPS.find(x=>x.id===b.dataset.sendcmp);if(C&&mcpNS){try{await appendTabs(C.sheet,[['Comparisons',[C.row]]]);C.sheet.status='synced'}catch(e){C.sheet.status='failed';C.sheet.error=SHEET_ERR[e?.code]||e?.message}if(db)try{await db.doc('comparisons/'+C.id).set(C)}catch(_){}renderReports()}}
   else if(b.id==='prodRead'){prodFromLink()}
@@ -1328,7 +1365,7 @@ const filesReady=Promise.all([fetch('prompt.txt').then(r=>{if(!r.ok)throw 0;retu
   PROMPT_DEFAULT=p;let saved=null;try{saved=localStorage.getItem('aqa-prompt-'+FW)}catch(_){}PROMPT=saved||p;$('#promptTa').value=PROMPT;RB=rb;FIELDS=fieldsFromRB(rb);renderForm();fillForm();
   if(!EDGES){EDGES=EDGES_SAVED=rb.edgeText||'';$('#edgeTa').value=EDGES}edgeState();varChips();renderAll()}).catch(()=>{$('#auditErr').textContent='Could not load the QA prompt or rubric file. Reload the page.';LOADING=false;renderAll()});
 if(typeof claude==='undefined'){$('#auditErr').textContent='Start the dashboard with server.py to run audits.';$('#dbNote').textContent='Saving is off: start the dashboard with server.py.';filesReady.then(()=>{LOADING=false;renderAll()})}else{
-claude.use('sample').then(s=>{sample=s;if(!s){$('#auditErr').textContent='GPT is not available: start the dashboard with server.py and set OPENROUTER_API_KEY.'}});
+claude.use('sample').then(s=>{sample=s;if(!s){$('#auditErr').textContent='GPT is not available: start the dashboard with server.py and set OPENAI_API_KEY.'}});
 claude.use('downloads').then(d=>{downloads=d});
 claude.use('mcp').then(m=>{mcpNS=m;renderReports()}).catch(()=>{});
 claude.use('db').then(async d=>{db=d;if(!d){$('#dbNote').textContent='Saving is off in this view: calls and rules last until you close the tab.';await filesReady;LOADING=false;renderAll();return}
